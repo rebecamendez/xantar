@@ -1,0 +1,2 @@
+# Keep LF everywhere: the repo is edited from Windows (WSL) and runs on Linux CI.
+* text=auto eol=lf

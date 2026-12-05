@@ -1,0 +1,70 @@
+import { Authenticate, CurrentUser } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
+import {
+  Body,
+  Controller,
+  type ExecutionContext,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiCreatedResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
+
+import type { CreateReservationCommand } from '../../../modules/reservations/application/create-reservation/create-reservation.command.js';
+import { CreateReservationUseCase } from '../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { type Principal, toActor } from '../../auth/authentication/principal.js';
+import { JwtUserProvider } from '../../auth/authentication/providers/jwt-user.provider.js';
+import { ServiceAccountKeyProvider } from '../../auth/authentication/providers/service-account-key.provider.js';
+import { RestaurantAccessPolicy } from '../../auth/authorization/restaurant-access.policy.js';
+import { ApiProblemResponses } from '../problem-responses.decorator.js';
+import { CreateReservationRequest } from './dtos/create-reservation.request.js';
+import { CreateReservationResponse, toResponse } from './dtos/create-reservation.response.js';
+
+function restaurantIdParam(context: ExecutionContext): [string] {
+  const value = context.switchToHttp().getRequest<Request>().params['restaurantId'];
+  return [typeof value === 'string' ? value : ''];
+}
+
+@ApiTags('reservations')
+@ApiBearerAuth()
+@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
+@Controller('restaurants/:restaurantId/reservations')
+export class ReservationsController {
+  constructor(private readonly createReservation: CreateReservationUseCase) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
+  @ApiOperation({ summary: 'Book a table' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiCreatedResponse({ type: CreateReservationResponse, description: 'The table is booked.' })
+  @ApiProblemResponses(400, 401, 403, 404, 409, 422)
+  public async create(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Body() request: CreateReservationRequest,
+    @CurrentUser() principal: Principal,
+  ): Promise<CreateReservationResponse> {
+    const command = this.toCommand(principal, restaurantId, request);
+    const result = await this.createReservation.execute(command);
+    return toResponse(result);
+  }
+
+  private toCommand(
+    principal: Principal,
+    restaurantId: string,
+    request: CreateReservationRequest,
+  ): CreateReservationCommand {
+    return {
+      actor: toActor(principal, restaurantId),
+      restaurantId,
+      customerId: request.customerId,
+      partySize: request.partySize,
+      date: request.date,
+      time: request.time,
+      zone: request.zone,
+    };
+  }
+}

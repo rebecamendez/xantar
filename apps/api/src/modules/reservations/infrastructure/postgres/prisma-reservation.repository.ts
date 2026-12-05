@@ -1,0 +1,69 @@
+import { Injectable } from '@nestjs/common';
+
+import type { Reservation as ReservationRow } from '../../../../shared/infrastructure/postgres/generated/client.js';
+import { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
+import { isConstraintViolation, toDate, toInstant } from '../../../../shared/infrastructure/postgres/prisma-mapping.js';
+import { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
+import { SlotAlreadyTakenError } from '../../domain/reservation.errors.js';
+import { ACTIVE_STATUSES, Reservation } from '../../domain/reservation.js';
+import { PartySize } from '../../domain/value-objects/party-size.js';
+import { TimeSlot } from '../../domain/value-objects/time-slot.js';
+
+/** Exclusion constraint, hand-written at the end of the init migration. */
+const NO_OVERLAP_CONSTRAINT = 'reservations_no_overlap';
+type ReservationData = Omit<ReservationRow, 'createdAt' | 'updatedAt'>;
+
+@Injectable()
+export class PrismaReservationRepository extends ReservationRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  public async findActiveOverlapping(restaurantId: string, slot: TimeSlot): Promise<Reservation[]> {
+    const rows = await this.prisma.reservation.findMany({
+      where: {
+        restaurantId,
+        status: { in: [...ACTIVE_STATUSES] },
+        // Half-open overlap: starts before the slot ends and ends after it starts.
+        startsAt: { lt: toDate(slot.end) },
+        endsAt: { gt: toDate(slot.start) },
+      },
+    });
+    return rows.map((row) => this.toDomain(row));
+  }
+
+  public async save(reservation: Reservation): Promise<void> {
+    const data = this.toPersistence(reservation);
+    try {
+      await this.prisma.reservation.upsert({ where: { id: data.id }, create: data, update: data });
+    } catch (error) {
+      if (isConstraintViolation(error, NO_OVERLAP_CONSTRAINT)) throw new SlotAlreadyTakenError();
+      throw error;
+    }
+  }
+
+  private toDomain(row: ReservationRow): Reservation {
+    return Reservation.restore({
+      id: row.id,
+      restaurantId: row.restaurantId,
+      tableId: row.tableId,
+      customerId: row.customerId,
+      partySize: PartySize.of(row.partySize),
+      slot: TimeSlot.restore(toInstant(row.startsAt), toInstant(row.endsAt)),
+      status: row.status,
+    });
+  }
+
+  private toPersistence(reservation: Reservation): ReservationData {
+    return {
+      id: reservation.id,
+      restaurantId: reservation.restaurantId,
+      tableId: reservation.tableId,
+      customerId: reservation.customerId,
+      partySize: reservation.partySize.value,
+      startsAt: toDate(reservation.slot.start),
+      endsAt: toDate(reservation.slot.end),
+      status: reservation.status,
+    };
+  }
+}

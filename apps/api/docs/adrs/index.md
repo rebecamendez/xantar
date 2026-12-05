@@ -1,0 +1,10 @@
+# API ADRs
+
+Decisions specific to the API, numbered independently from the [repo-wide ADRs](../../../../docs/adrs/index.md).
+
+| #                                                | Decision                                               | Status   |
+| ------------------------------------------------ | ------------------------------------------------------ | -------- |
+| [0001](0001-relational-database.md)              | Relational database for reservations                   | accepted |
+| [0002](0002-verify-tokens-no-user-management.md) | Verify tokens, no user management yet                  | accepted |
+| [0003](0003-dates-times-and-locales.md)          | Dates, times and locales                               | accepted |
+| [0004](0004-validation-libraries.md)             | class-validator for HTTP DTOs, Zod for everything else | accepted |

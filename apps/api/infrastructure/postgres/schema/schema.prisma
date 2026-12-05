@@ -1,0 +1,13 @@
+// Models live in one file per module. Cross-module ids are plain columns, never relations.
+
+generator client {
+  provider            = "prisma-client"
+  previewFeatures     = ["strictUndefinedChecks"]
+  output              = "../../../src/shared/infrastructure/postgres/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

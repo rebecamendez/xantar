@@ -1,0 +1,54 @@
+model Restaurant {
+  id                         String   @id @db.Uuid
+  name                       String
+  /// IANA time zone, e.g. Europe/Madrid. Shifts and user input are read in this zone.
+  timeZone                   String   @map("time_zone")
+  reservationDurationMinutes Int      @default(90) @map("reservation_duration_minutes")
+  slotIntervalMinutes        Int      @default(15) @map("slot_interval_minutes")
+  noShowThreshold            Int      @default(3) @map("no_show_threshold")
+  createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  shifts Shift[]
+  tables Table[]
+
+  @@map("restaurants")
+}
+
+model Shift {
+  id           String @id @db.Uuid
+  restaurantId String @map("restaurant_id") @db.Uuid
+  /// ISO 8601 weekday: 1 = Monday ... 7 = Sunday.
+  weekday      Int
+  /// Local time, "HH:mm".
+  opensAt      String @map("opens_at") @db.VarChar(5)
+  /// Local time, "HH:mm". Always after opensAt: shifts do not cross midnight.
+  closesAt     String @map("closes_at") @db.VarChar(5)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, weekday])
+  @@map("shifts")
+}
+
+enum TableZone {
+  dining_room
+  terrace
+  bar
+
+  @@map("table_zone")
+}
+
+model Table {
+  id           String    @id @db.Uuid
+  restaurantId String    @map("restaurant_id") @db.Uuid
+  /// Unique per restaurant, e.g. T1.
+  code         String
+  capacity     Int
+  zone         TableZone
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, code])
+  @@map("tables")
+}

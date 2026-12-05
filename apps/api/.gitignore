@@ -1,0 +1,2 @@
+# Prisma client: regenerated from infrastructure/postgres/schema by `pnpm db:generate` (runs on install).
+src/shared/infrastructure/postgres/generated/

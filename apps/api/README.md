@@ -1,0 +1,52 @@
+# Xantar API
+
+The reservations backend: NestJS, Postgres with Prisma, HTTP and MCP entry points over the same use cases.
+
+> Status: "create reservation" works over HTTP, with auth. The MCP channel and the other use cases come next.
+
+## 🚀 Run it locally
+
+Prerequisites are in the [root README](../../README.md#-quick-setup). Two commands from `apps/api` start the API on `localhost:3000`:
+
+```bash
+pnpm dev:setup   # dev:services (Postgres in Docker) + dev:env (.env) + dev:db (migrations and seed)
+pnpm dev
+```
+
+`dev:setup` is safe to rerun after every pull, and each of its three steps also runs alone. `dev:env` builds `.env` from `.env.example` plus your local `.env.overrides`. `pnpm build && pnpm start` runs the compiled build.
+
+The API listens on port `3000` by default. Set `PORT` in `.env.overrides` to choose another port; the interactive API docs advertise the configured port.
+
+From `apps/api`, book a table as Ana, the seeded customer (Casa Xantar opens Tuesday to Sunday, 13:00-16:00 and 20:30-23:30):
+
+```bash
+TOKEN=$(pnpm --silent dev:token)
+curl -X POST localhost:3000/restaurants/01900000-0000-7000-8000-000000000001/reservations \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"customerId":"01900000-0000-7000-8000-000000000101","partySize":2,"date":"2030-06-15","time":"21:00"}' \
+  -w '\n'
+```
+
+Prefer a client? Import [openapi.yaml](openapi.yaml) into [Bruno](https://www.usebruno.com) or Postman and use a `dev:token` as the bearer token.
+
+## 🛠️ Commands
+
+The ones you use every day; the rest are in `package.json`.
+
+```bash
+pnpm lint                # formatting, ESLint, architecture rules and types
+pnpm test                # every test level (test:unit, test:integration, test:e2e)
+pnpm dev:token           # a user JWT: --sub, --customer, --restaurant, --role
+pnpm openapi:export      # regenerates openapi.yaml from the code (commit it)
+pnpm db:migration:new    # a migration from schema changes, without applying it
+pnpm db:reset            # drops everything, reapplies migrations and seeds
+```
+
+The Postgres/Prisma schema, migrations, seed and CLI config live in `infrastructure/postgres/`. The schema is split by module; constraints Prisma cannot model, such as `reservations_no_overlap`, are hand-written SQL at the end of the migration that creates their table.
+
+## 🗺️ Where to find things
+
+- API docs: architecture, ADRs and more, from [docs/index.md](docs/index.md).
+- API AI rules: the `repo-api-*` files in [.claude/rules](../../.claude/rules/index.md).
+- The business, shared by every app, at the monorepo root: [domain.md](../../docs/context/domain.md).

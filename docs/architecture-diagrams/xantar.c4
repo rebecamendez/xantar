@@ -1,0 +1,51 @@
+specification {
+  element person
+  element system
+  element container
+  element database
+}
+
+model {
+  guest = person 'Guest or staff' {
+    description 'Customer, staff or manager using the web app or the HTTP API'
+  }
+  agent = person 'Machine client' {
+    description 'MCP client or voice agent, authenticated with an API key'
+  }
+
+  xantar = system 'Xantar' {
+    description 'Restaurant reservations'
+
+    api = container 'API' {
+      description 'NestJS: HTTP and MCP adapters over the same use cases'
+      technology 'NestJS, TypeScript'
+    }
+    db = database 'Database' {
+      description 'Restaurants, reservations, customers'
+      technology 'Postgres'
+    }
+    web = container 'Web app' {
+      description 'Planned: React + Vite with an Orval-generated client'
+      technology 'React, Vite'
+    }
+
+    api -> db 'reads and writes'
+    web -> api 'calls (planned)'
+  }
+
+  guest -> xantar.web 'uses (planned)'
+  guest -> xantar.api 'HTTPS + JWT'
+  agent -> xantar.api 'MCP + API key'
+}
+
+views {
+  view index {
+    title 'System context'
+    include *
+  }
+
+  view containers of xantar {
+    title 'Containers'
+    include *
+  }
+}

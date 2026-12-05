@@ -1,0 +1,47 @@
+# Modules
+
+Three domain modules. Each one owns its data and exposes only use cases. See [domain.md](../../../../docs/context/domain.md) for the vocabulary.
+
+| Module         | Owns                                                   |
+| -------------- | ------------------------------------------------------ |
+| `restaurants`  | Restaurant, its time zone and settings, shifts, tables |
+| `reservations` | Reservation and its lifecycle                          |
+| `customers`    | Customer, their contact details and no-show history    |
+
+## Use cases
+
+Each built use case links to its `<name>.use-case.md`, next to its code: who may call it, its entry points and what it checks.
+
+| Module         | Use case                                                                                                           | Who                                             | Rules involved                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------- |
+| `restaurants`  | [Get restaurant](../../src/modules/restaurants/application/get-restaurant/get-restaurant.use-case.md)              | other modules                                   |                                                           |
+| `restaurants`  | Manage shifts and tables _(planned)_                                                                               | manager                                         |                                                           |
+| `reservations` | [Create reservation](../../src/modules/reservations/application/create-reservation/create-reservation.use-case.md) | customer (own), staff, manager, service account | open shift, smallest table, fixed duration, no-show block |
+| `reservations` | Check availability _(planned)_                                                                                     | anyone authenticated                            | open shift, smallest table, fixed duration                |
+| `reservations` | Cancel reservation _(planned)_                                                                                     | customer (own), staff, manager                  | cancellation window                                       |
+| `reservations` | Modify reservation _(planned)_                                                                                     | customer (own), staff, manager                  | cancellation window, open shift, smallest table           |
+| `reservations` | Mark no-show _(planned)_                                                                                           | staff, manager                                  | lifecycle                                                 |
+| `customers`    | [Get customer](../../src/modules/customers/application/get-customer/get-customer.use-case.md)                      | other modules                                   |                                                           |
+| `customers`    | Record a no-show _(planned)_                                                                                       | other modules                                   |                                                           |
+
+## How they depend on each other
+
+```mermaid
+flowchart LR
+    subgraph reservations
+        direction LR
+        uc[CreateReservationUseCase]
+        uc --> catPort[RestaurantCatalogPort] -. implemented by .-> catAdapter[RestaurantCatalogAdapter]
+        uc --> histPort[NoShowHistoryPort] -. implemented by .-> histAdapter[NoShowHistoryAdapter]
+    end
+    subgraph restaurants
+        getRestaurant[GetRestaurantUseCase]
+    end
+    subgraph customers
+        getCustomer[GetCustomerUseCase]
+    end
+    catAdapter -- calls --> getRestaurant
+    histAdapter -- calls --> getCustomer
+```
+
+`reservations` is the core. It asks `restaurants` for shifts, tables and settings, and asks `customers` for no-show history. Each need is a port in the `reservations` domain, written in its own words (`BookableRestaurant`, not the restaurants module's `Restaurant`). An adapter in `reservations/infrastructure` implements it by calling the other module's public use case and translating the result: an anti-corruption layer.

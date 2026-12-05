@@ -1,0 +1,28 @@
+// The no-overlap exclusion constraint lives in the hand-written migration *_reservations_no_overlap.
+
+enum ReservationStatus {
+  pending
+  confirmed
+  cancelled
+  no_show
+
+  @@map("reservation_status")
+}
+
+model Reservation {
+  id           String            @id @db.Uuid
+  restaurantId String            @map("restaurant_id") @db.Uuid
+  tableId      String            @map("table_id") @db.Uuid
+  customerId   String            @map("customer_id") @db.Uuid
+  partySize    Int               @map("party_size")
+  /// UTC. The slot is [startsAt, endsAt).
+  startsAt     DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime          @map("ends_at") @db.Timestamptz(3)
+  status       ReservationStatus
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([restaurantId, startsAt])
+  @@index([customerId])
+  @@map("reservations")
+}

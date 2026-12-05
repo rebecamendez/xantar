@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.tmp/
+
+# Local environment: only .env.example files are committed.
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.DS_Store
+Thumbs.db

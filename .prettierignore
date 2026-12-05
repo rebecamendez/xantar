@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+**/dist
+**/coverage
+**/generated
+# Generated from code by pnpm openapi:export; CI compares it byte for byte.
+apps/api/openapi.yaml

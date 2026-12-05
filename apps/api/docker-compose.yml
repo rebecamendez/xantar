@@ -1,0 +1,21 @@
+# Local services for the API. Tests do not use them: they start their own Postgres with Testcontainers.
+name: xantar-api
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: xantar
+      POSTGRES_PASSWORD: xantar
+      POSTGRES_DB: xantar
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'xantar', '-d', 'xantar']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:

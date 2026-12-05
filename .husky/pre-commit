@@ -1,0 +1,3 @@
+# Same fast checks CI runs first: see docs/adrs for why tests are not here.
+pnpm format:check
+pnpm -r --if-present lint

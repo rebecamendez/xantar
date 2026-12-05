@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm blocks dependency install scripts by default. Only those set to true run.
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  # Not needed: their platform binaries come from optionalDependencies.
+  esbuild: false
+  '@swc/core': false
+  # Optional native speedups of Testcontainers' Docker client; pure JS fallbacks are used.
+  ssh2: false
+  cpu-features: false
+  protobufjs: false
+  # Telemetry pinged on install by swagger-ui-dist: not needed.
+  '@scarf/scarf': false
+
+# Same as save-exact in .npmrc: pnpm 12 reads its settings from here.
+saveExact: true
+engineStrict: true
+
+# Transitive fix: Prisma 7.10.1 pulls effect 3.20.0 (high ReDoS, GHSA-7589-6fvf-x4pw). Drop when Prisma bumps it.
+overrides:
+  effect: 3.22.6
