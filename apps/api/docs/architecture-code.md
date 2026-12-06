@@ -217,3 +217,28 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
 - After changing the API, run `pnpm openapi:export` and commit the result; CI fails if it is out of date.
 - Import it into Bruno or Postman to try the API (see the [API README](../README.md)).
 - Interactive docs live at `/docs`, only when `API_DOCS_ENABLED=true`. It is off by default, so a deployed environment never exposes them.
+
+## MCP
+
+AI assistants and voice agents book through MCP, the protocol they already speak. It is one more channel over the same use cases: same auth, same `@Can`, same error codes.
+
+```mermaid
+sequenceDiagram
+    participant A as AI assistant
+    participant M as /mcp (McpModule)
+    participant T as ReservationsTool
+    participant U as CreateReservationUseCase
+    A->>M: tools/list
+    M-->>A: create_reservation: description and schemas
+    A->>M: tools/call create_reservation + bearer token
+    M->>M: check the caller (@Authenticate, @Can) and the input (Zod)
+    M->>T: create(input, principal)
+    T->>U: execute(command)
+    U-->>T: result
+    T-->>A: structuredContent, or isError with a code (ToolErrorFilter)
+```
+
+- **One endpoint, many tools.** `/mcp` serves stateless Streamable HTTP, so any instance can answer any call. Each tool is a method with `@Tool` in a `.tool.ts` class.
+- **The model reads the contract.** It picks a tool from its `description` and fills the input from each field's `.describe()`, so they are written for it, not for us.
+- **Not in OpenAPI.** An MCP client discovers the tools with `tools/list`, so `/mcp` is excluded from [openapi.yaml](../openapi.yaml).
+- **Try it** with Claude Code, as in the [API README](../README.md). Why `@nestjs/mcp`: [ADR 0005](adrs/0005-mcp-with-nestjs-mcp.md).

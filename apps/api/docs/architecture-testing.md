@@ -6,7 +6,7 @@ Most confidence comes from fast tests on the business; the few slow ones prove t
 
 ```mermaid
 flowchart LR
-    c["Controller (e2e)"] --> u["Use case (unit, tagged acceptance)"]
+    c["Controller or tool (e2e)"] --> u["Use case (unit, tagged acceptance)"]
     u --> p["Policies and entities (unit)"]
     u --> port["Ports (mocked in the use case test)"]
     r["Repository (integration)"] -. implements .-> port
@@ -78,11 +78,12 @@ Copy the file of the same kind:
 | unit: acceptance criteria  | [create-reservation.use-case.unit.test.ts](../src/modules/reservations/application/create-reservation/create-reservation.use-case.unit.test.ts)            |
 | integration: repository    | [prisma-reservation.repository.integration.test.ts](../src/modules/reservations/infrastructure/postgres/prisma-reservation.repository.integration.test.ts) |
 | e2e: controller            | [reservations.controller.e2e.test.ts](../src/interfaces/http/reservations/reservations.controller.e2e.test.ts)                                             |
+| e2e: MCP tool              | [reservations.tool.e2e.test.ts](../src/interfaces/mcp/reservations/reservations.tool.e2e.test.ts)                                                          |
 | e2e: smallest, no database | [health.controller.e2e.test.ts](../src/interfaces/http/health/health.controller.e2e.test.ts)                                                               |
 
 ## Writing a test
 
-**Names read as "given, when, should":** `describe('<subject>')`, then `given ...`, then `when ...`, then `it('should ...')`. The subject is the use case's folder name in acceptance criteria, and `<Controller> over <channel>` in e2e, where each `it` ends with the status: `(201 Created)`. Repository tests group by method instead (`describe('findById')`), since the method is the only action they test.
+**Names read as "given, when, should":** `describe('<subject>')`, then `given ...`, then `when ...`, then `it('should ...')`. The subject is the use case's folder name in acceptance criteria, and `<Controller> over HTTP` or `<Tool> over MCP` in e2e, where each `it` ends with the status, `(201 Created)`, or over MCP with `(result)` or the tool error code. Repository tests group by method instead (`describe('findById')`), since the method is the only action they test.
 
 **Choosing the assertion:**
 
@@ -91,6 +92,7 @@ Copy the file of the same kind:
 | `toStrictEqual`          | The whole object matters: what a repository loads, the e2e happy path response, a use case result |
 | `toMatchObject`          | The scenario is about one or two fields (`tableCode: 'T2'`), and the rest is proven elsewhere     |
 | `expectProblem` (e2e)    | An error response: status, `application/problem+json` and its `code`                              |
+| `expectToolError` (e2e)  | A tool error over MCP: `isError` and its `code`                                                   |
 | `rejects.toThrow(Error)` | A use case or policy refuses: assert the domain error class, not its message                      |
 
 We prefer `toStrictEqual` with literal values to snapshots: a missing or extra field still fails, the test shows a real example, and nobody can rewrite it blindly with `vitest -u`. Asymmetric matchers such as `expect.any(Date)` cover what the test does not control, like a generated id.
