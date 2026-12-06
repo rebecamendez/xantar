@@ -87,16 +87,16 @@ If a policy refuses, it throws a domain error and the channel turns it into a re
 
 Validate input → build the command → call the use case → map the response. No business logic.
 
-| Kind              | Golden sample                                                                                             | What to look for                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Controller        | [reservations.controller.ts](../src/interfaces/http/reservations/reservations.controller.ts)              | `@Can`, `@ApiProblemResponses`, `toActor()`, `toResponse()` |
-| Request DTO       | [create-reservation.request.ts](../src/interfaces/http/reservations/dtos/create-reservation.request.ts)   | Validation and Swagger metadata                             |
-| Response DTO      | [create-reservation.response.ts](../src/interfaces/http/reservations/dtos/create-reservation.response.ts) | The response class and its `toResponse()` mapping           |
-| Policy for `@Can` | [restaurant-access.policy.ts](../src/interfaces/auth/authorization/restaurant-access.policy.ts)           | Role checks only; data checks are domain policies           |
-| MCP tool          | [reservations.tool.ts](../src/interfaces/mcp/reservations/reservations.tool.ts)                           | `description`, `annotations`, `@Can`                        |
-| MCP request DTO   | [create-reservation.request.ts](../src/interfaces/mcp/reservations/dtos/create-reservation.request.ts)    | A Zod schema with `.describe()` on every field              |
-| MCP response DTO  | [create-reservation.response.ts](../src/interfaces/mcp/reservations/dtos/create-reservation.response.ts)  | The output schema and its `toResponse()` mapping            |
-| MCP tool errors   | [tool-error.filter.ts](../src/interfaces/mcp/tool-error.filter.ts)                                        | Same `code` as HTTP, as a result with `isError`             |
+| Kind              | Golden sample                                                                                             | What to look for                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Controller        | [reservations.controller.ts](../src/interfaces/http/reservations/reservations.controller.ts)              | `@Can`, `@ApiProblemResponses`, `toActor()`, `toResponse()`  |
+| Request DTO       | [create-reservation.request.ts](../src/interfaces/http/reservations/dtos/create-reservation.request.ts)   | A Zod schema with `.meta()`: validation and the OpenAPI spec |
+| Response DTO      | [create-reservation.response.ts](../src/interfaces/http/reservations/dtos/create-reservation.response.ts) | The response schema and its `toResponse()` mapping           |
+| Policy for `@Can` | [restaurant-access.policy.ts](../src/interfaces/auth/authorization/restaurant-access.policy.ts)           | Role checks only; data checks are domain policies            |
+| MCP tool          | [reservations.tool.ts](../src/interfaces/mcp/reservations/reservations.tool.ts)                           | `description`, `annotations`, `@Can`                         |
+| MCP request DTO   | [create-reservation.request.ts](../src/interfaces/mcp/reservations/dtos/create-reservation.request.ts)    | A Zod schema with `.describe()` on every field               |
+| MCP response DTO  | [create-reservation.response.ts](../src/interfaces/mcp/reservations/dtos/create-reservation.response.ts)  | The output schema and its `toResponse()` mapping             |
+| MCP tool errors   | [tool-error.filter.ts](../src/interfaces/mcp/tool-error.filter.ts)                                        | Same `code` as HTTP, as a result with `isError`              |
 
 ### Application: one folder per use case
 

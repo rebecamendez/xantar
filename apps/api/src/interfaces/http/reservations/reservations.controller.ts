@@ -20,8 +20,12 @@ import { JwtUserProvider } from '../../auth/authentication/providers/jwt-user.pr
 import { ServiceAccountKeyProvider } from '../../auth/authentication/providers/service-account-key.provider.js';
 import { RestaurantAccessPolicy } from '../../auth/authorization/restaurant-access.policy.js';
 import { ApiProblemResponses } from '../problem-responses.decorator.js';
-import { CreateReservationRequest } from './dtos/create-reservation.request.js';
-import { CreateReservationResponse, toResponse } from './dtos/create-reservation.response.js';
+import { type CreateReservationRequest, createReservationRequest } from './dtos/create-reservation.request.js';
+import {
+  type CreateReservationResponse,
+  createReservationResponse,
+  toResponse,
+} from './dtos/create-reservation.response.js';
 
 function restaurantIdParam(context: ExecutionContext): [string] {
   const value = context.switchToHttp().getRequest<Request>().params['restaurantId'];
@@ -40,11 +44,11 @@ export class ReservationsController {
   @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
   @ApiOperation({ summary: 'Book a table' })
   @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
-  @ApiCreatedResponse({ type: CreateReservationResponse, description: 'The table is booked.' })
+  @ApiCreatedResponse({ standardSchema: createReservationResponse, description: 'The table is booked.' })
   @ApiProblemResponses(400, 401, 403, 404, 409, 422)
   public async create(
     @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
-    @Body() request: CreateReservationRequest,
+    @Body({ schema: createReservationRequest }) request: CreateReservationRequest,
     @CurrentUser() principal: Principal,
   ): Promise<CreateReservationResponse> {
     const command = this.toCommand(principal, restaurantId, request);

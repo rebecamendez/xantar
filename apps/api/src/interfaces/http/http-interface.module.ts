@@ -1,4 +1,4 @@
-import { Module, ValidationPipe } from '@nestjs/common';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 
 import { ReservationsModule } from '../../modules/reservations/reservations.module.js';
@@ -10,10 +10,7 @@ import { ReservationsController } from './reservations/reservations.controller.j
   imports: [ReservationsModule],
   controllers: [HealthController, ReservationsController],
   providers: [
-    {
-      provide: APP_PIPE,
-      useValue: new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
-    },
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
   ],
 })

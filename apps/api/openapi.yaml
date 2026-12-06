@@ -1,23 +1,28 @@
 components:
   schemas:
     CreateReservationRequest:
+      additionalProperties: false
       properties:
         customerId:
           description: The customer the table is for.
           example: 01900000-0000-7000-8000-000000000101
           format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
           type: string
         date:
           description: Local date, in the restaurant's time zone.
           example: "2030-06-15"
+          pattern: ^\d{4}-\d{2}-\d{2}$
           type: string
         partySize:
           example: 2
+          maximum: 9007199254740991
           minimum: 1
-          type: number
+          type: integer
         time:
           description: Local time, in the restaurant's time zone.
           example: "21:00"
+          pattern: ^\d{2}:\d{2}$
           type: string
         zone:
           description: Only book in this zone.
@@ -33,6 +38,7 @@ components:
         - time
       type: object
     CreateReservationResponse:
+      additionalProperties: false
       properties:
         date:
           description: Local date, in the restaurant's time zone.

@@ -1,6 +1,6 @@
 # 0004. class-validator for HTTP DTOs, Zod for everything else
 
-- Status: accepted
+- Status: superseded by [0006](0006-zod-for-every-dto.md)
 - Date: 2026-12-06
 
 ## Context

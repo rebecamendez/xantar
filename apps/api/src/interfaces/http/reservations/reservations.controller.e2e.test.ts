@@ -127,7 +127,10 @@ describe('ReservationsController over HTTP', () => {
 
           expect(response.status).toBe(400);
           expect(await response.json()).toMatchObject({
-            errors: expect.arrayContaining(['partySize must not be less than 1', 'time must be HH:mm']) as unknown,
+            errors: expect.arrayContaining([
+              'partySize: Too small: expected number to be >=1',
+              'time: must be HH:mm',
+            ]) as unknown,
           });
         });
       });
