@@ -1,7 +1,8 @@
-import type { DynamicModule, INestApplication, Type } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { CASA_XANTAR } from '#test/fixtures/casa-xantar.js';
+import { controllersOf } from '#test/support/controllers.js';
 import { useTestApp } from '#test/support/e2e.js';
 
 import { AppModule } from '../../../app.module.js';
@@ -41,22 +42,6 @@ function servedRoutes(app: INestApplication): ServedRoute[] {
         : [],
     )
     .filter((route) => !UNCHECKABLE_METHODS.includes(route.method));
-}
-
-function controllersOf(module: Type | DynamicModule, seen = new Set<unknown>()): Type[] {
-  const moduleClass = 'module' in module ? module.module : module;
-  if (seen.has(moduleClass)) return [];
-  seen.add(moduleClass);
-
-  const read = (key: string): unknown[] => (Reflect.getMetadata(key, moduleClass) as unknown[] | undefined) ?? [];
-  const dynamic = 'module' in module ? module : undefined;
-  const controllers = [...read('controllers'), ...(dynamic?.controllers ?? [])] as Type[];
-  const imports = [...read('imports'), ...(dynamic?.imports ?? [])].filter(
-    (entry): entry is Type | DynamicModule =>
-      typeof entry === 'function' || (typeof entry === 'object' && entry !== null && 'module' in entry),
-  );
-
-  return [...controllers, ...imports.flatMap((imported) => controllersOf(imported, seen))];
 }
 
 function label(route: ServedRoute): string {

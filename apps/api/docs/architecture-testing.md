@@ -68,6 +68,8 @@ Business outcomes are never repeated here, so a second channel (MCP) only adds t
 
 The first one is a fitness function: it calls every route Express serves without credentials, so a new endpoint is checked without editing the test. Neither of the first two reaches the database, so they start no container.
 
+Another fitness function, `interfaces/http/success-response.e2e.test.ts`, fails on any HTTP handler that does not declare its response schema, so none skips response validation.
+
 ## Golden samples
 
 Copy the file of the same kind:

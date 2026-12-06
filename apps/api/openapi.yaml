@@ -86,6 +86,16 @@ components:
         - startsAt
         - endsAt
       type: object
+    HealthResponse:
+      additionalProperties: false
+      properties:
+        status:
+          enum:
+            - ok
+          type: string
+      required:
+        - status
+      type: object
     ProblemDetailsResponse:
       properties:
         code:
@@ -135,8 +145,7 @@ paths:
           content:
             application/json:
               schema:
-                example:
-                  status: ok
+                $ref: "#/components/schemas/HealthResponse"
           description: The API is up.
       summary: Health check
       tags:

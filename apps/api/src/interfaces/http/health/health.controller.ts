@@ -1,6 +1,9 @@
 import { Public } from '@nestjs/authentication';
-import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpStatus } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+
+import { ApiSuccessResponse } from '../success-response.decorator.js';
+import { type HealthResponse, healthResponse } from './dtos/health.response.js';
 
 /** Liveness probe. Operational, so the one controller that calls no use case. */
 @ApiTags('health')
@@ -9,8 +12,8 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 export class HealthController {
   @Get()
   @ApiOperation({ summary: 'Health check' })
-  @ApiOkResponse({ description: 'The API is up.', schema: { example: { status: 'ok' } } })
-  public check(): { status: 'ok' } {
+  @ApiSuccessResponse(HttpStatus.OK, healthResponse, 'The API is up.')
+  public check(): HealthResponse {
     return { status: 'ok' };
   }
 }

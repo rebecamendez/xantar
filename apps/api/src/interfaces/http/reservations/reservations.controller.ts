@@ -10,7 +10,7 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 
 import type { CreateReservationCommand } from '../../../modules/reservations/application/create-reservation/create-reservation.command.js';
@@ -20,6 +20,7 @@ import { JwtUserProvider } from '../../auth/authentication/providers/jwt-user.pr
 import { ServiceAccountKeyProvider } from '../../auth/authentication/providers/service-account-key.provider.js';
 import { RestaurantAccessPolicy } from '../../auth/authorization/restaurant-access.policy.js';
 import { ApiProblemResponses } from '../problem-responses.decorator.js';
+import { ApiSuccessResponse } from '../success-response.decorator.js';
 import { type CreateReservationRequest, createReservationRequest } from './dtos/create-reservation.request.js';
 import {
   type CreateReservationResponse,
@@ -44,7 +45,7 @@ export class ReservationsController {
   @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
   @ApiOperation({ summary: 'Book a table' })
   @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
-  @ApiCreatedResponse({ standardSchema: createReservationResponse, description: 'The table is booked.' })
+  @ApiSuccessResponse(HttpStatus.CREATED, createReservationResponse, 'The table is booked.')
   @ApiProblemResponses(400, 401, 403, 404, 409, 422)
   public async create(
     @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
