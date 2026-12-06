@@ -49,7 +49,7 @@ pnpm db:migration:new    # a migration from schema changes, without applying it
 pnpm db:reset            # drops everything, reapplies migrations and seeds
 ```
 
-The Postgres/Prisma schema, migrations, seed and CLI config live in `infrastructure/postgres/`. The schema is split by module; constraints Prisma cannot model, such as `reservations_no_overlap`, are hand-written SQL at the end of the migration that creates their table.
+The Postgres/Prisma schema, migrations, seed and CLI config live in `infrastructure/postgres/`: how they fit together and how to change the schema are in [Persistence](docs/architecture-code.md#persistence).
 
 ## 🗺️ Where to find things
 

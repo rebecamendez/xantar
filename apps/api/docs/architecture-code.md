@@ -133,6 +133,68 @@ Outbound adapters only. Postgres repositories live in `infrastructure/postgres/`
 | Adapter     | [restaurant-catalog.adapter.ts](../src/modules/reservations/infrastructure/restaurant-catalog.adapter.ts)                | An anti-corruption layer: calls the other module's use case and translates its result into this module's language |
 | Nest module | [reservations.module.ts](../src/modules/reservations/reservations.module.ts)                                             | Binds ports to implementations; exports only use cases                                                            |
 
+## Persistence
+
+Postgres 18 through Prisma 7. Each module owns its tables, and the database refuses any row the domain could not load.
+
+```mermaid
+erDiagram
+    restaurants ||--o{ shifts : "opens in"
+    restaurants ||--o{ tables : has
+    restaurants ||..o{ reservations : "restaurant_id"
+    tables ||..o{ reservations : "table_id"
+    customers ||..o{ reservations : "customer_id"
+
+    restaurants {
+        uuid id
+        text time_zone
+        int reservation_duration_minutes
+        int slot_interval_minutes
+    }
+    shifts {
+        uuid id
+        int weekday
+        varchar opens_at
+        varchar closes_at
+    }
+    tables {
+        uuid id
+        text code
+        int capacity
+        table_zone zone
+    }
+    customers {
+        uuid id
+        text user_id
+        text name
+        text phone
+        int no_show_count
+    }
+    reservations {
+        uuid id
+        int party_size
+        timestamptz starts_at
+        timestamptz ends_at
+        reservation_status status
+    }
+```
+
+Solid lines are foreign keys inside one module, `restaurants`. Dashed lines are ids from another module: plain columns, never relations, so a module can move to its own database without untangling the others. A module never queries another module's tables: it asks through a port, as in the module boundaries above.
+
+- **Where it lives:** `infrastructure/postgres/`: one `.prisma` file per module in `schema/`, the migrations, the seed and the Prisma config.
+- **What Prisma cannot model** is hand-written SQL at the end of a migration: the `reservations_no_overlap` exclusion constraint, which keeps two bookings off one table under concurrent requests, and a `CHECK` for each invariant a column type cannot hold (`party_size > 0`, `closes_at > opens_at`).
+- **Not checked yet:** `time_zone` is free text; an invalid zone fails only when it is used.
+- **From a row to the domain:** `toDomain` rebuilds the aggregate with `restore`, which checks invariants but not the rules for new bookings, so a row stored under an older rule still loads. `toPersistence` writes every column, as a value or `null`.
+
+To change the schema:
+
+1. Edit the module's `.prisma` file.
+2. `pnpm db:migration:new` creates the migration without applying it.
+3. Add the SQL Prisma cannot write: constraints, and the conversion of existing rows when the change narrows what the domain accepts.
+4. `pnpm db:reset` applies everything locally; the repository integration tests run every migration on a fresh container.
+
+The rules are in [repo-api-persistence](../../../.claude/rules/repo-api-persistence.md).
+
 ## Errors
 
 Domain errors are typed, and each channel translates them: HTTP into `application/problem+json` (RFC 9457), MCP into a tool result with `isError`. Each error's `kind` sets the status:
