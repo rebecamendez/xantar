@@ -12,8 +12,7 @@ Repo-wide docs: what Xantar is and how its parts fit together. Each part of the 
 
 ## Parts of the system
 
-| Part       | Docs                                            |
-| ---------- | ----------------------------------------------- |
-| API        | [apps/api/docs](../apps/api/docs/index.md)      |
-| Web app    | [apps/web](../apps/web/README.md) (not started) |
-| API client | later                                           |
+| Part    | Docs                                            |
+| ------- | ----------------------------------------------- |
+| API     | [apps/api/docs](../apps/api/docs/index.md)      |
+| Web app | [apps/web](../apps/web/README.md) (not started) |

@@ -52,6 +52,8 @@ jobs:
         run: pnpm -r --if-present build
       - name: OpenAPI is up to date
         run: pnpm --filter @xantar/api openapi:check
+      - name: Architecture diagrams are valid
+        run: pnpm docs:diagrams:check
 
   tests:
     name: Tests / ${{ matrix.level }}
