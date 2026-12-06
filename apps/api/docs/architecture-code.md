@@ -2,12 +2,16 @@
 
 How the API code is organized. It follows hexagonal architecture (ports and adapters) with the four layers of DDD, as a modular monolith: each module owns its data and talks to the others only through their use cases. Below: the layers, how a request goes through them, and which file to copy for each kind; "create reservation" is the example used throughout.
 
+The stack: [NestJS 12](https://docs.nestjs.com), Postgres 18 with Prisma 7, Zod for every input and output, and `Temporal` for dates ([API ADR 0003](adrs/0003-dates-times-and-locales.md)). New to the business? Read [domain.md](../../../docs/context/domain.md) first, then the [modules and their use cases](context/modules.md).
+
+**Contents:** [The big picture](#the-big-picture) · [Golden samples](#golden-samples-layer-by-layer) · [Channels](#channels) · [Authentication and authorization](#authentication-and-authorization) · [Errors](#errors) · [Persistence](#persistence)
+
 ## The big picture
 
 ```mermaid
 flowchart LR
-    guest([Guest app])
-    staff([Staff app])
+    guest(["Guest app (planned)"])
+    staff(["Staff app (planned)"])
     voice([Voice agent])
 
     subgraph interfaces ["interfaces (channels)"]
@@ -60,6 +64,37 @@ apps/api/src/
 - **HTTP and MCP are not `infrastructure`.** They are inbound adapters; `infrastructure` holds the outbound ones. Keeping directions apart lets every channel call the same use cases. [DDDSample Core](https://github.com/citerus/dddsample-core), from Eric Evans' company, also keeps an `interfaces` layer.
 - **Auth lives in `interfaces/auth/`, not `shared/`.** Modules may import `shared/` but never `interfaces/`, so a use case can never touch tokens or roles: it only sees the `Actor` that `toActor()` builds.
 
+### Vocabulary
+
+| Term                 | What it means here                                                                                                                                         | Example                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Module               | A part of the business that owns its data and its use cases                                                                                                | `reservations`, `restaurants`, `customers`              |
+| Use case             | One thing a caller can do: a class with `execute()`                                                                                                        | `CreateReservationUseCase`                              |
+| Command, query       | A use case's input: a command changes state, a query only reads                                                                                            | `CreateReservationCommand`, `GetRestaurantQuery`        |
+| Aggregate            | The entity a use case loads, changes and saves as a whole                                                                                                  | `Reservation`                                           |
+| Value object         | An immutable value with its own rules, compared by value                                                                                                   | `TimeSlot`, `PartySize`                                 |
+| Domain policy        | A business rule as a pure function: `assert…` throws a domain error, `choose…` returns a decision                                                          | `assertWithinOpenShift`, `chooseTable`                  |
+| `@Can` policy        | A role check before the handler runs, in `interfaces/auth/`. Not a business rule, despite the name                                                         | `RestaurantAccessPolicy`                                |
+| Port                 | What the domain needs from outside, as an abstract class                                                                                                   | `ReservationRepository`, `RestaurantCatalogPort`        |
+| Adapter              | What connects the domain to the outside: in `infrastructure`, a class that implements a port (outbound); the channels in `interfaces` are the inbound ones | `PrismaReservationRepository`, `ReservationsController` |
+| Domain error         | A refusal with a `kind`, which sets the status, and a stable `code`                                                                                        | `RestaurantNotFoundError`                               |
+| `Principal`, `Actor` | Who is calling: as auth sees it (a JWT user or a service account), and as the domain sees it, built by `toActor()`                                         | a customer, staff or a service account                  |
+
+### How modules talk
+
+A module never imports another module's domain or reads its tables. When `reservations` needs a restaurant's shifts and tables, it asks in its own words:
+
+```mermaid
+flowchart LR
+    uc[CreateReservationUseCase] --> port["RestaurantCatalogPort<br/>(reservations domain)"]
+    adapter["RestaurantCatalogAdapter<br/>(reservations infrastructure)"] -. implements .-> port
+    adapter --> other["GetRestaurantUseCase<br/>(restaurants module)"]
+```
+
+- The port lives in the module that needs the data and speaks its language: `BookableRestaurant`, only what booking uses.
+- The adapter calls the other module's public use case and translates its result: an anti-corruption layer, so a change in `restaurants` stops there.
+- Each module's Nest module exports only its use cases, and dependency-cruiser fails the lint if a module imports another's `domain` or `infrastructure`.
+
 ## Golden samples, layer by layer
 
 To add a use case, copy the file of the same kind and change only names and business logic. The layers go from the entry point inward, in the order a request goes through them. Each file's test sits next to it; which level proves what is in [architecture-testing.md](architecture-testing.md).
@@ -85,18 +120,31 @@ If a policy refuses, it throws a domain error and the channel turns it into a re
 
 ### Interfaces: the entry point
 
-Validate input → build the command → call the use case → map the response. No business logic.
+Validate input → build the command → call the use case → map the response. No business logic. Each channel has the same four pieces: the entry point, its request DTO, its response DTO and its error filter.
 
-| Kind              | Golden sample                                                                                                       | What to look for                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Controller        | [reservations.controller.ts](../src/interfaces/http/endpoints/reservations/reservations.controller.ts)              | `@Can`, `@ApiSuccessResponse`, `@ApiProblemResponses`, `toActor()`, `toResponse()` |
-| Request DTO       | [create-reservation.request.ts](../src/interfaces/http/endpoints/reservations/dtos/create-reservation.request.ts)   | A Zod schema with `.meta()`: validation and the OpenAPI spec                       |
-| Response DTO      | [create-reservation.response.ts](../src/interfaces/http/endpoints/reservations/dtos/create-reservation.response.ts) | The response schema and its `toResponse()` mapping                                 |
-| Policy for `@Can` | [restaurant-access.policy.ts](../src/interfaces/auth/authorization/restaurant-access.policy.ts)                     | Role checks only; data checks are domain policies                                  |
-| MCP tool          | [reservations.tool.ts](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)                               | `description`, `annotations`, `@Can`                                               |
-| MCP request DTO   | [create-reservation.request.ts](../src/interfaces/mcp/tools/reservations/dtos/create-reservation.request.ts)        | A Zod schema with `.describe()` on every field                                     |
-| MCP response DTO  | [create-reservation.response.ts](../src/interfaces/mcp/tools/reservations/dtos/create-reservation.response.ts)      | The output schema and its `toResponse()` mapping                                   |
-| MCP tool errors   | [tool-error.filter.ts](../src/interfaces/mcp/errors/tool-error.filter.ts)                                           | Same `code` as HTTP, as a result with `isError`                                    |
+**HTTP**, in `interfaces/http/`:
+
+| Kind         | Golden sample                                                                                                       | What to look for                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Controller   | [reservations.controller.ts](../src/interfaces/http/endpoints/reservations/reservations.controller.ts)              | `@Can`, `@ApiSuccessResponse`, `@ApiProblemResponses`, `toActor()`, `toResponse()` |
+| Request DTO  | [create-reservation.request.ts](../src/interfaces/http/endpoints/reservations/dtos/create-reservation.request.ts)   | A Zod schema with `.meta()`: validation and the OpenAPI spec                       |
+| Response DTO | [create-reservation.response.ts](../src/interfaces/http/endpoints/reservations/dtos/create-reservation.response.ts) | The response schema and its `toResponse()` mapping                                 |
+| Error filter | [problem-details.filter.ts](../src/interfaces/http/errors/problem-details.filter.ts)                                | Domain errors into Problem Details, with their `code`                              |
+
+**MCP**, in `interfaces/mcp/`:
+
+| Kind         | Golden sample                                                                                                  | What to look for                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Tool         | [reservations.tool.ts](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)                          | `description`, `annotations`, `@Can`, `toActor()`, `toResponse()` |
+| Request DTO  | [create-reservation.request.ts](../src/interfaces/mcp/tools/reservations/dtos/create-reservation.request.ts)   | A Zod schema with `.describe()` on every field, read by the model |
+| Response DTO | [create-reservation.response.ts](../src/interfaces/mcp/tools/reservations/dtos/create-reservation.response.ts) | A `z.strictObject` output schema and its `toResponse()` mapping   |
+| Error filter | [tool-error.filter.ts](../src/interfaces/mcp/errors/tool-error.filter.ts)                                      | Same `code` as HTTP, as a result with `isError`                   |
+
+**Both channels**, in `interfaces/auth/`:
+
+| Kind              | Golden sample                                                                                   | What to look for                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Policy for `@Can` | [restaurant-access.policy.ts](../src/interfaces/auth/authorization/restaurant-access.policy.ts) | Role checks only; data checks are domain policies |
 
 ### Application: one folder per use case
 
@@ -105,7 +153,7 @@ The input, the use case, its acceptance criteria and its doc. A use case orchest
 | Kind             | Golden sample                                                                                                               | What to look for                                                                                                                                  |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Use case         | [create-reservation.use-case.ts](../src/modules/reservations/application/create-reservation/create-reservation.use-case.ts) | Orchestration only; its acceptance criteria sit next to it in `.use-case.unit.test.ts`                                                            |
-| Command + result | [create-reservation.command.ts](../src/modules/reservations/application/create-reservation/create-reservation.command.ts)   | Plain types; `actor` first; result uses `Temporal`, not strings                                                                                   |
+| Command + result | [create-reservation.command.ts](../src/modules/reservations/application/create-reservation/create-reservation.command.ts)   | Plain types; `actor` first; result uses `Temporal`, not strings ([ADR 0003](adrs/0003-dates-times-and-locales.md))                                |
 | Use case doc     | [create-reservation.use-case.md](../src/modules/reservations/application/create-reservation/create-reservation.use-case.md) | Who, entry points, what it changes, a sequence diagram of its port calls, the checks in order with their `code`, status and where each is checked |
 | Query + result   | [get-restaurant.query.ts](../src/modules/restaurants/application/get-restaurant/get-restaurant.query.ts)                    | Same shape, for reads                                                                                                                             |
 
@@ -133,25 +181,53 @@ Outbound adapters only. Postgres repositories live in `infrastructure/postgres/`
 | Adapter     | [restaurant-catalog.adapter.ts](../src/modules/reservations/infrastructure/restaurant-catalog.adapter.ts)                | An anti-corruption layer: calls the other module's use case and translates its result into this module's language |
 | Nest module | [reservations.module.ts](../src/modules/reservations/reservations.module.ts)                                             | Binds ports to implementations; exports only use cases                                                            |
 
-## Errors
+## Channels
 
-Domain errors are typed, and each channel translates them: HTTP into `application/problem+json` (RFC 9457), MCP into a tool result with `isError`. Each error's `kind` sets the status:
+A channel is one way into the same use cases. Every channel does the same five things:
 
-| Domain error `kind` | HTTP status | Example code                       |
-| ------------------- | ----------- | ---------------------------------- |
-| `not_found`         | 404         | `reservation.restaurant_not_found` |
-| `forbidden`         | 403         | `reservation.not_yours`            |
-| `rule_violation`    | 422         | `reservation.outside_open_shift`   |
-| `conflict`          | 409         | `reservation.no_table_available`   |
+1. **Checks the caller** with `@Authenticate` and `@Can` (see [Authentication and authorization](#authentication-and-authorization)).
+2. **Validates the input** against the request DTO's Zod schema, so invalid input never reaches the use case.
+3. **Builds the command** with `toActor()` and calls the use case.
+4. **Validates the output** against the response DTO's schema, so undeclared fields never leave.
+5. **Translates errors** into its own format, with the same `code` (see [Errors](#errors)).
 
-Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`. Clients branch on `code`, never on `detail`. Auth refusals use our own codes, `auth.unauthenticated` (401) and `auth.forbidden` (403), set in `ProblemDetailsFilter`, and in `ToolErrorFilter` over MCP. A tool error is a JSON text `{ code, message }`, so the model reads why and can tell the guest; invalid input is refused by the SDK before the tool runs. Validation errors (400) list the problems in `errors`.
+### HTTP
 
-**What an error never reveals:**
+- **Input:** `@Body({ schema })` and the global `StandardSchemaValidationPipe`. An invalid body answers `400`, with each problem in `errors` as `field: message`.
+- **Output:** `@ApiSuccessResponse(status, schema, description)` documents the response and attaches its schema. `ResponseValidationInterceptor` checks it before it is sent: it drops undeclared fields, and a mismatch answers a bare `500` whose server log names the handler and the field. [success-response.e2e.test.ts](../src/interfaces/http/responses/success-response.e2e.test.ts) fails on a handler without it. `RESPONSE_VALIDATION_ENABLED=false` turns it off, only to rule it out when debugging.
 
-- **Unexpected errors** (a bug, the database down) answer a bare `500` with no message and no stack. `ProblemDetailsFilter` logs the real error on the server, and [problem-details.e2e.test.ts](../src/interfaces/http/errors/problem-details.e2e.test.ts) proves it with the database down. Over MCP, `ToolErrorFilter` does the same with a bare `Internal server error`, proven by [tool-error.e2e.test.ts](../src/interfaces/mcp/errors/tool-error.e2e.test.ts).
-- **Fields a response does not declare** never leave: every HTTP response goes through its schema before it is sent, which drops extra fields and turns a mismatch into a bare `500`. Over MCP the SDK validates the output but sends it as it is, so MCP response schemas are `z.strictObject`: an extra field fails the call instead of leaving. `RESPONSE_VALIDATION_ENABLED=false` turns it off for HTTP, only to rule it out when debugging.
-- **`detail`** is for developers and only repeats what the caller sent or public settings (`Reservations start every 15 minutes`). Never another customer's data, internal ids, SQL or stack traces.
-- **Checks run in an order that leaks nothing:** the role check before the use case, and ownership (`assertMayActFor`) before any data is loaded, so a customer cannot even learn whether another customer exists.
+**OpenAPI:**
+
+- The spec, [openapi.yaml](../openapi.yaml), is generated from the controllers and DTOs and committed.
+- After changing the API, run `pnpm openapi:export` and commit the result; CI fails if it is out of date.
+- Import it into Bruno or Postman to try the API (see the [API README](../README.md)).
+- Interactive docs live at `/docs`, only when `API_DOCS_ENABLED=true`. It is off by default, so a deployed environment never exposes them.
+
+### MCP
+
+AI assistants and voice agents book through MCP, the protocol they already speak. It is one more channel over the same use cases: same auth, same `@Can`, same error codes.
+
+```mermaid
+sequenceDiagram
+    participant A as AI assistant
+    participant M as /mcp (McpModule)
+    participant T as ReservationsTool
+    participant U as CreateReservationUseCase
+    A->>M: tools/list
+    M-->>A: create_reservation: description and schemas
+    A->>M: tools/call create_reservation + bearer token
+    M->>M: authenticate the caller, validate the input (Zod), then @Can
+    M->>T: create(input, principal)
+    T->>U: execute(command)
+    U-->>T: result
+    T-->>A: structuredContent, or isError with a code (ToolErrorFilter)
+```
+
+- **One endpoint, many tools.** `/mcp` serves stateless Streamable HTTP, so any instance can answer any call. Each tool is a method with `@Tool` in a `.tool.ts` class.
+- **Input and output:** the SDK checks the input against the request schema before the tool runs, and the output against the response schema. It sends the output unfiltered, so MCP response schemas are `z.strictObject`: an extra field fails the call instead of leaving.
+- **The model reads the contract.** It picks a tool from its `description` and fills the input from each field's `.describe()`, so they are written for it, not for us.
+- **Not in OpenAPI.** An MCP client discovers the tools with `tools/list`, so `/mcp` is excluded from [openapi.yaml](../openapi.yaml).
+- **Try it** with Claude Code, as in the [API README](../README.md). Why `@nestjs/mcp`: [ADR 0005](adrs/0005-mcp-with-nestjs-mcp.md).
 
 ## Authentication and authorization
 
@@ -192,19 +268,7 @@ Both guards deny by default: a forgotten `@Can` closes an endpoint instead of op
 | Controller/tool class | `@Authenticate({ providers: [...] })`, or `@Public()`      | A class `@Can` applies to every handler                                        |
 | Endpoint (method)     | `@Authenticate(...)` merges over the class, field by field | Method `@Can`s add to the class ones; `@Public()` or `@Can.Anyone()` lift them |
 
-Every controller and tool declares its providers at class level, even when they match the default, so it reads on its own:
-
-```ts
-@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
-@Controller('restaurants/:restaurantId/reservations')
-export class ReservationsController {
-  @Post()
-  @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
-  public async create(/* ... */ @CurrentUser() principal: Principal) {
-    // toActor(principal, restaurantId) goes into the command
-  }
-}
-```
+Every controller and tool declares its providers at class level, even when they match the default, so it reads on its own: see the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
 
 To narrow one endpoint, decorate the method: `@Authenticate({ providers: [ServiceAccountKeyProvider] })` makes it machines only. A credential the route does not accept counts as none: 401.
 
@@ -214,34 +278,74 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
 - API keys are per deployment (`SERVICE_ACCOUNT_KEYS`), so a key from another environment is unknown there: also 401.
 - Service accounts have no scopes or tenant yet: any of them may call every endpoint its controller accepts, for any restaurant. When one must be limited, the plan is scopes and restaurant ids per key, checked in the `@Can` policies.
 
-## OpenAPI
+## Errors
 
-- The spec, [openapi.yaml](../openapi.yaml), is generated from the controllers and DTOs and committed.
-- After changing the API, run `pnpm openapi:export` and commit the result; CI fails if it is out of date.
-- Import it into Bruno or Postman to try the API (see the [API README](../README.md)).
-- Interactive docs live at `/docs`, only when `API_DOCS_ENABLED=true`. It is off by default, so a deployed environment never exposes them.
+Domain errors are typed, and each channel translates them: HTTP into `application/problem+json` (RFC 9457), MCP into a tool result with `isError`. Each error's `kind` sets the status:
 
-## MCP
+| Domain error `kind` | HTTP status | Example code                       |
+| ------------------- | ----------- | ---------------------------------- |
+| `not_found`         | 404         | `reservation.restaurant_not_found` |
+| `forbidden`         | 403         | `reservation.not_yours`            |
+| `rule_violation`    | 422         | `reservation.outside_open_shift`   |
+| `conflict`          | 409         | `reservation.no_table_available`   |
 
-AI assistants and voice agents book through MCP, the protocol they already speak. It is one more channel over the same use cases: same auth, same `@Can`, same error codes.
+Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`. Clients branch on `code`, never on `detail`. Auth refusals use our own codes, `auth.unauthenticated` (401) and `auth.forbidden` (403), set in `ProblemDetailsFilter`, and in `ToolErrorFilter` over MCP. A tool error is a JSON text `{ code, message }`, so the model reads why and can tell the guest; invalid input is refused by the SDK before the tool runs.
+
+**What an error never reveals:**
+
+- **Unexpected errors** (a bug, the database down) answer a bare `500` with no message and no stack. `ProblemDetailsFilter` logs the real error on the server, and [problem-details.e2e.test.ts](../src/interfaces/http/errors/problem-details.e2e.test.ts) proves it with the database down. Over MCP, `ToolErrorFilter` does the same with a bare `Internal server error`, proven by [tool-error.e2e.test.ts](../src/interfaces/mcp/errors/tool-error.e2e.test.ts).
+- **Fields a response does not declare** never leave: each channel checks its output against the response schema (see [Channels](#channels)).
+- **`detail`** is for developers and only repeats what the caller sent or public settings (`Reservations start every 15 minutes`). Never another customer's data, internal ids, SQL or stack traces.
+- **Checks run in an order that leaks nothing:** the role check before the use case, and ownership (`assertMayActFor`) before any data is loaded, so a customer cannot even learn whether another customer exists.
+
+## Persistence
+
+Postgres 18 through [Prisma 7](https://www.prisma.io/docs). Each module owns its tables, and the database refuses any row the domain could not load.
+
+### The data model
 
 ```mermaid
-sequenceDiagram
-    participant A as AI assistant
-    participant M as /mcp (McpModule)
-    participant T as ReservationsTool
-    participant U as CreateReservationUseCase
-    A->>M: tools/list
-    M-->>A: create_reservation: description and schemas
-    A->>M: tools/call create_reservation + bearer token
-    M->>M: check the caller (@Authenticate, @Can) and the input (Zod)
-    M->>T: create(input, principal)
-    T->>U: execute(command)
-    U-->>T: result
-    T-->>A: structuredContent, or isError with a code (ToolErrorFilter)
+erDiagram
+    restaurants ||--o{ shifts : "opens in"
+    restaurants ||--o{ tables : has
+    restaurants ||..o{ reservations : "restaurant_id"
+    tables ||..o{ reservations : "table_id"
+    customers ||..o{ reservations : "customer_id"
 ```
 
-- **One endpoint, many tools.** `/mcp` serves stateless Streamable HTTP, so any instance can answer any call. Each tool is a method with `@Tool` in a `.tool.ts` class.
-- **The model reads the contract.** It picks a tool from its `description` and fills the input from each field's `.describe()`, so they are written for it, not for us.
-- **Not in OpenAPI.** An MCP client discovers the tools with `tools/list`, so `/mcp` is excluded from [openapi.yaml](../openapi.yaml).
-- **Try it** with Claude Code, as in the [API README](../README.md). Why `@nestjs/mcp`: [ADR 0005](adrs/0005-mcp-with-nestjs-mcp.md).
+| Module       | Tables                            | Columns and types                                                            |
+| ------------ | --------------------------------- | ---------------------------------------------------------------------------- |
+| restaurants  | `restaurants`, `shifts`, `tables` | [restaurants.prisma](../infrastructure/postgres/schema/restaurants.prisma)   |
+| customers    | `customers`                       | [customers.prisma](../infrastructure/postgres/schema/customers.prisma)       |
+| reservations | `reservations`                    | [reservations.prisma](../infrastructure/postgres/schema/reservations.prisma) |
+
+Solid lines are foreign keys inside one module, `restaurants`. Dashed lines are ids from another module: plain columns, never relations, so a module can move to its own database without untangling the others. A module never queries another module's tables: it asks through a port, as in [How modules talk](#how-modules-talk).
+
+- **What Prisma cannot model** is hand-written SQL at the end of a migration: the `reservations_no_overlap` exclusion constraint in the [first migration](../infrastructure/postgres/migrations/20261205000000_init/migration.sql), which keeps two bookings off one table under concurrent requests, and a `CHECK` for each invariant a column type cannot hold (`party_size > 0`, `closes_at > opens_at`), most of them in [strict_columns](../infrastructure/postgres/migrations/20261206000000_strict_columns/migration.sql).
+- **Not checked yet:** `time_zone` is free text; an invalid zone fails only when it is used.
+- **From a row to the domain:** `toDomain` rebuilds the aggregate with `restore`, which checks invariants but not the rules for new bookings, so a row stored under an older rule still loads. `toPersistence` writes every column, as a value or `null`.
+
+### How Prisma works here
+
+Prisma is the ORM: we describe the tables in its schema language, and it gives us a typed client and the SQL migrations. Everything lives in `infrastructure/postgres/`:
+
+| Path                                                            | What it holds                                                                                                                                                                                                         |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [schema/](../infrastructure/postgres/schema/)                   | [schema.prisma](../infrastructure/postgres/schema/schema.prisma) (client generator, database) and one `.prisma` file per module, such as [reservations.prisma](../infrastructure/postgres/schema/reservations.prisma) |
+| [migrations/](../infrastructure/postgres/migrations/)           | `<timestamp>_<name>/migration.sql`, applied in order                                                                                                                                                                  |
+| [seed.ts](../infrastructure/postgres/seed.ts)                   | Casa Xantar, the example restaurant the tests also use                                                                                                                                                                |
+| [prisma.config.ts](../infrastructure/postgres/prisma.config.ts) | Where the above lives; `DATABASE_URL` comes from `.env`                                                                                                                                                               |
+
+- **Models:** one [`model`](https://www.prisma.io/docs/orm/prisma-schema/data-model/models) per table in the module's `.prisma` file, with snake_case column names through `@map`.
+- **Client:** `pnpm db:generate`, which also runs on install, writes a typed client to `src/shared/infrastructure/postgres/generated/`. It is not committed. [PrismaService](../src/shared/infrastructure/postgres/prisma.service.ts) extends it with the `pg` driver adapter, and only repositories inject it.
+- **[Migrations](https://www.prisma.io/docs/orm/prisma-migrate):** `pnpm db:migration:new` compares the schema with what the existing migrations build and writes the SQL for the difference; `pnpm db:migrate` applies the pending ones. The tests apply them all on every fresh container.
+- **Seed:** `pnpm db:seed` loads Casa Xantar; `pnpm dev:setup` runs migrations and seed for you.
+
+### Changing the schema
+
+1. Edit the module's `.prisma` file.
+2. `pnpm db:migration:new` creates the migration without applying it.
+3. Add the SQL Prisma cannot write: constraints, and the conversion of existing rows when the change narrows what the domain accepts.
+4. `pnpm db:reset` applies everything locally; the repository integration tests run every migration on a fresh container.
+
+The rules are in [repo-api-persistence](../../../.claude/rules/repo-api-persistence.md).
