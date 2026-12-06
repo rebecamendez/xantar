@@ -7,7 +7,7 @@ How a change gets to `main`. The branch, commit and merge rules live in [repo-gi
 1. Branch off `main`.
 2. Commit in small steps.
 3. Run the checks from the folder of the app you changed: `pnpm lint` (formatting, ESLint, architecture, types) and `pnpm test` (the API's need Docker). `pnpm format` at the root fixes formatting. The pre-commit hook checks formatting and runs every app's `pnpm lint` for you; it installs itself with `pnpm install`.
-4. Rebase on `main` and open a PR with the [template](.github/pull_request_template.md). Merge once CI is green.
+4. Rebase on `main` and open a PR with the [template](.github/pull_request_template.md). Its title becomes the commit on `main`, so write it as a Conventional Commit. Squash and merge once CI is green.
 
 ## 📦 Dependencies
 
