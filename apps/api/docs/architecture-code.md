@@ -149,7 +149,7 @@ Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`
 **What an error never reveals:**
 
 - **Unexpected errors** (a bug, the database down) answer a bare `500` with no message and no stack. `ProblemDetailsFilter` logs the real error on the server, and [problem-details.e2e.test.ts](../src/interfaces/http/problem-details.e2e.test.ts) proves it with the database down. Over MCP, `ToolErrorFilter` does the same with a bare `Internal server error`, proven by [tool-error.e2e.test.ts](../src/interfaces/mcp/tool-error.e2e.test.ts).
-- **Fields a response does not declare** never leave: every HTTP response goes through its schema before it is sent, which drops extra fields and turns a mismatch into a bare `500`. MCP does the same through the SDK. `RESPONSE_VALIDATION_ENABLED=false` turns it off for HTTP, only to rule it out when debugging.
+- **Fields a response does not declare** never leave: every HTTP response goes through its schema before it is sent, which drops extra fields and turns a mismatch into a bare `500`. Over MCP the SDK validates the output but sends it as it is, so MCP response schemas are `z.strictObject`: an extra field fails the call instead of leaving. `RESPONSE_VALIDATION_ENABLED=false` turns it off for HTTP, only to rule it out when debugging.
 - **`detail`** is for developers and only repeats what the caller sent or public settings (`Reservations start every 15 minutes`). Never another customer's data, internal ids, SQL or stack traces.
 - **Checks run in an order that leaks nothing:** the role check before the use case, and ownership (`assertMayActFor`) before any data is loaded, so a customer cannot even learn whether another customer exists.
 

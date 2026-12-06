@@ -6,7 +6,7 @@ import {
 } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
 import { toLocal } from '../../../../shared/domain/local-date-time.js';
 
-export const createReservationResponse = z.object({
+export const createReservationResponse = z.strictObject({
   id: z.uuid(),
   tableCode: z.string(),
   status: z.enum(RESERVATION_STATUSES),

@@ -14,7 +14,7 @@ Nest 12 removes the reason. `@nestjs/common` ships a `StandardSchemaValidationPi
 
 - **Zod for every untrusted input:** HTTP and MCP DTOs, environment variables and JWT claims.
 - HTTP validates with the global `StandardSchemaValidationPipe`; the spec comes from the schemas, with `.meta()` for descriptions and examples.
-- HTTP responses are validated too, as MCP's already are: `@ApiSuccessResponse` attaches the schema and our `ResponseValidationInterceptor` checks it. We wrote that interceptor instead of using Nest's `StandardSchemaSerializerInterceptor`, whose error does not say which field failed. `RESPONSE_VALIDATION_ENABLED=false` turns it off.
+- HTTP responses are validated too, as MCP's already are: `@ApiSuccessResponse` attaches the schema and our `ResponseValidationInterceptor` checks it. We wrote that interceptor instead of using Nest's `StandardSchemaSerializerInterceptor`, whose error does not say which field failed. `RESPONSE_VALIDATION_ENABLED=false` turns it off. MCP response schemas are `z.strictObject`, because the SDK validates the output but does not filter it.
 - class-validator and class-transformer are gone.
 
 ## Consequences
