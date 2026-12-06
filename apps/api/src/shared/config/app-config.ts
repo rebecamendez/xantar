@@ -26,6 +26,7 @@ const envSchema = z.object({
     .transform((value) => value.split(';').filter((entry) => entry.trim() !== ''))
     .pipe(z.array(serviceAccountKey)),
   API_DOCS_ENABLED: z.stringbool().default(false),
+  RESPONSE_VALIDATION_ENABLED: z.stringbool().default(true),
 });
 
 /** Parsed once at startup, so the app refuses to boot with an invalid env. */
@@ -35,6 +36,7 @@ export class AppConfig {
   public readonly jwt: { readonly secret: string; readonly issuer: string; readonly audience: string };
   public readonly serviceAccountKeys: readonly ServiceAccountKey[];
   public readonly apiDocsEnabled: boolean;
+  public readonly responseValidationEnabled: boolean;
 
   constructor(env: NodeJS.ProcessEnv) {
     const parsed = envSchema.parse(env);
@@ -43,5 +45,6 @@ export class AppConfig {
     this.jwt = { secret: parsed.JWT_SECRET, issuer: parsed.JWT_ISSUER, audience: parsed.JWT_AUDIENCE };
     this.serviceAccountKeys = parsed.SERVICE_ACCOUNT_KEYS;
     this.apiDocsEnabled = parsed.API_DOCS_ENABLED;
+    this.responseValidationEnabled = parsed.RESPONSE_VALIDATION_ENABLED;
   }
 }

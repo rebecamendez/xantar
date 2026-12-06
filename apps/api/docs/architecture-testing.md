@@ -68,6 +68,8 @@ Business outcomes are never repeated here, so a second channel (MCP) only adds t
 
 The first one is a fitness function: it calls every route Express serves without credentials, so a new endpoint is checked without editing the test. Neither of the first two reaches the database, so they start no container.
 
+Another fitness function, `interfaces/http/responses/success-response.e2e.test.ts`, fails on any HTTP handler that does not declare its response schema, so none skips response validation.
+
 ## Golden samples
 
 Copy the file of the same kind:
@@ -77,9 +79,9 @@ Copy the file of the same kind:
 | unit: policy               | [table-assignment.policy.unit.test.ts](../src/modules/reservations/domain/policies/table-assignment.policy.unit.test.ts)                                   |
 | unit: acceptance criteria  | [create-reservation.use-case.unit.test.ts](../src/modules/reservations/application/create-reservation/create-reservation.use-case.unit.test.ts)            |
 | integration: repository    | [prisma-reservation.repository.integration.test.ts](../src/modules/reservations/infrastructure/postgres/prisma-reservation.repository.integration.test.ts) |
-| e2e: controller            | [reservations.controller.e2e.test.ts](../src/interfaces/http/reservations/reservations.controller.e2e.test.ts)                                             |
-| e2e: MCP tool              | [reservations.tool.e2e.test.ts](../src/interfaces/mcp/reservations/reservations.tool.e2e.test.ts)                                                          |
-| e2e: smallest, no database | [health.controller.e2e.test.ts](../src/interfaces/http/health/health.controller.e2e.test.ts)                                                               |
+| e2e: controller            | [reservations.controller.e2e.test.ts](../src/interfaces/http/endpoints/reservations/reservations.controller.e2e.test.ts)                                   |
+| e2e: MCP tool              | [reservations.tool.e2e.test.ts](../src/interfaces/mcp/tools/reservations/reservations.tool.e2e.test.ts)                                                    |
+| e2e: smallest, no database | [health.controller.e2e.test.ts](../src/interfaces/http/endpoints/health/health.controller.e2e.test.ts)                                                     |
 
 ## Writing a test
 

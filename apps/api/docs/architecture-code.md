@@ -43,8 +43,8 @@ dependency-cruiser enforces these arrows in `pnpm lint`; the full rules are in [
 ```
 apps/api/src/
 ├── interfaces/
-│   ├── http/            one folder per set of endpoints: controller, DTOs, e2e tests
-│   ├── mcp/             one folder per set of tools: tool class, its schemas, e2e tests
+│   ├── http/            endpoints/<resource>/ (controller, dtos/, e2e tests), errors/, responses/, openapi/
+│   ├── mcp/             tools/<resource>/ (tool class, dtos/, e2e tests), errors/
 │   └── auth/            authentication/ (who is calling), authorization/ (role checks)
 ├── modules/
 │   ├── reservations/    domain/ (policies/, ports/, value-objects/), application/<use-case>/, infrastructure/(postgres/)
@@ -87,14 +87,16 @@ If a policy refuses, it throws a domain error and the channel turns it into a re
 
 Validate input → build the command → call the use case → map the response. No business logic.
 
-| Kind              | Golden sample                                                                                             | What to look for                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Controller        | [reservations.controller.ts](../src/interfaces/http/reservations/reservations.controller.ts)              | `@Can`, `@ApiProblemResponses`, `toActor()`, `toResponse()` |
-| Request DTO       | [create-reservation.request.ts](../src/interfaces/http/reservations/dtos/create-reservation.request.ts)   | Validation and Swagger metadata                             |
-| Response DTO      | [create-reservation.response.ts](../src/interfaces/http/reservations/dtos/create-reservation.response.ts) | The response class and its `toResponse()` mapping           |
-| Policy for `@Can` | [restaurant-access.policy.ts](../src/interfaces/auth/authorization/restaurant-access.policy.ts)           | Role checks only; data checks are domain policies           |
-| MCP tool          | [reservations.tool.ts](../src/interfaces/mcp/reservations/reservations.tool.ts)                           | Zod schemas with `.describe()`, `annotations`, `@Can`       |
-| MCP tool errors   | [tool-error.filter.ts](../src/interfaces/mcp/tool-error.filter.ts)                                        | Same `code` as HTTP, as a result with `isError`             |
+| Kind              | Golden sample                                                                                                       | What to look for                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Controller        | [reservations.controller.ts](../src/interfaces/http/endpoints/reservations/reservations.controller.ts)              | `@Can`, `@ApiSuccessResponse`, `@ApiProblemResponses`, `toActor()`, `toResponse()` |
+| Request DTO       | [create-reservation.request.ts](../src/interfaces/http/endpoints/reservations/dtos/create-reservation.request.ts)   | A Zod schema with `.meta()`: validation and the OpenAPI spec                       |
+| Response DTO      | [create-reservation.response.ts](../src/interfaces/http/endpoints/reservations/dtos/create-reservation.response.ts) | The response schema and its `toResponse()` mapping                                 |
+| Policy for `@Can` | [restaurant-access.policy.ts](../src/interfaces/auth/authorization/restaurant-access.policy.ts)                     | Role checks only; data checks are domain policies                                  |
+| MCP tool          | [reservations.tool.ts](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)                               | `description`, `annotations`, `@Can`                                               |
+| MCP request DTO   | [create-reservation.request.ts](../src/interfaces/mcp/tools/reservations/dtos/create-reservation.request.ts)        | A Zod schema with `.describe()` on every field                                     |
+| MCP response DTO  | [create-reservation.response.ts](../src/interfaces/mcp/tools/reservations/dtos/create-reservation.response.ts)      | The output schema and its `toResponse()` mapping                                   |
+| MCP tool errors   | [tool-error.filter.ts](../src/interfaces/mcp/errors/tool-error.filter.ts)                                           | Same `code` as HTTP, as a result with `isError`                                    |
 
 ### Application: one folder per use case
 
@@ -146,7 +148,8 @@ Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`
 
 **What an error never reveals:**
 
-- **Unexpected errors** (a bug, the database down) answer a bare `500` with no message and no stack. `ProblemDetailsFilter` logs the real error on the server, and [problem-details.e2e.test.ts](../src/interfaces/http/problem-details.e2e.test.ts) proves it with the database down. Over MCP, `ToolErrorFilter` does the same with a bare `Internal server error`, proven by [tool-error.e2e.test.ts](../src/interfaces/mcp/tool-error.e2e.test.ts).
+- **Unexpected errors** (a bug, the database down) answer a bare `500` with no message and no stack. `ProblemDetailsFilter` logs the real error on the server, and [problem-details.e2e.test.ts](../src/interfaces/http/errors/problem-details.e2e.test.ts) proves it with the database down. Over MCP, `ToolErrorFilter` does the same with a bare `Internal server error`, proven by [tool-error.e2e.test.ts](../src/interfaces/mcp/errors/tool-error.e2e.test.ts).
+- **Fields a response does not declare** never leave: every HTTP response goes through its schema before it is sent, which drops extra fields and turns a mismatch into a bare `500`. Over MCP the SDK validates the output but sends it as it is, so MCP response schemas are `z.strictObject`: an extra field fails the call instead of leaving. `RESPONSE_VALIDATION_ENABLED=false` turns it off for HTTP, only to rule it out when debugging.
 - **`detail`** is for developers and only repeats what the caller sent or public settings (`Reservations start every 15 minutes`). Never another customer's data, internal ids, SQL or stack traces.
 - **Checks run in an order that leaks nothing:** the role check before the use case, and ownership (`assertMayActFor`) before any data is loaded, so a customer cannot even learn whether another customer exists.
 

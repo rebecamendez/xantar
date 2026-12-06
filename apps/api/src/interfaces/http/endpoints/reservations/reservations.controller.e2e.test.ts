@@ -16,7 +16,7 @@ import {
 import { userToken } from '#test/support/credentials.js';
 import { expectProblem, useTestApp } from '#test/support/e2e.js';
 
-import type { PrismaService } from '../../../shared/infrastructure/postgres/prisma.service.js';
+import type { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
 
 // The clock is frozen on 2026-12-01; 2026-12-12 is a Saturday, and Madrid is on UTC+1 in December.
 
@@ -127,7 +127,10 @@ describe('ReservationsController over HTTP', () => {
 
           expect(response.status).toBe(400);
           expect(await response.json()).toMatchObject({
-            errors: expect.arrayContaining(['partySize must not be less than 1', 'time must be HH:mm']) as unknown,
+            errors: expect.arrayContaining([
+              'partySize: Too small: expected number to be >=1',
+              'time: must be HH:mm',
+            ]) as unknown,
           });
         });
       });

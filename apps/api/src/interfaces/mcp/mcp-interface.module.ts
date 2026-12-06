@@ -6,7 +6,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { ReservationsModule } from '../../modules/reservations/reservations.module.js';
 import { JwtUserProvider } from '../auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '../auth/authentication/providers/service-account-key.provider.js';
-import { ReservationsTool } from './reservations/reservations.tool.js';
+import { ReservationsTool } from './tools/reservations/reservations.tool.js';
 
 @Module({
   imports: [

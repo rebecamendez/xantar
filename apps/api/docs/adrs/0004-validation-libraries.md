@@ -1,6 +1,6 @@
 # 0004. class-validator for HTTP DTOs, Zod for everything else
 
-- Status: accepted
+- Status: superseded by [0006](0006-zod-for-every-dto.md)
 - Date: 2026-12-06
 
 ## Context
@@ -12,11 +12,11 @@ Using one library everywhere would be simpler to learn. But each place has a dif
 ## Decision
 
 - **class-validator** for HTTP request DTOs: it works with `ValidationPipe` and generates the OpenAPI spec from the same decorators.
-- **Zod** for untrusted data that does not arrive as a DTO: environment variables (`app-config.ts`), JWT claims (`jwt-user.provider.ts`) and MCP tool inputs (`*.tool.ts`).
+- **Zod** for every other untrusted input: environment variables (`app-config.ts`), JWT claims (`jwt-user.provider.ts`) and MCP tool DTOs (`interfaces/mcp/tools/*/dtos/`).
 
 We considered moving the environment and claims to class-validator, as Nest's custom `validate` function allows. It would remove a direct dependency for a short time only, since MCP brings Zod back, and the conversions would need more code.
 
 ## Consequences
 
-- Two validation styles, each in a fixed place: a decorated class means an HTTP DTO, a Zod schema means any other boundary.
+- Two validation styles, each in a fixed place: a decorated class means an HTTP DTO, a Zod schema means any other boundary, MCP DTOs included.
 - The MCP channel reuses a library we already know instead of adding one.

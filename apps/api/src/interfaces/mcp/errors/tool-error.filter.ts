@@ -1,8 +1,8 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 
-import { DomainError } from '../../shared/domain/domain-error.js';
-import { AUTH_CODE_BY_STATUS } from '../auth/auth-error-codes.js';
+import { DomainError } from '../../../shared/domain/domain-error.js';
+import { AUTH_CODE_BY_STATUS } from '../../auth/auth-error-codes.js';
 
 interface ToolError {
   readonly code?: string;
