@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { controllersOf } from '#test/support/controllers.js';
 
 import { HttpInterfaceModule } from './http-interface.module.js';
+import { RESPONSE_SCHEMA } from './response-validation.interceptor.js';
 
 // Fitness function: a handler without a response schema would skip response validation silently.
 
-/** Internal to @nestjs/common: where `@Get()`, `@Post()`... and `@SerializeOptions()` keep their metadata. */
+/** Internal to @nestjs/common: where `@Get()`, `@Post()`... keep their path. */
 const PATH_METADATA = 'path';
-const SERIALIZER_OPTIONS_METADATA = 'class_serializer:options';
 
 describe('Every HTTP handler', () => {
   describe('given every controller', () => {
@@ -25,11 +25,7 @@ describe('Every HTTP handler', () => {
       });
       expect(handlers.length).toBeGreaterThan(0);
 
-      const undeclared = handlers.filter(
-        ({ handler }) =>
-          (Reflect.getMetadata(SERIALIZER_OPTIONS_METADATA, handler) as { schema?: unknown } | undefined)?.schema ===
-          undefined,
-      );
+      const undeclared = handlers.filter(({ handler }) => Reflect.getMetadata(RESPONSE_SCHEMA, handler) === undefined);
 
       expect(undeclared.map(({ name }) => name)).toStrictEqual([]);
     });
