@@ -1,5 +1,8 @@
 # 🍽️ Xantar
 
+> [!NOTE]
+> **A learning side project, not a product.** Xantar is a golden sample: a small app built with DDD and hexagonal architecture to explore how AI can develop software with the highest possible quality, guided by a harness of rules, docs and automated checks.
+
 _Xantar_ is Galician for "lunch, the main meal of the day". It is a restaurant reservations system:
 
 - Guests check availability, book a table, and change or cancel it.
