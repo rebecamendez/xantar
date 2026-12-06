@@ -13,3 +13,6 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Claude Code worktrees: local checkouts of other branches.
+.claude/worktrees/
