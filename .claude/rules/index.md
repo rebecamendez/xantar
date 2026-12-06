@@ -10,11 +10,12 @@ The format comes from [ai-principles](https://github.com/rebecamendez/ai-princip
 - Every rule carries a level, `[MUST]`, `[SHOULD]` or `[NICE]`, and an id in braces, `{ <file>.<rule> }`, such as `{ repo-git.rebase-only }`.
 - Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. See [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
 
-| Rule                                              | Applies to (`paths`)                                          |
-| ------------------------------------------------- | ------------------------------------------------------------- |
-| [repo-git](repo-git.md)                           | always                                                        |
-| [repo-code](repo-code.md)                         | code: TypeScript and comments (`*.ts`, `*.js`, `*.prisma`...) |
-| [repo-api-architecture](repo-api-architecture.md) | `apps/api/src`: layers, module boundaries, file shapes        |
-| [repo-api-auth](repo-api-auth.md)                 | `apps/api/src/interfaces`: authentication and authorization   |
-| [repo-api-persistence](repo-api-persistence.md)   | Prisma schema, repositories and persisted domain types        |
-| [repo-api-testing](repo-api-testing.md)           | API tests and test support                                    |
+| Rule                                              | Applies to (`paths`)                                                |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| [repo-git](repo-git.md)                           | always                                                              |
+| [repo-code](repo-code.md)                         | code: TypeScript and comments (`*.ts`, `*.js`, `*.prisma`...)       |
+| [repo-docs](repo-docs.md)                         | docs (`*.md`), the C4 model, and the files whose changes reshape it |
+| [repo-api-architecture](repo-api-architecture.md) | `apps/api/src`: layers, module boundaries, file shapes              |
+| [repo-api-auth](repo-api-auth.md)                 | `apps/api/src/interfaces`: authentication and authorization         |
+| [repo-api-persistence](repo-api-persistence.md)   | Prisma schema, repositories and persisted domain types              |
+| [repo-api-testing](repo-api-testing.md)           | API tests and test support                                          |

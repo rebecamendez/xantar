@@ -1,51 +1,176 @@
 specification {
-  element person
-  element system
-  element container
-  element database
+  element person {
+    style {
+      shape person
+      color green
+      size lg
+      textSize xl
+    }
+  }
+  element system {
+    style {
+      size lg
+      textSize xl
+    }
+  }
+  element external {
+    style {
+      color muted
+      size lg
+      textSize xl
+    }
+  }
+  element container {
+    style {
+      size lg
+      textSize xl
+    }
+  }
+  element component {
+    style {
+      size lg
+      textSize xl
+    }
+  }
+  element database {
+    style {
+      shape storage
+      size lg
+      textSize xl
+    }
+  }
+
+  relationship planned {
+    color muted
+    line dotted
+  }
 }
 
 model {
-  guest = person 'Guest or staff' {
-    description 'Customer, staff or manager using the web app or the HTTP API'
+  customer = person 'Customer' {
+    link ../context/domain.md#who-is-involved 'Domain: who is involved'
+    description 'Checks availability, books, changes and cancels their own reservations'
   }
-  agent = person 'Machine client' {
-    description 'MCP client or voice agent, authenticated with an API key'
+  staff = person 'Staff' {
+    link ../context/domain.md#who-is-involved 'Domain: who is involved'
+    description 'Works the floor: books for any customer, cancels any reservation, marks no-shows'
+  }
+  manager = person 'Manager' {
+    link ../context/domain.md#who-is-involved 'Domain: who is involved'
+    description 'Everything staff does, plus managing shifts and tables'
+  }
+
+  assistant = external 'AI assistant' {
+    link ../../apps/api/docs/architecture-code.md#mcp 'MCP channel'
+    description 'An MCP client, such as Claude, acting for the customer with their user JWT'
+  }
+  serviceAccount = external 'Service account' {
+    link ../../apps/api/docs/architecture-code.md#authentication-and-authorization 'How service accounts authenticate'
+    description 'A machine client, such as a voice agent, acting for a customer with an API key'
   }
 
   xantar = system 'Xantar' {
     description 'Restaurant reservations'
 
-    api = container 'API' {
-      description 'NestJS: HTTP and MCP adapters over the same use cases'
-      technology 'NestJS, TypeScript'
-    }
-    db = database 'Database' {
-      description 'Restaurants, reservations, customers'
-      technology 'Postgres'
-    }
     web = container 'Web app' {
-      description 'Planned: React + Vite with an Orval-generated client'
+      link ../../apps/web/README.md 'Web app README'
+      description 'Planned: only to try the product end to end'
       technology 'React, Vite'
+      style {
+        shape browser
+      }
     }
 
-    api -> db 'reads and writes'
-    web -> api 'calls (planned)'
+    api = container 'API' {
+      link ../../apps/api/README.md 'API README'
+      description 'HTTP and MCP channels over the same use cases'
+      technology 'NestJS, TypeScript'
+
+      http = component 'HTTP channel' {
+        link ../../apps/api/docs/architecture-code.md#http 'HTTP channel'
+        description 'Controllers and their DTOs'
+      }
+      mcp = component 'MCP channel' {
+        link ../../apps/api/docs/architecture-code.md#mcp 'MCP channel'
+        description 'Tools and their DTOs'
+      }
+      auth = component 'Auth' {
+        link ../../apps/api/docs/architecture-code.md#authentication-and-authorization 'Authentication and authorization'
+        description 'Checks the JWT or API key, then the role'
+      }
+      reservations = component 'Reservations module' {
+        link ../../apps/api/docs/context/modules.md#use-cases 'Use cases'
+        description 'Books tables: the core'
+      }
+      restaurants = component 'Restaurants module' {
+        link ../../apps/api/docs/context/modules.md#use-cases 'Use cases'
+        description 'Shifts and tables'
+      }
+      customers = component 'Customers module' {
+        link ../../apps/api/docs/context/modules.md#use-cases 'Use cases'
+        description 'No-show history'
+      }
+
+      http -> auth
+      mcp -> auth
+      http -> reservations 'runs use cases'
+      mcp -> reservations 'runs use cases'
+      reservations -> restaurants 'shifts, tables, settings'
+      reservations -> customers 'no-show history'
+    }
+
+    db = database 'Database' {
+      link ../../apps/api/docs/architecture-code.md#the-data-model 'The data model'
+      description 'One set of tables per module'
+      technology 'Postgres, Prisma'
+    }
+
+    api.reservations -> db 'reads and writes'
+    api.restaurants -> db 'reads and writes'
+    api.customers -> db 'reads and writes'
+    web -[planned]-> api.http 'HTTP + JWT'
   }
 
-  guest -> xantar.web 'uses (planned)'
-  guest -> xantar.api 'HTTPS + JWT'
-  agent -> xantar.api 'MCP + API key'
+  customer -> assistant 'asks for a table'
+  customer -> serviceAccount 'talks to'
+  customer -[planned]-> xantar.web 'books'
+  staff -[planned]-> xantar.web 'works the floor'
+  manager -[planned]-> xantar.web 'manages shifts and tables'
+  assistant -> xantar.api.mcp 'MCP + JWT'
+  serviceAccount -> xantar.api.http 'HTTP + API key'
+  serviceAccount -> xantar.api.mcp 'MCP + API key'
 }
 
 views {
   view index {
-    title 'System context'
-    include *
+    title '1. System context'
+    description 'Who uses Xantar and through what: people directly, or third-party clients acting for a customer.'
+    group 'People' {
+      include customer, staff, manager
+    }
+    group 'Third-party clients' {
+      include assistant, serviceAccount
+    }
+    include xantar
   }
 
   view containers of xantar {
-    title 'Containers'
+    title '2. Containers'
+    description 'What Xantar is made of: one API for every channel, its database, and a planned web app to try the product.'
+    group 'People' {
+      include customer, staff, manager
+    }
+    group 'Third-party clients' {
+      include assistant, serviceAccount
+    }
     include *
+    autoLayout LeftRight
+  }
+
+  view components of xantar.api {
+    title '3. API components'
+    description 'Inside the API: each call enters through a channel, passes Auth, and runs a use case in the reservations module, which asks the other modules for what it needs.'
+    include *
+    autoLayout LeftRight
   }
 }

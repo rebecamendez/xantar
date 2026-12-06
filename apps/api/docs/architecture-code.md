@@ -99,22 +99,24 @@ flowchart LR
 
 To add a use case, copy the file of the same kind and change only names and business logic. The layers go from the entry point inward, in the order a request goes through them. Each file's test sits next to it; which level proves what is in [architecture-testing.md](architecture-testing.md).
 
-The reference slice is booking a table. This is how a request goes through it, with the real names:
+The reference slice is booking a table. Every use case goes through the layers the same way:
 
 ```mermaid
 sequenceDiagram
-    participant C as ReservationsController
-    participant U as CreateReservationUseCase
+    participant C as Controller or tool
+    participant U as Use case
     participant P as Policies
-    participant R as Ports (repositories, catalog)
+    participant R as Ports
     C->>C: validate the DTO, toActor(), build the command
     C->>U: execute(command)
-    U->>R: findBookableRestaurant, findNoShowCount, findActiveOverlapping
-    U->>P: assertBookableTime, assertWithinOpenShift, chooseTable...
-    U->>R: save(reservation)
+    U->>R: load what it needs
+    U->>P: check the business rules
+    U->>R: save
     U-->>C: result
     C->>C: toResponse(result)
 ```
+
+What each step does for booking a table, and the checks in order, are in [create-reservation.use-case.md](../src/modules/reservations/application/create-reservation/create-reservation.use-case.md).
 
 If a policy refuses, it throws a domain error and the channel turns it into a response (see [Errors](#errors)).
 
