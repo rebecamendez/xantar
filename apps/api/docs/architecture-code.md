@@ -13,7 +13,7 @@ flowchart LR
     subgraph interfaces ["interfaces (channels)"]
         direction TB
         http[HTTP controllers]
-        mcp["MCP tools (later)"]
+        mcp[MCP tools]
     end
 
     guest & staff --> http
@@ -33,7 +33,7 @@ flowchart LR
 
 | Layer              | What lives here                                              | Knows about                     |
 | ------------------ | ------------------------------------------------------------ | ------------------------------- |
-| **interfaces**     | Controllers, DTOs, auth: translate a request into a command  | application                     |
+| **interfaces**     | Controllers, MCP tools, auth: translate input into a command | application                     |
 | **application**    | One use case per folder: load, apply the rules, save, answer | domain                          |
 | **domain**         | Entities, value objects, policies, errors, ports             | nothing: no Nest, no Prisma     |
 | **infrastructure** | Repositories and adapters that implement the ports           | domain, Prisma, other use cases |
@@ -44,7 +44,7 @@ dependency-cruiser enforces these arrows in `pnpm lint`; the full rules are in [
 apps/api/src/
 ├── interfaces/
 │   ├── http/            one folder per set of endpoints: controller, DTOs, e2e tests
-│   ├── mcp/             MCP tools, later
+│   ├── mcp/             one folder per set of tools: tool class, its schemas, e2e tests
 │   └── auth/            authentication/ (who is calling), authorization/ (role checks)
 ├── modules/
 │   ├── reservations/    domain/ (policies/, ports/, value-objects/), application/<use-case>/, infrastructure/(postgres/)
@@ -93,7 +93,8 @@ Validate input → build the command → call the use case → map the response.
 | Request DTO       | [create-reservation.request.ts](../src/interfaces/http/reservations/dtos/create-reservation.request.ts)   | Validation and Swagger metadata                             |
 | Response DTO      | [create-reservation.response.ts](../src/interfaces/http/reservations/dtos/create-reservation.response.ts) | The response class and its `toResponse()` mapping           |
 | Policy for `@Can` | [restaurant-access.policy.ts](../src/interfaces/auth/authorization/restaurant-access.policy.ts)           | Role checks only; data checks are domain policies           |
-| MCP tool          | _later_                                                                                                   |                                                             |
+| MCP tool          | [reservations.tool.ts](../src/interfaces/mcp/reservations/reservations.tool.ts)                           | Zod schemas with `.describe()`, `annotations`, `@Can`       |
+| MCP tool errors   | [tool-error.filter.ts](../src/interfaces/mcp/tool-error.filter.ts)                                        | Same `code` as HTTP, as a result with `isError`             |
 
 ### Application: one folder per use case
 
@@ -141,11 +142,11 @@ Domain errors are typed, and each channel translates them: HTTP into `applicatio
 | `rule_violation`    | 422         | `reservation.outside_open_shift`   |
 | `conflict`          | 409         | `reservation.no_table_available`   |
 
-Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`. Clients branch on `code`, never on `detail`. Auth refusals use our own codes, `auth.unauthenticated` (401) and `auth.forbidden` (403), set in `ProblemDetailsFilter`. Validation errors (400) list the problems in `errors`.
+Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`. Clients branch on `code`, never on `detail`. Auth refusals use our own codes, `auth.unauthenticated` (401) and `auth.forbidden` (403), set in `ProblemDetailsFilter`, and in `ToolErrorFilter` over MCP. A tool error is a JSON text `{ code, message }`, so the model reads why and can tell the guest; invalid input is refused by the SDK before the tool runs. Validation errors (400) list the problems in `errors`.
 
 **What an error never reveals:**
 
-- **Unexpected errors** (a bug, the database down) answer a bare `500` with no message and no stack. `ProblemDetailsFilter` logs the real error on the server, and [problem-details.e2e.test.ts](../src/interfaces/http/problem-details.e2e.test.ts) proves it with the database down.
+- **Unexpected errors** (a bug, the database down) answer a bare `500` with no message and no stack. `ProblemDetailsFilter` logs the real error on the server, and [problem-details.e2e.test.ts](../src/interfaces/http/problem-details.e2e.test.ts) proves it with the database down. Over MCP, `ToolErrorFilter` does the same with a bare `Internal server error`, proven by [tool-error.e2e.test.ts](../src/interfaces/mcp/tool-error.e2e.test.ts).
 - **`detail`** is for developers and only repeats what the caller sent or public settings (`Reservations start every 15 minutes`). Never another customer's data, internal ids, SQL or stack traces.
 - **Checks run in an order that leaks nothing:** the role check before the use case, and ownership (`assertMayActFor`) before any data is loaded, so a customer cannot even learn whether another customer exists.
 
@@ -175,9 +176,9 @@ flowchart LR
     data --> uc([use case])
 ```
 
-- **Authentication: who are you?** A global guard: the controller's providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
+- **Authentication: who are you?** A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
 - **Authorization: may you do this?** Two steps, and either can answer 403:
-  1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params, so it can only check roles ("are you staff here?").
+  1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
   2. **Data check**, in the domain: `toActor(principal)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
 
 Both guards deny by default: a forgotten `@Can` closes an endpoint instead of opening it.
@@ -185,10 +186,10 @@ Both guards deny by default: a forgotten `@Can` closes an endpoint instead of op
 | Where                 | Authentication                                             | Authorization                                                                  |
 | --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Global (`AuthModule`) | Every route needs a caller; both providers accepted        | Every route needs a `@Can`                                                     |
-| Controller (class)    | `@Authenticate({ providers: [...] })`, or `@Public()`      | A class `@Can` applies to every handler                                        |
+| Controller/tool class | `@Authenticate({ providers: [...] })`, or `@Public()`      | A class `@Can` applies to every handler                                        |
 | Endpoint (method)     | `@Authenticate(...)` merges over the class, field by field | Method `@Can`s add to the class ones; `@Public()` or `@Can.Anyone()` lift them |
 
-Every controller declares its providers at class level, even when they match the default, so it reads on its own:
+Every controller and tool declares its providers at class level, even when they match the default, so it reads on its own:
 
 ```ts
 @Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })

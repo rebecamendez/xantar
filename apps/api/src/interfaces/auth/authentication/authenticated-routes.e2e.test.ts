@@ -11,6 +11,9 @@ import { AppModule } from '../../../app.module.js';
 /** Adding a public route is a deliberate decision: list it here. */
 const PUBLIC_ROUTES = ['GET /health'];
 
+/** `fetch` cannot send the first three, and HEAD has no body to read a code from. An `@All()` route lists them all. */
+const UNCHECKABLE_METHODS = ['CONNECT', 'TRACE', 'TRACK', 'HEAD'];
+
 /** Internal to @nestjs/authentication. */
 const AUTHENTICATION_METADATA = 'authentication:route';
 
@@ -28,14 +31,16 @@ function servedRoutes(app: INestApplication): ServedRoute[] {
   const router = express.router ?? express._router;
   if (!router) throw new Error('Cannot read the Express router');
 
-  return router.stack.flatMap((layer) =>
-    layer.route
-      ? Object.keys(layer.route.methods).map((method) => ({
-          method: method.toUpperCase(),
-          path: layer.route?.path ?? '',
-        }))
-      : [],
-  );
+  return router.stack
+    .flatMap((layer) =>
+      layer.route
+        ? Object.keys(layer.route.methods).map((method) => ({
+            method: method.toUpperCase(),
+            path: layer.route?.path ?? '',
+          }))
+        : [],
+    )
+    .filter((route) => !UNCHECKABLE_METHODS.includes(route.method));
 }
 
 function controllersOf(module: Type | DynamicModule, seen = new Set<unknown>()): Type[] {

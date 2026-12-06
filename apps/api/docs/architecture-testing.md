@@ -17,7 +17,7 @@ flowchart LR
 | --------------- | -------------------------------------------------------- | ----------------------------------------------------- | ---------------------- |
 | **unit**        | Policies and entities; use cases with their ports mocked | none                                                  | `.unit.test.ts`        |
 | **integration** | One repository against real Postgres                     | Postgres in Testcontainers                            | `.integration.test.ts` |
-| **e2e**         | The whole API from outside, over HTTP (later MCP)        | app in-process, Postgres, third parties usually faked | `.e2e.test.ts`         |
+| **e2e**         | The whole API from outside, over HTTP and MCP            | app in-process, Postgres, third parties usually faked | `.e2e.test.ts`         |
 
 ```
          ▲  e2e          few: one per response an endpoint documents
@@ -32,7 +32,7 @@ flowchart LR
 | A business rule, or one of its edge cases                          | unit                         | the policy or entity |
 | An acceptance criterion: what the use case does for the business   | unit, tagged `acceptance`    | the use case         |
 | How an adapter works with real tech: mapping, filters, constraints | integration                  | the adapter          |
-| What a channel promises: a status, the response, auth              | e2e                          | the controller       |
+| What a channel promises: a status, the response, auth              | e2e                          | the controller, tool |
 | None of these: it is wiring                                        | no test, e2e already runs it |                      |
 
 ### Acceptance criteria live in the use case test
@@ -49,13 +49,13 @@ pnpm test:unit use-case --tags-filter=acceptance --reporter=tree
 
 ### e2e tests prove the channel
 
-One file per controller, one `describe` per endpoint, with only:
+One file per controller or tool class, one `describe` per use case, with only:
 
 - the happy path, asserting the whole response;
 - one success per accepted credential (user, service account);
 - each other status the endpoint documents (400, 403, 404, 409, 422), once.
 
-Business outcomes are never repeated here, so a second channel (MCP) only adds this same short list.
+Business outcomes are never repeated here, so a second channel (MCP) only adds this same short list: `reservations.tool.e2e.test.ts` calls the tool in memory with `callTool` and checks errors with `expectToolError`.
 
 ### Auth is proven once, where it lives
 

@@ -1,0 +1,119 @@
+import type { CallToolResult } from '@modelcontextprotocol/client';
+import { describe, expect, it } from 'vitest';
+
+import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
+import { OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
+import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
+import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
+import { PrismaTableBuilder } from '#test/builders/prisma/table.builder.js';
+import {
+  ANA,
+  CASA_XANTAR,
+  CASA_XANTAR_SHIFT_TIMES,
+  exampleTable,
+  SATURDAY_DINNER,
+  XOAN,
+} from '#test/fixtures/casa-xantar.js';
+import { userToken } from '#test/support/credentials.js';
+import { expectToolError, useTestApp } from '#test/support/e2e.js';
+
+import type { PrismaService } from '../../../shared/infrastructure/postgres/prisma.service.js';
+
+// The clock is frozen on 2026-12-01; 2026-12-12 is a Saturday, and Madrid is on UTC+1 in December.
+
+const restaurantId = CASA_XANTAR.id;
+const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const anaToken = userToken({
+  sub: ANA.userId,
+  customerId: ANA.id,
+  memberships: [{ restaurantId, role: 'customer' }],
+});
+
+async function prepareScenario(prisma: PrismaService): Promise<void> {
+  await new PrismaRestaurantBuilder(prisma).save();
+
+  const shifts = CASA_XANTAR_SHIFT_TIMES.map((shift) => new PrismaShiftBuilder(prisma).save(shift));
+  const tableSaves = ['T1', 'T3'].map((code) => new PrismaTableBuilder(prisma).save(exampleTable(code)));
+  const customerSaves = [new PrismaCustomerBuilder(prisma).save(), new PrismaCustomerBuilder(prisma).save(XOAN)];
+
+  await Promise.all([...shifts, ...tableSaves, ...customerSaves]);
+}
+
+describe('ReservationsTool over MCP', () => {
+  const api = useTestApp({ database: 'reservations-mcp', now: '2026-12-01T10:00:00Z', prepare: prepareScenario });
+
+  const saturdayDinner = {
+    restaurantId,
+    customerId: ANA.id,
+    partySize: 2,
+    date: SATURDAY_DINNER.date,
+    time: SATURDAY_DINNER.time,
+  };
+
+  function book(args: Record<string, unknown>, token = anaToken): Promise<CallToolResult> {
+    return api.callTool('create_reservation', args, { token });
+  }
+
+  describe('create-reservation (create_reservation)', () => {
+    describe('given Casa Xantar with every table free', () => {
+      describe('when a customer books for themselves', () => {
+        it('should book the smallest free table (result)', async () => {
+          const result = await book(saturdayDinner);
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toStrictEqual({
+            id: expect.stringMatching(UUID_V7) as unknown,
+            tableCode: 'T1',
+            status: 'confirmed',
+            date: SATURDAY_DINNER.date,
+            time: SATURDAY_DINNER.time,
+            timeZone: CASA_XANTAR.timeZone,
+            startsAt: SATURDAY_DINNER.startsAt,
+            endsAt: SATURDAY_DINNER.endsAt,
+          });
+        });
+      });
+
+      describe('when a service account books on behalf of a customer', () => {
+        it('should book it (result)', async () => {
+          const result = await book(
+            { ...saturdayDinner, customerId: XOAN.id, date: '2026-12-19' },
+            api.serviceAccountKey,
+          );
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toMatchObject({ status: 'confirmed' });
+        });
+      });
+
+      describe('when the party is bigger than every table', () => {
+        it('should refuse it (tool error reservation.party_too_large)', async () => {
+          const result = await book({ ...saturdayDinner, partySize: 99 });
+
+          expectToolError(result, 'reservation.party_too_large');
+        });
+      });
+
+      describe('when the input does not match the schema', () => {
+        it('should reject it before calling the use case (tool error)', async () => {
+          const result = await book({ ...saturdayDinner, partySize: 'two' });
+
+          expect(result.isError).toBe(true);
+        });
+      });
+
+      describe('when a user whose only role is in another restaurant books', () => {
+        it('should refuse it (tool error auth.forbidden)', async () => {
+          const outsider = userToken({
+            sub: 'user-outsider',
+            memberships: [{ restaurantId: OTHER_RESTAURANT_ID, role: 'customer' }],
+          });
+
+          const result = await book(saturdayDinner, outsider);
+
+          expectToolError(result, 'auth.forbidden');
+        });
+      });
+    });
+  });
+});

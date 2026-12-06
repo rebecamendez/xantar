@@ -2,7 +2,7 @@
 
 The reservations backend: NestJS, Postgres with Prisma, HTTP and MCP entry points over the same use cases.
 
-> Status: "create reservation" works over HTTP, with auth. The MCP channel and the other use cases come next.
+> Status: "create reservation" works over HTTP and MCP, with auth. The other use cases come next.
 
 ## 🚀 Run it locally
 
@@ -29,6 +29,12 @@ curl -X POST localhost:3000/restaurants/01900000-0000-7000-8000-000000000001/res
 ```
 
 Prefer a client? Import [openapi.yaml](openapi.yaml) into [Bruno](https://www.usebruno.com) or Postman and use a `dev:token` as the bearer token.
+
+🤖 Or let an AI book it: the MCP server lives at `/mcp`. Hook it to Claude Code with a token, then ask it for a table:
+
+```bash
+claude mcp add --transport http --header "Authorization: Bearer $(pnpm --silent dev:token)" xantar http://localhost:3000/mcp
+```
 
 ## 🛠️ Commands
 
