@@ -3,8 +3,8 @@ import * as z from 'zod';
 import {
   type CreateReservationResult,
   RESERVATION_STATUSES,
-} from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
-import { toLocal } from '../../../../shared/domain/local-date-time.js';
+} from '../../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
+import { toLocal } from '../../../../../shared/domain/local-date-time.js';
 
 export const createReservationResponse = z
   .object({

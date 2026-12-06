@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { controllersOf } from '#test/support/controllers.js';
 
-import { HttpInterfaceModule } from './http-interface.module.js';
+import { HttpInterfaceModule } from '../http-interface.module.js';
 import { RESPONSE_SCHEMA } from './response-validation.interceptor.js';
 
 // Fitness function: a handler without a response schema would skip response validation silently.

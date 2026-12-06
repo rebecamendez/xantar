@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { map, type Observable } from 'rxjs';
 import type * as z from 'zod';
 
-import { AppConfig } from '../../shared/config/app-config.js';
+import { AppConfig } from '../../../shared/config/app-config.js';
 
 export const RESPONSE_SCHEMA = 'xantar:response-schema';
 

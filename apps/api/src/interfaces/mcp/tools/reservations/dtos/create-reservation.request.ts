@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
-import { TABLE_ZONES } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
-import { LOCAL_DATE_PATTERN, LOCAL_TIME_PATTERN } from '../../../../shared/domain/local-date-time.js';
+import { TABLE_ZONES } from '../../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
+import { LOCAL_DATE_PATTERN, LOCAL_TIME_PATTERN } from '../../../../../shared/domain/local-date-time.js';
 
 export const createReservationRequest = z.object({
   restaurantId: z.uuid().describe('The restaurant to book at.'),

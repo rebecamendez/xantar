@@ -13,14 +13,14 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 
-import type { CreateReservationCommand } from '../../../modules/reservations/application/create-reservation/create-reservation.command.js';
-import { CreateReservationUseCase } from '../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
-import { type Principal, toActor } from '../../auth/authentication/principal.js';
-import { JwtUserProvider } from '../../auth/authentication/providers/jwt-user.provider.js';
-import { ServiceAccountKeyProvider } from '../../auth/authentication/providers/service-account-key.provider.js';
-import { RestaurantAccessPolicy } from '../../auth/authorization/restaurant-access.policy.js';
-import { ApiProblemResponses } from '../problem-responses.decorator.js';
-import { ApiSuccessResponse } from '../success-response.decorator.js';
+import type { CreateReservationCommand } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
+import { CreateReservationUseCase } from '../../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { type Principal, toActor } from '../../../auth/authentication/principal.js';
+import { JwtUserProvider } from '../../../auth/authentication/providers/jwt-user.provider.js';
+import { ServiceAccountKeyProvider } from '../../../auth/authentication/providers/service-account-key.provider.js';
+import { RestaurantAccessPolicy } from '../../../auth/authorization/restaurant-access.policy.js';
+import { ApiProblemResponses } from '../../errors/problem-responses.decorator.js';
+import { ApiSuccessResponse } from '../../responses/success-response.decorator.js';
 import { type CreateReservationRequest, createReservationRequest } from './dtos/create-reservation.request.js';
 import {
   type CreateReservationResponse,

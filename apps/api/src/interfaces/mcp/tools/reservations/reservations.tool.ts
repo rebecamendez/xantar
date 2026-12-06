@@ -3,13 +3,13 @@ import { Can } from '@nestjs/authorization';
 import { type ExecutionContext, Injectable, UseFilters } from '@nestjs/common';
 import { McpExecutionContext, Tool } from '@nestjs/mcp';
 
-import { type CreateReservationCommand } from '../../../modules/reservations/application/create-reservation/create-reservation.command.js';
-import { CreateReservationUseCase } from '../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
-import { type Principal, toActor } from '../../auth/authentication/principal.js';
-import { JwtUserProvider } from '../../auth/authentication/providers/jwt-user.provider.js';
-import { ServiceAccountKeyProvider } from '../../auth/authentication/providers/service-account-key.provider.js';
-import { RestaurantAccessPolicy } from '../../auth/authorization/restaurant-access.policy.js';
-import { ToolErrorFilter } from '../tool-error.filter.js';
+import { type CreateReservationCommand } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
+import { CreateReservationUseCase } from '../../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { type Principal, toActor } from '../../../auth/authentication/principal.js';
+import { JwtUserProvider } from '../../../auth/authentication/providers/jwt-user.provider.js';
+import { ServiceAccountKeyProvider } from '../../../auth/authentication/providers/service-account-key.provider.js';
+import { RestaurantAccessPolicy } from '../../../auth/authorization/restaurant-access.policy.js';
+import { ToolErrorFilter } from '../../errors/tool-error.filter.js';
 import { type CreateReservationRequest, createReservationRequest } from './dtos/create-reservation.request.js';
 import {
   type CreateReservationResponse,

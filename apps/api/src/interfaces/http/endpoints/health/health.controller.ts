@@ -2,7 +2,7 @@ import { Public } from '@nestjs/authentication';
 import { Controller, Get, HttpStatus } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { ApiSuccessResponse } from '../success-response.decorator.js';
+import { ApiSuccessResponse } from '../../responses/success-response.decorator.js';
 import { type HealthResponse, healthResponse } from './dtos/health.response.js';
 
 /** Liveness probe. Operational, so the one controller that calls no use case. */

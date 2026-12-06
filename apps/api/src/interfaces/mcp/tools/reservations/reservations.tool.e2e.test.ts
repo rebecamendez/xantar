@@ -17,7 +17,7 @@ import {
 import { userToken } from '#test/support/credentials.js';
 import { expectToolError, useTestApp } from '#test/support/e2e.js';
 
-import type { PrismaService } from '../../../shared/infrastructure/postgres/prisma.service.js';
+import type { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
 
 // The clock is frozen on 2026-12-01; 2026-12-12 is a Saturday, and Madrid is on UTC+1 in December.
 
