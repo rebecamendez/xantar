@@ -1,4 +1,6 @@
+import type { CallToolResult } from '@modelcontextprotocol/client';
 import type { INestApplication } from '@nestjs/common';
+import { connectMcpClient } from '@nestjs/mcp/testing';
 import { afterAll, beforeAll, expect } from 'vitest';
 
 import type { PrismaService } from '../../src/shared/infrastructure/postgres/prisma.service.js';
@@ -18,6 +20,8 @@ export interface RequestOptions {
   readonly token?: string;
 }
 
+export type ToolCallOptions = Pick<RequestOptions, 'token'>;
+
 export interface E2eApp {
   readonly app: INestApplication;
   readonly prisma: PrismaService;
@@ -25,6 +29,8 @@ export interface E2eApp {
   request(method: string, path: string, options?: RequestOptions): Promise<Response>;
   get(path: string, options?: RequestOptions): Promise<Response>;
   post(path: string, body: unknown, options?: RequestOptions): Promise<Response>;
+  /** Calls an MCP tool through the app's MCP server, in memory, with its guards and filters. */
+  callTool(name: string, args: Record<string, unknown>, options?: ToolCallOptions): Promise<CallToolResult>;
 }
 
 /** Starts the app (and its database, if asked) before the suite and stops them after it. */
@@ -60,6 +66,21 @@ export function useTestApp(options: E2eOptions = {}): E2eApp {
     });
   }
 
+  async function callTool(
+    name: string,
+    args: Record<string, unknown>,
+    { token }: ToolCallOptions = {},
+  ): Promise<CallToolResult> {
+    const client = await connectMcpClient(started().app, {
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    try {
+      return await client.callTool({ name, arguments: args });
+    } finally {
+      await client.close();
+    }
+  }
+
   return {
     get app(): INestApplication {
       return started().app;
@@ -74,6 +95,7 @@ export function useTestApp(options: E2eOptions = {}): E2eApp {
     request,
     get: (path, requestOptions) => request('GET', path, requestOptions),
     post: (path, body, requestOptions) => request('POST', path, { ...requestOptions, body }),
+    callTool,
   };
 }
 
@@ -82,4 +104,12 @@ export async function expectProblem(response: Response, status: number, code: st
   expect(response.status).toBe(status);
   expect(response.headers.get('content-type')).toContain('application/problem+json');
   expect(await response.json()).toMatchObject({ code });
+}
+
+/** A tool error the model reads (`isError`), with this stable `code`. */
+export function expectToolError(result: CallToolResult, code: string): void {
+  expect(result.isError).toBe(true);
+  const [content] = result.content;
+  if (content?.type !== 'text') throw new Error('A tool error must be a JSON text');
+  expect(JSON.parse(content.text)).toMatchObject({ code });
 }

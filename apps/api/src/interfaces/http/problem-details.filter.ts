@@ -4,13 +4,8 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpSta
 import type { Response } from 'express';
 
 import { DomainError, type DomainErrorKind } from '../../shared/domain/domain-error.js';
+import { AUTH_CODE_BY_STATUS } from '../auth/auth-error-codes.js';
 import type { ProblemDetailsResponse } from './problem-details.response.js';
-
-/** Our own codes, so the auth packages' codes and the denying policy stay out of the contract. */
-const AUTH_CODE_BY_STATUS: Partial<Record<number, string>> = {
-  [HttpStatus.UNAUTHORIZED]: 'auth.unauthenticated',
-  [HttpStatus.FORBIDDEN]: 'auth.forbidden',
-};
 
 const STATUS_BY_KIND: Record<DomainErrorKind, number> = {
   not_found: HttpStatus.NOT_FOUND,

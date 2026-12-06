@@ -6,7 +6,7 @@ Most confidence comes from fast tests on the business; the few slow ones prove t
 
 ```mermaid
 flowchart LR
-    c["Controller (e2e)"] --> u["Use case (unit, tagged acceptance)"]
+    c["Controller or tool (e2e)"] --> u["Use case (unit, tagged acceptance)"]
     u --> p["Policies and entities (unit)"]
     u --> port["Ports (mocked in the use case test)"]
     r["Repository (integration)"] -. implements .-> port
@@ -17,7 +17,7 @@ flowchart LR
 | --------------- | -------------------------------------------------------- | ----------------------------------------------------- | ---------------------- |
 | **unit**        | Policies and entities; use cases with their ports mocked | none                                                  | `.unit.test.ts`        |
 | **integration** | One repository against real Postgres                     | Postgres in Testcontainers                            | `.integration.test.ts` |
-| **e2e**         | The whole API from outside, over HTTP (later MCP)        | app in-process, Postgres, third parties usually faked | `.e2e.test.ts`         |
+| **e2e**         | The whole API from outside, over HTTP and MCP            | app in-process, Postgres, third parties usually faked | `.e2e.test.ts`         |
 
 ```
          ▲  e2e          few: one per response an endpoint documents
@@ -32,7 +32,7 @@ flowchart LR
 | A business rule, or one of its edge cases                          | unit                         | the policy or entity |
 | An acceptance criterion: what the use case does for the business   | unit, tagged `acceptance`    | the use case         |
 | How an adapter works with real tech: mapping, filters, constraints | integration                  | the adapter          |
-| What a channel promises: a status, the response, auth              | e2e                          | the controller       |
+| What a channel promises: a status, the response, auth              | e2e                          | the controller, tool |
 | None of these: it is wiring                                        | no test, e2e already runs it |                      |
 
 ### Acceptance criteria live in the use case test
@@ -49,13 +49,13 @@ pnpm test:unit use-case --tags-filter=acceptance --reporter=tree
 
 ### e2e tests prove the channel
 
-One file per controller, one `describe` per endpoint, with only:
+One file per controller or tool class, one `describe` per use case, with only:
 
 - the happy path, asserting the whole response;
 - one success per accepted credential (user, service account);
 - each other status the endpoint documents (400, 403, 404, 409, 422), once.
 
-Business outcomes are never repeated here, so a second channel (MCP) only adds this same short list.
+Business outcomes are never repeated here, so a second channel (MCP) only adds this same short list: `reservations.tool.e2e.test.ts` calls the tool in memory with `callTool` and checks errors with `expectToolError`.
 
 ### Auth is proven once, where it lives
 
@@ -78,11 +78,12 @@ Copy the file of the same kind:
 | unit: acceptance criteria  | [create-reservation.use-case.unit.test.ts](../src/modules/reservations/application/create-reservation/create-reservation.use-case.unit.test.ts)            |
 | integration: repository    | [prisma-reservation.repository.integration.test.ts](../src/modules/reservations/infrastructure/postgres/prisma-reservation.repository.integration.test.ts) |
 | e2e: controller            | [reservations.controller.e2e.test.ts](../src/interfaces/http/reservations/reservations.controller.e2e.test.ts)                                             |
+| e2e: MCP tool              | [reservations.tool.e2e.test.ts](../src/interfaces/mcp/reservations/reservations.tool.e2e.test.ts)                                                          |
 | e2e: smallest, no database | [health.controller.e2e.test.ts](../src/interfaces/http/health/health.controller.e2e.test.ts)                                                               |
 
 ## Writing a test
 
-**Names read as "given, when, should":** `describe('<subject>')`, then `given ...`, then `when ...`, then `it('should ...')`. The subject is the use case's folder name in acceptance criteria, and `<Controller> over <channel>` in e2e, where each `it` ends with the status: `(201 Created)`. Repository tests group by method instead (`describe('findById')`), since the method is the only action they test.
+**Names read as "given, when, should":** `describe('<subject>')`, then `given ...`, then `when ...`, then `it('should ...')`. The subject is the use case's folder name in acceptance criteria, and `<Controller> over HTTP` or `<Tool> over MCP` in e2e, where each `it` ends with the status, `(201 Created)`, or over MCP with `(result)` or the tool error code. Repository tests group by method instead (`describe('findById')`), since the method is the only action they test.
 
 **Choosing the assertion:**
 
@@ -91,6 +92,7 @@ Copy the file of the same kind:
 | `toStrictEqual`          | The whole object matters: what a repository loads, the e2e happy path response, a use case result |
 | `toMatchObject`          | The scenario is about one or two fields (`tableCode: 'T2'`), and the rest is proven elsewhere     |
 | `expectProblem` (e2e)    | An error response: status, `application/problem+json` and its `code`                              |
+| `expectToolError` (e2e)  | A tool error over MCP: `isError` and its `code`                                                   |
 | `rejects.toThrow(Error)` | A use case or policy refuses: assert the domain error class, not its message                      |
 
 We prefer `toStrictEqual` with literal values to snapshots: a missing or extra field still fails, the test shows a real example, and nobody can rewrite it blindly with `vitest -u`. Asymmetric matchers such as `expect.any(Date)` cover what the test does not control, like a generated id.

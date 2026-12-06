@@ -3,7 +3,7 @@
 Books a table for a customer: the smallest free one that fits the party, confirmed straight away.
 
 - **Who:** a customer for themselves; staff, managers and service accounts for any customer.
-- **Entry points:** `POST /restaurants/:restaurantId/reservations`.
+- **Entry points:** `POST /restaurants/:restaurantId/reservations`, and the MCP tool `create_reservation`.
 - **Changes:** creates one confirmed reservation. Nothing else yet: no events, no notifications.
 - **Scenarios:** [create-reservation.use-case.unit.test.ts](create-reservation.use-case.unit.test.ts), one per acceptance criterion.
 
@@ -30,11 +30,11 @@ sequenceDiagram
     UseCase-->>Channel: result
 ```
 
-Any refusal is a domain error. Over HTTP it becomes `application/problem+json` with the status below.
+Any refusal is a domain error. Over HTTP it becomes `application/problem+json` with the status below; over MCP, a tool result with `isError` and the same `code`.
 
 ## What it checks, in order
 
-The first check that fails stops the booking. The request body is validated before any of these (400).
+The first check that fails stops the booking. The request body (or tool input) is validated before any of these (400).
 
 | Check                                             | If it fails                         | Status | Checked in                                                                                                 |
 | ------------------------------------------------- | ----------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |

@@ -8,3 +8,4 @@ Decisions specific to the API, numbered independently from the [repo-wide ADRs](
 | [0002](0002-verify-tokens-no-user-management.md) | Verify tokens, no user management yet                  | accepted |
 | [0003](0003-dates-times-and-locales.md)          | Dates, times and locales                               | accepted |
 | [0004](0004-validation-libraries.md)             | class-validator for HTTP DTOs, Zod for everything else | accepted |
+| [0005](0005-mcp-with-nestjs-mcp.md)              | MCP channel with `@nestjs/mcp`                         | accepted |
