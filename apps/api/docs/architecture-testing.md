@@ -27,13 +27,13 @@ flowchart LR
 
 ## Where a test goes
 
-| If the test proves...                                              | Level                        | Next to              |
-| ------------------------------------------------------------------ | ---------------------------- | -------------------- |
-| A business rule, or one of its edge cases                          | unit                         | the policy or entity |
-| An acceptance criterion: what the use case does for the business   | unit, tagged `acceptance`    | the use case         |
-| How an adapter works with real tech: mapping, filters, constraints | integration                  | the adapter          |
-| What a channel promises: a status, the response, auth              | e2e                          | the controller, tool |
-| None of these: it is wiring                                        | no test, e2e already runs it |                      |
+| If the test proves...                                              | Level                        | Next to                |
+| ------------------------------------------------------------------ | ---------------------------- | ---------------------- |
+| A business rule, or one of its edge cases                          | unit                         | the policy or entity   |
+| An acceptance criterion: what the use case does for the business   | unit, tagged `acceptance`    | the use case           |
+| How an adapter works with real tech: mapping, filters, constraints | integration                  | the adapter            |
+| What a channel promises: a status, the response, auth              | e2e                          | the controller or tool |
+| None of these: it is wiring                                        | no test, e2e already runs it |                        |
 
 ### Acceptance criteria live in the use case test
 
