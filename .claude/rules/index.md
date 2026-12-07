@@ -8,7 +8,15 @@ The format comes from [ai-principles](https://github.com/rebecamendez/ai-princip
 
 - Precedence is `repo > scoped > global`: these files are the repo level and win over the `aip-*` rules. A rule scoped to an app (`repo-api-*`) wins over a repo-wide one.
 - Every rule carries a level, `[MUST]`, `[SHOULD]` or `[NICE]`, and an id in braces, `{ <file>.<rule> }`, such as `{ repo-git.squash-only }`.
-- Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. See [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
+- Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. The layout, with `.claude/rules/` in place of the `rules/` that [aip-global-documentation.rules-dir](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md) asks for, is [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
+
+## Where a rule comes from
+
+A file that comes from an ADR, or that changes a global rule, says so at the end of its `Context`, with `Decided in`, `Relaxes`, `Tightens` or `Replaces`. The format is defined in [ai-principles](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/index.md#where-a-rule-comes-from).
+
+Here the root ADRs say `ADR` and an app's say `API ADR`. See the end of the `Context` of [repo-git](repo-git.md) for an example.
+
+## Rules
 
 | Rule                                              | Applies to (`paths`)                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------- |

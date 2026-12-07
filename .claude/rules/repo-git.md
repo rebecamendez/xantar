@@ -2,7 +2,10 @@
 
 ## Context
 
-Trunk-based development: `main` is always deployable, and each PR lands on it as one squash commit whose message is the PR title. Builds on the global git rules. See [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
+- Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md)
+- Tightens [aip-global-git.feature-branches](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): `repo-git.short-lived-branches`
+- Tightens [aip-global-git.scope](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): `repo-git.scope-by-app`
+- Tightens [aip-global-git.ticket-ref](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): `repo-git.ticket-in-title`
 
 ## Rules
 
