@@ -11,21 +11,21 @@ How a change gets to `main`. The branch, commit and merge rules live in [repo-gi
 
 ## 🎫 Tickets
 
-The backlog lives in the GitHub Project, and each ticket is an issue. The PR title carries the ticket reference at the end, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
+The backlog lives in the GitHub Project, and each ticket is an issue. The PR title carries the ticket reference at the end, in parentheses, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
 
 ```
-feat(api): book a table over MCP, refs #12      → still in progress
-feat(api): book a table over MCP, closes #12    → done
+feat(api): book a table over MCP (refs #12)      → still in progress
+feat(api): book a table over MCP (closes #12)    → done
 ```
 
-| In the PR title          | When it merges   |
-| ------------------------ | ---------------- |
-| no reference             | Nothing.         |
-| `refs #12`               | #12 stays open.  |
-| `closes #12`             | #12 is closed.   |
-| `closes #12, closes #13` | Both are closed. |
+| In the PR title            | When it merges   |
+| -------------------------- | ---------------- |
+| no reference               | Nothing.         |
+| `(refs #12)`               | #12 stays open.  |
+| `(closes #12)`             | #12 is closed.   |
+| `(closes #12, closes #13)` | Both are closed. |
 
-A ticket that takes several PRs gets `refs #12` on every PR but the last one, which gets `closes #12`. GitHub also accepts `fixes` and `resolves` as synonyms of `closes`; we stick to `refs` and `closes` so the history reads the same everywhere.
+A ticket that takes several PRs gets `(refs #12)` on every PR but the last one, which gets `(closes #12)`. GitHub also accepts `fixes` and `resolves` as synonyms of `closes`; we stick to `refs` and `closes` so the history reads the same everywhere.
 
 ## 📦 Dependencies
 
