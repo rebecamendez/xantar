@@ -12,24 +12,11 @@ The format comes from [ai-principles](https://github.com/rebecamendez/ai-princip
 
 ## Where a rule comes from
 
-A file that comes from an ADR, or that changes a global rule, says so at the end of its `Context`: one line per link, each starting with one of these verbs.
+A file that comes from an ADR, or that changes a global rule, says so at the end of its `Context`, with `Decided in`, `Relaxes`, `Tightens` or `Replaces`. The format is defined in [ai-principles](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/index.md#where-a-rule-comes-from).
 
-| Verb         | Means                                                      | Ends with                         |
-| ------------ | ---------------------------------------------------------- | --------------------------------- |
-| `Decided in` | An ADR decided it                                          | nothing: it covers the whole file |
-| `Relaxes`    | A repo rule is less strict than a global `aip-*` rule      | the repo rule, after a colon      |
-| `Tightens`   | A repo rule is stricter than a global `aip-*` rule         | the repo rule, after a colon      |
-| `Replaces`   | A repo rule does something else where a global one applies | the repo rule, after a colon      |
+Here the root ADRs say `ADR` and an app's say `API ADR`. See the end of the `Context` of [repo-git](repo-git.md) for an example.
 
-```markdown
-- Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md)
-- Replaces [aip-global-git.rebase-ff](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): `repo-git.squash-only`
-```
-
-- A rule that only adds to a global one needs no line: precedence already says the repo wins.
-- ADRs: the root ones say `ADR`, an app's say `API ADR`. Many files can point to the same ADR; the link goes only from the rule to the ADR, so search the repo for its link to find them.
-- A file with an ADR does not explain the why in its `Context`: the ADR does. A file with none keeps a short one.
-- Links to docs go before the list, in their own sentence: `See [doc](...).`
+## Rules
 
 | Rule                                              | Applies to (`paths`)                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------- |
