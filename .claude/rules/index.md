@@ -17,13 +17,13 @@ A file that comes from an ADR, or that changes a global rule, says so at the end
 | Verb         | Means                                                      | Ends with                         |
 | ------------ | ---------------------------------------------------------- | --------------------------------- |
 | `Decided in` | An ADR decided it                                          | nothing: it covers the whole file |
-| `Relaxes`    | A repo rule is less strict than a global `aip-*` rule      | the repo rule, `: { repo-git.x }` |
-| `Tightens`   | A repo rule is stricter than a global `aip-*` rule         | the repo rule, `: { repo-git.x }` |
-| `Replaces`   | A repo rule does something else where a global one applies | the repo rule, `: { repo-git.x }` |
+| `Relaxes`    | A repo rule is less strict than a global `aip-*` rule      | the repo rule, after a colon      |
+| `Tightens`   | A repo rule is stricter than a global `aip-*` rule         | the repo rule, after a colon      |
+| `Replaces`   | A repo rule does something else where a global one applies | the repo rule, after a colon      |
 
 ```markdown
 - Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md)
-- Replaces [aip-global-git.rebase-ff](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): { repo-git.squash-only }
+- Replaces [aip-global-git.rebase-ff](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): `repo-git.squash-only`
 ```
 
 - A rule that only adds to a global one needs no line: precedence already says the repo wins.
