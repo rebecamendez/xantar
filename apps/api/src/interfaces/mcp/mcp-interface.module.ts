@@ -1,4 +1,5 @@
 import { Authenticate } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import { Module } from '@nestjs/common';
 import { McpModule } from '@nestjs/mcp';
 import { ApiExcludeController } from '@nestjs/swagger';
@@ -17,7 +18,12 @@ import { ReservationsTool } from './tools/reservations/reservations.tool.js';
       instructions: 'Restaurant reservations. Dates and times are local to each restaurant.',
       include: [McpInterfaceModule],
       // MCP describes itself through tools/list, so the endpoint stays out of the OpenAPI contract.
-      decorators: [Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] }), ApiExcludeController()],
+      // The endpoint is only the transport: each tool declares its own `@Can`, so the controller opens no check of its own.
+      decorators: [
+        Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] }),
+        Can.Anyone(),
+        ApiExcludeController(),
+      ],
     }),
     ReservationsModule,
   ],
