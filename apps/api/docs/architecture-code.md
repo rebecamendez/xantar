@@ -226,6 +226,7 @@ sequenceDiagram
 ```
 
 - **One endpoint, many tools.** `/mcp` serves stateless Streamable HTTP, so any instance can answer any call. Each tool is a method with `@Tool` in a `.tool.ts` class.
+- **Who may call what.** `/mcp` accepts any authenticated caller, user or service account, and answers 401 to everyone else. It carries `@Can.Anyone()` because the route belongs to `@nestjs/mcp` and has no check of its own: without it, the deny-by-default guard would close the whole endpoint. Each tool declares its own `@Can`, checked on every call, and that is where a caller without access gets `auth.forbidden`. Proven by [reservations.tool.e2e.test.ts](../src/interfaces/mcp/tools/reservations/reservations.tool.e2e.test.ts).
 - **Input and output:** the SDK checks the input against the request schema before the tool runs, and the output against the response schema. It sends the output unfiltered, so MCP response schemas are `z.strictObject`: an extra field fails the call instead of leaving.
 - **The model reads the contract.** It picks a tool from its `description` and fills the input from each field's `.describe()`, so they are written for it, not for us.
 - **Not in OpenAPI.** An MCP client discovers the tools with `tools/list`, so `/mcp` is excluded from [openapi.yaml](../openapi.yaml).
