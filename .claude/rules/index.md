@@ -25,6 +25,7 @@ Here the root ADRs say `ADR` and an app's say `API ADR`. See the end of the `Con
 | [repo-docs](repo-docs.md)                         | docs (`*.md`), the C4 model, and the files whose changes reshape it |
 | [repo-api-architecture](repo-api-architecture.md) | `apps/api/src`: layers, module boundaries, file shapes              |
 | [repo-api-auth](repo-api-auth.md)                 | `apps/api/src/interfaces`: authentication and authorization         |
+| [repo-api-logging](repo-api-logging.md)           | `apps/api/src`: how the API logs                                    |
 | [repo-api-persistence](repo-api-persistence.md)   | Prisma schema, repositories and persisted domain types              |
 | [repo-api-testing](repo-api-testing.md)           | API tests and test support                                          |
 | [repo-skills](repo-skills.md)                     | skills (`.claude/skills`): how they are named                       |
