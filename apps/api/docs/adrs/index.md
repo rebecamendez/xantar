@@ -10,3 +10,4 @@ Decisions specific to the API, numbered independently from the [repo-wide ADRs](
 | [0004](0004-validation-libraries.md)             | class-validator for HTTP DTOs, Zod for everything else | superseded by 0006 |
 | [0005](0005-mcp-with-nestjs-mcp.md)              | MCP channel with `@nestjs/mcp`                         | accepted           |
 | [0006](0006-zod-for-every-dto.md)                | Zod for every DTO                                      | accepted           |
+| [0007](0007-logging-with-wide-events.md)         | Logging with one wide event per request                | accepted           |
