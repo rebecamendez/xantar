@@ -7,7 +7,7 @@ The rules of this repo. Claude Code always loads this file, and loads each rule 
 The format comes from [ai-principles](https://github.com/rebecamendez/ai-principles), which holds the global rules for every project (`aip-global-*` always, `aip-scoped-*` by language). Read them too: they load from your user-level `CLAUDE.md` if it points to ai-principles; if not, read them there.
 
 - Precedence is `repo > scoped > global`: these files are the repo level and win over the `aip-*` rules. A rule scoped to an app (`repo-api-*`) wins over a repo-wide one.
-- Every rule carries a level, `[MUST]`, `[SHOULD]` or `[NICE]`, and an id in braces, `{ <file>.<rule> }`, such as `{ repo-git.rebase-only }`.
+- Every rule carries a level, `[MUST]`, `[SHOULD]` or `[NICE]`, and an id in braces, `{ <file>.<rule> }`, such as `{ repo-git.squash-only }`.
 - Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. See [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
 
 | Rule                                              | Applies to (`paths`)                                                |

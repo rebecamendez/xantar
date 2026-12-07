@@ -2,11 +2,12 @@
 
 ## Context
 
-Trunk-based development: `main` is always deployable. Builds on the global git rules (Conventional Commits, atomic commits), and makes the scope mandatory. See [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
+Trunk-based development: `main` is always deployable, and each PR lands on it as one squash commit whose message is the PR title. Builds on the global git rules. See [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
 
 ## Rules
 
-- [MUST] work on short-lived branches (`feat/...`, `fix/...`, `docs/...`), hours or a day at most, merged through a PR. { repo-git.short-lived-branches }
-- [MUST] merge with "Rebase and merge" only: no merge commits, no squash. { repo-git.rebase-only }
-- [MUST] have CI green before merging. { repo-git.green-ci }
-- [MUST] scope every commit by where it lands: the app for app changes, `feat(api): ...`, `fix(web): ...`; for repo-wide ones, one of `rules`, `adrs`, `ci`, `deps`, or `repo` for anything else at the root: `docs(rules): ...`, `chore(deps): ...`, `chore(repo): pin pnpm`. A module or layer goes in the subject, not the scope: `feat(api): book a table in the customers module`. Leave the scope out only when a change spans several apps. { repo-git.scope-by-app }
+- [MUST] work on short-lived branches (`feat/...`, `fix/...`, `docs/...`), a day at most, merged through a PR with green CI. { repo-git.short-lived-branches }
+- [MUST] merge with "Squash and merge" only. { repo-git.squash-only }
+- [MUST] write the PR title as a Conventional Commit with its scope and its ticket: `feat(api): book a table over MCP (closes #12)`. { repo-git.pr-title }
+- [MUST] scope by where the change lands: the app (`api`, `web`), or for repo-wide changes `rules`, `adrs`, `ci`, `deps`, or `repo` for anything else at the root. A module goes in the subject, not the scope. Leave the scope out only when a change spans several apps. { repo-git.scope-by-app }
+- [MUST] end the title with `(refs #N)` while the ticket has more work left, or `(closes #N)` when this PR finishes it. Leave it out only for changes with no ticket. All the combinations: [CONTRIBUTING](../../CONTRIBUTING.md#-tickets). { repo-git.ticket-in-title }
