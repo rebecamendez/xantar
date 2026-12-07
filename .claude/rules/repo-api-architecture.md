@@ -10,7 +10,9 @@ paths:
 
 The layers keep business logic in one predictable place: if you know which layer a file belongs to, you know what it may do. Modules (`restaurants`, `reservations`, `customers`) must evolve, and one day maybe split, without dragging each other along. And since this repo is the reference for a future template tool, every file of the same kind has the same shape, set by the golden sample "create reservation" in [architecture-code.md](../../apps/api/docs/architecture-code.md). dependency-cruiser enforces the layer and module rules locally and in CI.
 
-Decided in [API ADR 0003](../../apps/api/docs/adrs/0003-dates-times-and-locales.md), [API ADR 0005](../../apps/api/docs/adrs/0005-mcp-with-nestjs-mcp.md) and [API ADR 0006](../../apps/api/docs/adrs/0006-zod-for-every-dto.md).
+- Decided in [API ADR 0003](../../apps/api/docs/adrs/0003-dates-times-and-locales.md)
+- Decided in [API ADR 0005](../../apps/api/docs/adrs/0005-mcp-with-nestjs-mcp.md)
+- Decided in [API ADR 0006](../../apps/api/docs/adrs/0006-zod-for-every-dto.md)
 
 ## Rules
 

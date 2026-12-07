@@ -11,7 +11,7 @@ paths:
 
 See [architecture-testing.md](../../apps/api/docs/architecture-testing.md).
 
-Decided in [ADR 0004](../../docs/adrs/0004-test-levels.md).
+- Decided in [ADR 0004](../../docs/adrs/0004-test-levels.md)
 
 ## Rules
 

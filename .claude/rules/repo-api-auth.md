@@ -9,7 +9,7 @@ paths:
 
 The decorators below narrow or open the two global guards. See the "Authentication and authorization" section of [architecture-code.md](../../apps/api/docs/architecture-code.md).
 
-Decided in [API ADR 0002](../../apps/api/docs/adrs/0002-verify-tokens-no-user-management.md).
+- Decided in [API ADR 0002](../../apps/api/docs/adrs/0002-verify-tokens-no-user-management.md)
 
 ## Rules
 

@@ -14,6 +14,8 @@ paths:
 
 Code should explain itself. Explicit visibility and return types make a contract readable at its declaration, and names and types do the rest. A comment that repeats them goes stale, and one that restates a rule or doc drifts from it. Agents add comments by default, so these rules keep them out unless they earn their place.
 
+- Tightens [aip-scoped-typescript.explicit-boundaries](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-scoped-typescript.md): { repo-code.explicit-return-type }
+
 ## Rules
 
 ### TypeScript

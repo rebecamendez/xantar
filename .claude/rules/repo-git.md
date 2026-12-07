@@ -2,9 +2,12 @@
 
 ## Context
 
-Builds on the global git rules.
-
-Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
+- Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md)
+- Replaces [aip-global-git.rebase-ff](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): { repo-git.squash-only }
+- Relaxes [aip-global-git.atomic-commits](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): { repo-git.squash-only }
+- Tightens [aip-global-git.feature-branches](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): { repo-git.short-lived-branches }
+- Tightens [aip-global-git.scope](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): { repo-git.scope-by-app }
+- Tightens [aip-global-git.ticket-ref](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): { repo-git.ticket-in-title }
 
 ## Rules
 

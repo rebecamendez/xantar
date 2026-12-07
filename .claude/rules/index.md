@@ -8,21 +8,28 @@ The format comes from [ai-principles](https://github.com/rebecamendez/ai-princip
 
 - Precedence is `repo > scoped > global`: these files are the repo level and win over the `aip-*` rules. A rule scoped to an app (`repo-api-*`) wins over a repo-wide one.
 - Every rule carries a level, `[MUST]`, `[SHOULD]` or `[NICE]`, and an id in braces, `{ <file>.<rule> }`, such as `{ repo-git.squash-only }`.
-- Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. Decided in [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
+- Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. The layout, with `.claude/rules/` in place of the `rules/` that [aip-global-documentation.rules-dir](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md) asks for, is [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
 
-## Where a rule was decided
+## Where a rule comes from
 
-A rule that comes from an ADR says so in the last sentence of its file's `Context`, so you know where it comes from:
+A file that comes from an ADR, or that changes a global rule, says so at the end of its `Context`: one line per link, each starting with one of these verbs.
+
+| Verb         | Means                                                      | Ends with                         |
+| ------------ | ---------------------------------------------------------- | --------------------------------- |
+| `Decided in` | An ADR decided it                                          | nothing: it covers the whole file |
+| `Relaxes`    | A repo rule is less strict than a global `aip-*` rule      | the repo rule, `: { repo-git.x }` |
+| `Tightens`   | A repo rule is stricter than a global `aip-*` rule         | the repo rule, `: { repo-git.x }` |
+| `Replaces`   | A repo rule does something else where a global one applies | the repo rule, `: { repo-git.x }` |
 
 ```markdown
-Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
+- Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md)
+- Replaces [aip-global-git.rebase-ff](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-git.md): { repo-git.squash-only }
 ```
 
-- Several ADRs are joined with "and": `Decided in [ADR 0001](...) and [API ADR 0003](...).`
-- An app's ADRs say `API ADR`, as the API's do; the root ones say just `ADR`.
-- Many files can point to the same ADR. The link goes only from the rule to the ADR, so to find the rules of an ADR, search the repo for its link.
-- A rule with no ADR has no line. The `Context` of one with an ADR does not repeat why: the ADR does.
-- Links to docs go in their own sentence, `See [doc](...).`, before the `Decided in` one.
+- A rule that only adds to a global one needs no line: precedence already says the repo wins.
+- ADRs: the root ones say `ADR`, an app's say `API ADR`. Many files can point to the same ADR; the link goes only from the rule to the ADR, so search the repo for its link to find them.
+- A file with an ADR does not explain the why in its `Context`: the ADR does. A file with none keeps a short one.
+- Links to docs go before the list, in their own sentence: `See [doc](...).`
 
 | Rule                                              | Applies to (`paths`)                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------- |
