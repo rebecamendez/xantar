@@ -18,13 +18,12 @@ feat(api): book a table over MCP, refs #12      → still in progress
 feat(api): book a table over MCP, closes #12    → done
 ```
 
-| In the PR title          | When it merges                                                               |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| no reference             | Nothing: for changes with no ticket, such as `chore(deps): ...`.             |
-| `refs #12`               | The commit shows up in issue #12. The issue stays open: there is more to do. |
-| `closes #12`             | Issue #12 is closed, and the Project moves it to Done.                       |
-| `closes #12, closes #13` | Both issues are closed: each one needs its own keyword.                      |
-| `closes #12, #13`        | Only #12 is closed; #13 just gets a mention. Avoid it.                       |
+| In the PR title          | When it merges   |
+| ------------------------ | ---------------- |
+| no reference             | Nothing.         |
+| `refs #12`               | #12 stays open.  |
+| `closes #12`             | #12 is closed.   |
+| `closes #12, closes #13` | Both are closed. |
 
 A ticket that takes several PRs gets `refs #12` on every PR but the last one, which gets `closes #12`. GitHub also accepts `fixes` and `resolves` as synonyms of `closes`; we stick to `refs` and `closes` so the history reads the same everywhere.
 
