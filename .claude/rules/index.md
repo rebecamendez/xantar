@@ -8,7 +8,21 @@ The format comes from [ai-principles](https://github.com/rebecamendez/ai-princip
 
 - Precedence is `repo > scoped > global`: these files are the repo level and win over the `aip-*` rules. A rule scoped to an app (`repo-api-*`) wins over a repo-wide one.
 - Every rule carries a level, `[MUST]`, `[SHOULD]` or `[NICE]`, and an id in braces, `{ <file>.<rule> }`, such as `{ repo-git.squash-only }`.
-- Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. See [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
+- Every file starts with `repo-`, so repo rules are named the same in every project. Files are grouped by the files they apply to. Decided in [ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md).
+
+## Where a rule was decided
+
+A rule that comes from an ADR says so in the last sentence of its file's `Context`, so you know where it comes from:
+
+```markdown
+Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
+```
+
+- Several ADRs are joined with "and": `Decided in [ADR 0001](...) and [API ADR 0003](...).`
+- An app's ADRs say `API ADR`, as the API's do; the root ones say just `ADR`.
+- Many files can point to the same ADR. The link goes only from the rule to the ADR, so to find the rules of an ADR, search the repo for its link.
+- A rule with no ADR has no line. The `Context` of one with an ADR does not repeat why: the ADR does.
+- Links to docs go in their own sentence, `See [doc](...).`, before the `Decided in` one.
 
 | Rule                                              | Applies to (`paths`)                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------- |

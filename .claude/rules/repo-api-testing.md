@@ -9,7 +9,9 @@ paths:
 
 ## Context
 
-Three test levels with fixed names, and the acceptance criteria as a purpose, not a level. See [architecture-testing.md](../../apps/api/docs/architecture-testing.md) and [ADR 0004](../../docs/adrs/0004-test-levels.md).
+See [architecture-testing.md](../../apps/api/docs/architecture-testing.md).
+
+Decided in [ADR 0004](../../docs/adrs/0004-test-levels.md).
 
 ## Rules
 

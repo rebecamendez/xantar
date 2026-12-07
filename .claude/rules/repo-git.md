@@ -2,7 +2,9 @@
 
 ## Context
 
-Trunk-based development: `main` is always deployable, and each PR lands on it as one squash commit whose message is the PR title. Builds on the global git rules. See [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
+Builds on the global git rules.
+
+Decided in [ADR 0001](../../docs/adrs/0001-trunk-based-development.md).
 
 ## Rules
 

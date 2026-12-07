@@ -7,7 +7,9 @@ paths:
 
 ## Context
 
-Who may call what. Authentication answers "who are you" and authorization "may you do this here". Both guards are global and deny by default; the decorators below narrow or open them. See the "Authentication and authorization" section of [architecture-code.md](../../apps/api/docs/architecture-code.md) and [API ADR 0002](../../apps/api/docs/adrs/0002-verify-tokens-no-user-management.md).
+The decorators below narrow or open the two global guards. See the "Authentication and authorization" section of [architecture-code.md](../../apps/api/docs/architecture-code.md).
+
+Decided in [API ADR 0002](../../apps/api/docs/adrs/0002-verify-tokens-no-user-management.md).
 
 ## Rules
 
