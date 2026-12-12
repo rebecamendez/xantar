@@ -22,6 +22,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
   - `outcome`: `ok` for 2xx and 3xx, `refused` for 4xx, `failed` for 5xx and unexpected errors. The same split as the level, readable without knowing status codes.
   - `actorKind` and `actorId`: who called, a `user` or a `service_account`, and their id, nothing else about them. Both are left out when nobody is authenticated.
   - `durationMs`: how long the request took.
+  - `error.type`: the `code` of the refusal (`reservation.party_too_large`), so a business rejection says which rule.
   - The route or tool, the status and the business ids the use case returns, named as in "Field names" below.
 
   ```json
@@ -56,7 +57,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
 
   `trace` and `fatal` are not used: the uncaught-error handler logs at `error` before exit.
 
-- **`LOG_LEVEL` sets the minimum level**, `debug` for now. When we deploy it should be `info`, so `debug` stays off in production.
+- **`LOG_LEVEL` sets the minimum level**, `info` by default, so `debug` stays off in production. Set `debug` locally to see each request come in.
 - **Bodies and personal data:** the request body only at `debug` and redacted, never the response body. `redact` hides auth headers, cookies and personal fields as a safety net.
 
 ### How we log

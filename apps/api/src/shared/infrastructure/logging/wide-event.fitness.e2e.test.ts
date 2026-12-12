@@ -83,6 +83,13 @@ function problemsOf(events: LogLine[], expected: { message: string; status?: num
     problems.push(`level ${event.level} does not match outcome ${String(event['outcome'])}`);
   }
   if (typeof event['durationMs'] !== 'number') problems.push('no durationMs');
+  if (
+    event['outcome'] === 'refused' &&
+    typeof event['error.type'] !== 'string' &&
+    event['http.response.status_code'] !== 404
+  ) {
+    problems.push('refused without error.type');
+  }
   if (typeof event['requestId'] !== 'string') problems.push('no requestId');
   if (!/^[0-9a-f]{32}$/.test(String(event['trace_id']))) problems.push('no trace_id');
   if (expected.status !== undefined && event['http.response.status_code'] !== expected.status) {

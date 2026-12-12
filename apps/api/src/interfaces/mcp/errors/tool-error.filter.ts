@@ -20,7 +20,7 @@ export class ToolErrorFilter implements ExceptionFilter {
 
   public catch(error: unknown, host: ArgumentsHost): CallToolResult {
     const toolError = this.toToolError(error);
-    this.writeWideEvent(error, McpExecutionContext.create(host));
+    this.writeWideEvent(error, toolError, McpExecutionContext.create(host));
     return { isError: true, content: [{ type: 'text', text: JSON.stringify(toolError) }] };
   }
 
@@ -35,10 +35,14 @@ export class ToolErrorFilter implements ExceptionFilter {
     return { message: 'Internal server error' };
   }
 
-  private writeWideEvent(error: unknown, call: McpExecutionContext): void {
+  private writeWideEvent(error: unknown, toolError: ToolError, call: McpExecutionContext): void {
     this.log.endCallEvent(call.getContext(), {
       outcome: outcomeOfError(error),
-      fields: { ...actorFieldsOf(call.getRequest()), ...(isExpected(error) ? {} : { err: error }) },
+      fields: {
+        ...actorFieldsOf(call.getRequest()),
+        ...(toolError.code ? { 'error.type': toolError.code } : {}),
+        ...(isExpected(error) ? {} : { err: error }),
+      },
     });
   }
 }

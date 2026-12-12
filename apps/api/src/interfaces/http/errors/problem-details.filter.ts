@@ -28,6 +28,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
   private toProblem(error: unknown): ProblemDetailsResponse {
     if (error instanceof DomainError) {
       const status = STATUS_BY_KIND[error.kind];
+      this.log.addToWideEvent({ 'error.type': error.code });
       return {
         type: `urn:xantar:problem:${error.code}`,
         title: titleOf(status),
@@ -42,6 +43,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       const body = error.getResponse();
       const messages = typeof body === 'object' && 'message' in body ? body.message : undefined;
       const code = AUTH_CODE_BY_STATUS[status];
+      if (code) this.log.addToWideEvent({ 'error.type': code });
       return {
         type: code ? `urn:xantar:problem:${code}` : 'about:blank',
         title: titleOf(status),

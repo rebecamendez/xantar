@@ -30,7 +30,7 @@ const envSchema = z.object({
     .pipe(z.array(serviceAccountKey)),
   API_DOCS_ENABLED: z.stringbool().default(false),
   RESPONSE_VALIDATION_ENABLED: z.stringbool().default(true),
-  LOG_LEVEL: z.enum(LOG_LEVELS).default('debug'),
+  LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
   LOG_PRETTY: z.stringbool().default(false),
 });
 

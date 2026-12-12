@@ -8,9 +8,9 @@ export const LOG_DESTINATION = Symbol('LOG_DESTINATION');
 const PRETTY_OPTIONS = {
   messageFormat:
     '{msg}{if http\\.request\\.method} · {http\\.request\\.method} {url\\.path}{end}' +
-    '{if http\\.response\\.status_code} → {http\\.response\\.status_code}{end}{if durationMs} ({durationMs}ms){end}',
+    '{if http\\.response\\.status_code} → {http\\.response\\.status_code}{end}{if durationMs} ({durationMs}ms){end}{if error\\.type} [{error\\.type}]{end}',
   ignore:
-    'requestId,trace_id,outcome,http\\.route,http\\.request\\.method,url\\.path,http\\.response\\.status_code,durationMs',
+    'requestId,trace_id,outcome,http\\.route,http\\.request\\.method,url\\.path,http\\.response\\.status_code,durationMs,error\\.type',
 };
 
 export function createLogDestination(config: AppConfig): DestinationStream {

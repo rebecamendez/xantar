@@ -5,6 +5,7 @@ export interface LogFields {
   // Outcome
   readonly outcome?: LogOutcome;
   readonly durationMs?: number;
+  readonly 'error.type'?: string;
   readonly err?: unknown;
 
   // Actor

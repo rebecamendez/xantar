@@ -14,7 +14,13 @@ describe('MCP endpoint over HTTP', () => {
 
         expect(response.status).toBe(401);
         expect(api.logs.wideEvents()).toMatchObject([
-          { level: 'warn', msg: 'MCP request', outcome: 'refused', 'http.response.status_code': 401 },
+          {
+            level: 'warn',
+            msg: 'MCP request',
+            outcome: 'refused',
+            'error.type': 'auth.unauthenticated',
+            'http.response.status_code': 401,
+          },
         ]);
       });
     });
