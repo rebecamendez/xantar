@@ -23,7 +23,7 @@
     "db:reset": "prisma migrate reset --force --config infrastructure/postgres/prisma.config.ts",
     "lint": "prettier --check . --ignore-path ../../.prettierignore --ignore-path ../../.gitignore && eslint . && pnpm lint:arch && pnpm typecheck",
     "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
-    "fitness": "pnpm lint:arch && vitest run --project e2e fitness",
+    "test:fitness": "pnpm lint:arch && vitest run --project e2e fitness",
     "test": "vitest run",
     "test:unit": "vitest run --project 'unit:*' --passWithNoTests",
     "test:integration": "vitest run --project integration --passWithNoTests",
