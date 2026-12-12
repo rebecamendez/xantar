@@ -97,6 +97,8 @@ GitHub's triage labels (`duplicate`, `question`, `wontfix`...) stay as they are.
 
 Set up first with the [quick setup](README.md#-quick-setup) (Node, `pnpm install`). The branch, commit and merge rules live in [repo-git](.claude/rules/repo-git.md), and why in [ADR 0001](docs/adrs/0001-trunk-based-development.md).
 
+GitHub only lets a PR merge with CI green and every review thread resolved.
+
 ### ✅ Checks
 
 Two commands tell you everything is right:
