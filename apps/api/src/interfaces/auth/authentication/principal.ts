@@ -1,4 +1,5 @@
 import type { Actor } from '../../../shared/domain/actor.js';
+import type { LogFields } from '../../../shared/domain/log-fields.js';
 
 export const RESTAURANT_ROLES = ['customer', 'staff', 'manager'] as const;
 export type RestaurantRole = (typeof RESTAURANT_ROLES)[number];
@@ -41,6 +42,24 @@ export function toActor(principal: Principal, restaurantId: string): Actor {
       return { kind: 'customer', customerId: principal.customerId ?? NO_CUSTOMER };
     }
   }
+}
+
+function isPrincipal(value: unknown): value is Principal {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'kind' in value &&
+    (value.kind === 'user' || value.kind === 'service_account')
+  );
+}
+
+/** The kind and the id of the caller, nothing else about them. */
+export function actorFieldsOf(request: unknown): Pick<LogFields, 'actorKind' | 'actorId'> {
+  const user: unknown = typeof request === 'object' && request !== null && 'user' in request ? request.user : undefined;
+  if (!isPrincipal(user)) return {};
+  return user.kind === 'user'
+    ? { actorKind: 'user', actorId: user.userId }
+    : { actorKind: 'service_account', actorId: user.serviceAccountId };
 }
 
 // Types what `@CurrentUser()` injects.

@@ -5,6 +5,7 @@ import { McpExecutionContext, Tool } from '@nestjs/mcp';
 
 import { type CreateReservationCommand } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '../../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { WideEventFields } from '../../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
 import { type Principal, toActor } from '../../../auth/authentication/principal.js';
 import { JwtUserProvider } from '../../../auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '../../../auth/authentication/providers/service-account-key.provider.js';
@@ -39,6 +40,7 @@ export class ReservationsTool {
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   })
   @Can(RestaurantAccessPolicy, 'book', restaurantIdInput)
+  @WideEventFields((response: CreateReservationResponse) => ({ reservationId: response.id }))
   public async create(
     input: CreateReservationRequest,
     @CurrentUser() principal: Principal,

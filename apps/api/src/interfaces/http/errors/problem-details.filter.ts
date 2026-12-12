@@ -1,9 +1,10 @@
 import { STATUS_CODES } from 'node:http';
 
-import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { Response } from 'express';
 
 import { DomainError, type DomainErrorKind } from '../../../shared/domain/domain-error.js';
+import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
 import { AUTH_CODE_BY_STATUS } from '../../auth/auth-error-codes.js';
 import type { ProblemDetailsResponse } from './problem-details.response.js';
 
@@ -16,7 +17,7 @@ const STATUS_BY_KIND: Record<DomainErrorKind, number> = {
 
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
-  private readonly logger = new Logger(ProblemDetailsFilter.name);
+  constructor(private readonly log: TypedLogger) {}
 
   public catch(error: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
@@ -50,7 +51,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       };
     }
 
-    this.logger.error(error);
+    this.log.addToWideEvent({ err: error });
     return { type: 'about:blank', title: titleOf(500), status: 500 };
   }
 }
