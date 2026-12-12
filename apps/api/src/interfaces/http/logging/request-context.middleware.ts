@@ -59,7 +59,7 @@ function matching(value: string | undefined, pattern: RegExp): string | undefine
 
 /** The path as the client sent it, without the query string, which may carry personal data. */
 function pathOf(request: Request): string {
-  return `${request.baseUrl}${request.path}`;
+  return request.originalUrl.split('?')[0] ?? '';
 }
 
 function routeOf(request: Request): string | undefined {

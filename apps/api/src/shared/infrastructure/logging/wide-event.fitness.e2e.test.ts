@@ -110,10 +110,15 @@ describe('Every HTTP route', () => {
         }
 
         api.logs.clear();
-        const response = await call(route);
+        const path = pathOf(route);
+        const response = await api.request(route.method, path, route.method === 'GET' ? {} : { body: {} });
         const events = api.logs.wideEvents();
         const problems = problemsOf(events, { message: action, status: response.status });
         if (events[0]?.['http.route'] !== route.path) problems.push(`http.route is not "${route.path}"`);
+        if (events[0]?.['url.path'] !== path) problems.push(`url.path is not "${path}"`);
+        if (api.logs.lines().some((line) => line['url.path'] !== undefined && line['url.path'] !== path)) {
+          problems.push('a line has a url.path other than the one called');
+        }
         failures.push(...problems.map((problem) => `${label(route)}: ${problem}`));
       }
 
@@ -121,9 +126,8 @@ describe('Every HTTP route', () => {
     });
   });
 
-  function call(route: ServedRoute): Promise<Response> {
-    const path = route.path.replaceAll(/:[A-Za-z]+/g, '01900000-0000-7000-8000-000000000001');
-    return api.request(route.method, path, route.method === 'GET' ? {} : { body: {} });
+  function pathOf(route: ServedRoute): string {
+    return route.path.replaceAll(/:[A-Za-z]+/g, '01900000-0000-7000-8000-000000000001');
   }
 });
 
