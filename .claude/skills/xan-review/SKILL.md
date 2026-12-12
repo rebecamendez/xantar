@@ -212,11 +212,11 @@ What the change does, in a short paragraph.
 
 ## 9. Publish it, only when asked (pull request mode)
 
-The repo is public, so a review on a pull request is visible to everyone, security findings included. Publish only if the user says so, and show the exact text first.
+The repo is public, so what you publish on a pull request is visible to everyone, security findings included. Publish only if the user says so, and show the exact text first. The point is that someone reads the result. What you publish depends on the status line, as only 🟢 has nothing to say:
 
-- **One review, never approve or request changes:** a review with the `COMMENT` event, sent with `gh api` on `pulls/<N>/reviews`, with `commit_id` set to the reviewed commit.
-- **Threads:** one comment for each blocking finding and warning, on its `file:line`, so each can be resolved. Suggestions, and findings that are not on a line of the diff, go in the body, with no thread.
-- **The body** starts with the status line and "Reviewed by `xan-review` on commit `a1b2c3d`", then the findings without a line. If new commits come after, a new review names its own commit: never edit an old one, so the commit tells a reader whether it is stale.
+- **🟢 Ready:** one plain comment on the pull request (`gh pr comment`) with the status line, the reviewed commit and the suggestions, if any. A person answers by writing a new comment below it, quoting the part. That is not a thread.
+- **🟡 or 🔴:** one review with the `COMMENT` event (never approve or request changes), sent with `gh api` on `pulls/<N>/reviews`, with `commit_id` set to the reviewed commit. One thread for each blocking finding and warning, on its `file:line`, so it can be answered and resolved. Suggestions go in the body, with no thread. An inline comment is accepted only on a line that is in the diff: move any other finding to the body. The threads block the merge until they are resolved.
+- **The text** starts with the status line and "Reviewed by `xan-review` on commit `a1b2c3d`". If new commits come after, publish a new one that names its own commit, and never edit an old one: the commit tells a reader whether it is stale. The person resolves the threads of the findings that were fixed.
 
 ## 10. Hand off
 
