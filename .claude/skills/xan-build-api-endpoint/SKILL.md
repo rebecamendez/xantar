@@ -5,7 +5,7 @@ description: 'Use when building or changing an API endpoint for a Xantar ticket 
 
 # xan-build-api-endpoint
 
-The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It takes the ticket's acceptance criteria and leaves a branch with the change committed and the checks passing, ready for `xan-create-pr`. It has three stages, `code`, `commit` and `check`: the pace is the one in [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace), so stop after each stage and ask before the next, unless the user said `auto`.
+The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It takes the ticket's acceptance criteria and leaves a branch with the change committed and the checks passing, ready for the `review` phase. It has three stages, `code`, `commit` and `check`: the pace is the one in [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace), so stop after each stage and ask before the next, unless the user said `auto`.
 
 ## 1. Before you start
 
@@ -87,4 +87,4 @@ Done when all the commands pass, no `[MUST]` is broken and the endpoint answers 
 
 ## 5. Hand off
 
-The skill is done when the branch has the change committed and the checks pass. Do not push: the next step is `xan-create-pr`, which opens the PR when the user asks.
+The skill is done when the branch has the change committed and the checks pass. Do not push: the next phase is `review` in [xan-workflow](../xan-workflow/SKILL.md#1-the-phases), then `ship`. The launcher says which skill each one uses.
