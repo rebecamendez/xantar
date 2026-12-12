@@ -89,6 +89,8 @@ describe('ReservationsTool over MCP', () => {
               actorKind: 'user',
               actorId: ANA.userId,
               reservationId: id,
+              partySize: 2,
+              reservationDate: '2026-12-26',
               'mcp.method.name': 'tools/call',
               'gen_ai.tool.name': 'create_reservation',
             },
@@ -113,6 +115,16 @@ describe('ReservationsTool over MCP', () => {
           const result = await book({ ...saturdayDinner, partySize: 99 });
 
           expectToolError(result, 'reservation.party_too_large');
+        });
+
+        it('should write the wide event with the rule and the party size (tool error)', async () => {
+          api.logs.clear();
+
+          await book({ ...saturdayDinner, partySize: 99 });
+
+          expect(api.logs.wideEvents()).toMatchObject([
+            { level: 'warn', outcome: 'refused', 'error.type': 'reservation.party_too_large', partySize: 99 },
+          ]);
         });
       });
 

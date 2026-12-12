@@ -88,6 +88,8 @@ describe('ReservationsController over HTTP', () => {
               actorKind: 'user',
               actorId: ANA.userId,
               reservationId: id,
+              partySize: 2,
+              reservationDate: '2026-12-26',
               'http.route': '/restaurants/:restaurantId/reservations',
               'http.response.status_code': 201,
             },
@@ -132,6 +134,22 @@ describe('ReservationsController over HTTP', () => {
           const response = await book({ ...saturdayDinner, time: '18:00' });
 
           await expectProblem(response, 422, 'reservation.outside_open_shift');
+        });
+
+        it('should write the wide event with the rule and what was asked (422 Unprocessable Content)', async () => {
+          api.logs.clear();
+
+          await book({ ...saturdayDinner, time: '18:00' });
+
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'warn',
+              outcome: 'refused',
+              'error.type': 'reservation.outside_open_shift',
+              partySize: 2,
+              reservationTime: '18:00',
+            },
+          ]);
         });
       });
 

@@ -44,7 +44,17 @@ export class ReservationsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
-  @WideEventFields((response: CreateReservationResponse) => ({ reservationId: response.id }))
+  @WideEventFields({
+    request: {
+      schema: createReservationRequest,
+      fields: (request) => ({
+        partySize: request.partySize,
+        reservationDate: request.date,
+        reservationTime: request.time,
+      }),
+    },
+    response: (response: CreateReservationResponse) => ({ reservationId: response.id }),
+  })
   @ApiOperation({ summary: 'Book a table' })
   @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
   @ApiSuccessResponse(HttpStatus.CREATED, createReservationResponse, 'The table is booked.')

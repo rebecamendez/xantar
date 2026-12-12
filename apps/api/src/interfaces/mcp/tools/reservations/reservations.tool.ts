@@ -40,7 +40,17 @@ export class ReservationsTool {
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   })
   @Can(RestaurantAccessPolicy, 'book', restaurantIdInput)
-  @WideEventFields((response: CreateReservationResponse) => ({ reservationId: response.id }))
+  @WideEventFields({
+    request: {
+      schema: createReservationRequest,
+      fields: (request) => ({
+        partySize: request.partySize,
+        reservationDate: request.date,
+        reservationTime: request.time,
+      }),
+    },
+    response: (response: CreateReservationResponse) => ({ reservationId: response.id }),
+  })
   public async create(
     input: CreateReservationRequest,
     @CurrentUser() principal: Principal,

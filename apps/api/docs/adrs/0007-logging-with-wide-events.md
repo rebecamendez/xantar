@@ -23,7 +23,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
   - `actorKind` and `actorId`: who called, a `user` or a `service_account`, and their id, nothing else about them. Both are left out when nobody is authenticated.
   - `durationMs`: how long the request took.
   - `error.type`: the `code` of the refusal (`reservation.party_too_large`), so a business rejection says which rule, or `validation` when the body breaks its schema.
-  - The route or tool, the status and the business ids the use case returns, named as in "Field names" below.
+  - The route or tool, the status, what the caller asked that explains the outcome (`partySize`) and the business ids the use case returns, named as in "Field names" below.
 
   ```json
   {

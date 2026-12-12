@@ -4,7 +4,10 @@ import { McpExecutionContext } from '@nestjs/mcp';
 import { Observable, tap } from 'rxjs';
 
 import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
-import { wideEventFieldsOf } from '../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
+import {
+  wideEventRequestFieldsOf,
+  wideEventResponseFieldsOf,
+} from '../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
 import { actorFieldsOf } from '../../auth/authentication/principal.js';
 
 @Injectable()
@@ -19,8 +22,9 @@ export class ToolCallEventInterceptor implements NestInterceptor {
 
     const call = McpExecutionContext.create(context);
     return new Observable((subscriber) =>
-      this.log.runInCallEvent(call.getContext(), () =>
-        next
+      this.log.runInCallEvent(call.getContext(), () => {
+        this.log.addToWideEvent(wideEventRequestFieldsOf(this.reflector, context, call.getInput()));
+        return next
           .handle()
           .pipe(
             tap((response) => {
@@ -28,13 +32,13 @@ export class ToolCallEventInterceptor implements NestInterceptor {
                 outcome: 'ok',
                 fields: {
                   ...actorFieldsOf(call.getRequest()),
-                  ...wideEventFieldsOf(this.reflector, context, response),
+                  ...wideEventResponseFieldsOf(this.reflector, context, response),
                 },
               });
             }),
           )
-          .subscribe(subscriber),
-      ),
+          .subscribe(subscriber);
+      }),
     );
   }
 }
