@@ -44,6 +44,7 @@ export class ReservationsTool {
     request: {
       schema: createReservationRequest,
       fields: (request) => ({
+        customerId: request.customerId,
         partySize: request.partySize,
         reservationDate: request.date,
         reservationTime: request.time,

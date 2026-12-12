@@ -88,6 +88,7 @@ describe('ReservationsController over HTTP', () => {
               actorKind: 'user',
               actorId: ANA.userId,
               reservationId: id,
+              customerId: ANA.id,
               partySize: 2,
               reservationDate: '2026-12-26',
               'http.route': '/restaurants/:restaurantId/reservations',

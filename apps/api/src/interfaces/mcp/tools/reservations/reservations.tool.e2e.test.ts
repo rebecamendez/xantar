@@ -89,6 +89,7 @@ describe('ReservationsTool over MCP', () => {
               actorKind: 'user',
               actorId: ANA.userId,
               reservationId: id,
+              customerId: ANA.id,
               partySize: 2,
               reservationDate: '2026-12-26',
               'mcp.method.name': 'tools/call',
