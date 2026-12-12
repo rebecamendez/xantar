@@ -4,7 +4,7 @@ How the API code is organized. It follows hexagonal architecture (ports and adap
 
 The stack: [NestJS 12](https://docs.nestjs.com), Postgres 18 with Prisma 7, Zod for every input and output, and `Temporal` for dates ([API ADR 0003](adrs/0003-dates-times-and-locales.md)). New to the business? Read [domain.md](../../../docs/context/domain.md) first, then the [modules and their use cases](context/modules.md).
 
-**Contents:** [The big picture](#the-big-picture) · [Golden samples](#golden-samples-layer-by-layer) · [Channels](#channels) · [Authentication and authorization](#authentication-and-authorization) · [Errors](#errors) · [Persistence](#persistence)
+**Contents:** [The big picture](#the-big-picture) · [Golden samples](#golden-samples-layer-by-layer) · [Channels](#channels) · [Authentication and authorization](#authentication-and-authorization) · [Errors](#errors) · [Persistence](#persistence) · [Keeping the architecture true](#keeping-the-architecture-true)
 
 ## The big picture
 
@@ -196,7 +196,7 @@ A channel is one way into the same use cases. Every channel does the same five t
 ### HTTP
 
 - **Input:** `@Body({ schema })` and the global `StandardSchemaValidationPipe`. An invalid body answers `400`, with each problem in `errors` as `field: message`.
-- **Output:** `@ApiSuccessResponse(status, schema, description)` documents the response and attaches its schema. `ResponseValidationInterceptor` checks it before it is sent: it drops undeclared fields, and a mismatch answers a bare `500` whose server log names the handler and the field. [success-response.e2e.test.ts](../src/interfaces/http/responses/success-response.e2e.test.ts) fails on a handler without it. `RESPONSE_VALIDATION_ENABLED=false` turns it off, only to rule it out when debugging.
+- **Output:** `@ApiSuccessResponse(status, schema, description)` documents the response and attaches its schema. `ResponseValidationInterceptor` checks it before it is sent: it drops undeclared fields, and a mismatch answers a bare `500` whose server log names the handler and the field. [success-response.fitness.e2e.test.ts](../src/interfaces/http/responses/success-response.fitness.e2e.test.ts) fails on a handler without it. `RESPONSE_VALIDATION_ENABLED=false` turns it off, only to rule it out when debugging.
 
 **OpenAPI:**
 
@@ -352,3 +352,17 @@ Prisma is the ORM: we describe the tables in its schema language, and it gives u
 4. `pnpm db:reset` applies everything locally; the repository integration tests run every migration on a fresh container.
 
 The rules are in [repo-api-persistence](../../../.claude/rules/repo-api-persistence.md).
+
+## Keeping the architecture true
+
+A rule nobody checks drifts, so each one has a tool that fails the build:
+
+| Tool               | Checks                                                           | Command                     |
+| ------------------ | ---------------------------------------------------------------- | --------------------------- |
+| ESLint             | One file's syntax and habits: no `console`, no `Date.now()`      | `pnpm lint`                 |
+| dependency-cruiser | Who may import whom: layers, module boundaries, where Prisma is  | `pnpm lint:arch`, in `lint` |
+| Fitness functions  | A rule across the whole running app, such as every route or tool | `pnpm arch:fitness`         |
+
+A **fitness function** is a test that walks everything of a kind instead of naming each one, so a new endpoint is covered without editing it. Name it `<what>.fitness.<level>.test.ts`. Today: [authenticated-routes](../src/interfaces/auth/authentication/authenticated-routes.fitness.e2e.test.ts) and [success-response](../src/interfaces/http/responses/success-response.fitness.e2e.test.ts).
+
+Locally, `pnpm arch:fitness` runs `lint:arch` and every fitness test together. In CI there is no such step: the rules run in the lint job and each fitness test in its own test level, so the command is a shortcut, not an extra check.

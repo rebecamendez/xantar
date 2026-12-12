@@ -59,16 +59,18 @@ Business outcomes are never repeated here, so a second channel (MCP) only adds t
 
 ### Auth is proven once, where it lives
 
-| What                                                                        | Where                                                             | Level |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----- |
-| No route answers an anonymous caller, except the listed public ones         | `interfaces/auth/authentication/authenticated-routes.e2e.test.ts` | e2e   |
-| Which credentials are accepted: audience, issuer, signature, known API keys | `interfaces/auth/authentication/authentication.e2e.test.ts`       | e2e   |
-| Each role's answer in a `@Can` policy, and how `toActor` maps a caller      | `*.unit.test.ts` next to them in `interfaces/auth/`               | unit  |
-| Per endpoint: one success per credential, its role check                    | the controller's e2e test                                         | e2e   |
+| What                                                                        | Where                                                                     | Level |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----- |
+| No route answers an anonymous caller, except the listed public ones         | `interfaces/auth/authentication/authenticated-routes.fitness.e2e.test.ts` | e2e   |
+| Which credentials are accepted: audience, issuer, signature, known API keys | `interfaces/auth/authentication/authentication.e2e.test.ts`               | e2e   |
+| Each role's answer in a `@Can` policy, and how `toActor` maps a caller      | `*.unit.test.ts` next to them in `interfaces/auth/`                       | unit  |
+| Per endpoint: one success per credential, its role check                    | the controller's e2e test                                                 | e2e   |
 
 The first one is a fitness function: it calls every route Express serves without credentials, so a new endpoint is checked without editing the test. Neither of the first two reaches the database, so they start no container.
 
-Another fitness function, `interfaces/http/responses/success-response.e2e.test.ts`, fails on any HTTP handler that does not declare its response schema, so none skips response validation.
+Another fitness function, `interfaces/http/responses/success-response.fitness.e2e.test.ts`, fails on any HTTP handler that does not declare its response schema, so none skips response validation.
+
+A fitness function is a test of any level, named `<what>.fitness.<level>.test.ts`. `pnpm arch:fitness` runs all of them together with the architecture rules (`lint:arch`). CI already runs them, in the test level of each one and in `lint`, so the command is a shortcut, not an extra check.
 
 ## Golden samples
 
