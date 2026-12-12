@@ -372,4 +372,4 @@ How to pick the tool for a new rule:
 - An import that must not exist: a dependency-cruiser rule.
 - Something that only exists once the app runs, like the routes Express serves: a fitness function, named `<what>.fitness.<level>.test.ts` ([repo-api-testing.fitness-name](../../../.claude/rules/repo-api-testing.md)).
 
-`pnpm arch:fitness` runs `lint:arch` and every fitness test together. CI already runs them, in `lint` and in each test level, so the command is a shortcut for the ones that guard the architecture, not an extra check. What each test level proves is in [architecture-testing.md](architecture-testing.md).
+**Locally,** `pnpm arch:fitness` runs the architecture rules (`lint:arch`) and every fitness test in one go, so you can check the whole architecture without running everything else. **In CI** there is no such step: they run apart, the rules in the lint job (`pnpm lint`) and each fitness test in the job of its own test level, such as e2e. So the command is a local shortcut, not an extra check. What each test level proves is in [architecture-testing.md](architecture-testing.md).
