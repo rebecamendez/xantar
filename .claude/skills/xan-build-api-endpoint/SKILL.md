@@ -71,15 +71,13 @@ Done when the working tree is clean and each commit says one thing.
 
 Run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) at the root (`pnpm lint` and `pnpm test`, which needs Docker), and fix what fails. Run `pnpm openapi:export` and commit `openapi.yaml` with the interfaces. Run `pnpm arch:fitness` from `apps/api` if you touched the structure. If a fix changes code, commit it with the commit it belongs to.
 
-Then check the diff against the repo rules in [.claude/rules](../../rules/index.md), which the commands do not fully cover: read the ones whose `paths` match what you changed, and fix every `[MUST]` that is broken. The wider review is the `review` phase.
-
-Last, try the endpoint for real, as in the [API README](../../../apps/api/README.md), because tests do not cover everything:
+Then try the endpoint for real, as in the [API README](../../../apps/api/README.md), because tests do not cover everything:
 
 - Start the API (`pnpm dev:setup`, then `pnpm dev`) and call the route with a token from `pnpm dev:token`: the success case and each refusal from the use case's table of checks.
 - Call the MCP tool the same way, and check that the same `code` comes back in both channels.
 - Look at the wide event the request logged: it should carry the fields the controller declares.
 
-Done when all the commands pass, no `[MUST]` is broken and the endpoint answers as the ticket says. Say what you tried and what came back, and what you could not run (for example, no Docker).
+Done when all the commands pass and the endpoint answers as the ticket says. The rules and ADRs are the `review` phase. Say what you tried and what came back, and what you could not run (for example, no Docker).
 
 ## 5. Hand off
 

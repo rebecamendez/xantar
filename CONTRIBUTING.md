@@ -18,6 +18,8 @@ flowchart LR
 
 The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which.
 
+`review` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
+
 ### 📖 Words
 
 The words we use, so the docs, the skills and the rules say the same thing:
