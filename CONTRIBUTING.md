@@ -27,6 +27,8 @@ feat(api): book a table over MCP (closes #12)    → done
 | `(closes #12)`             | #12 is closed.   |
 | `(closes #12, closes #13)` | Both are closed. |
 
+The PR description repeats it in its `Ticket` line, as `Closes #12` or `Refs #12`. `Closes` links the PR to the issue right away, so it shows under Development; `Refs` only leaves a mention in the issue, so link it by hand from the PR's sidebar if you want it there.
+
 A ticket that takes several PRs gets `(refs #12)` on every PR but the last one, which gets `(closes #12)`. GitHub also accepts `fixes` and `resolves` as synonyms of `closes`; we stick to `refs` and `closes` so the history reads the same everywhere.
 
 ## 🏷️ Types and labels

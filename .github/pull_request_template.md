@@ -1,10 +1,10 @@
-<!-- Title: a Conventional Commit with its scope, ending in the ticket: (refs #N) if the ticket has more work left, (closes #N) if this PR finishes it. Leave it out only if there is no ticket. -->
+<!-- Title: a Conventional Commit with its scope, ending in the ticket: (refs #N) if the ticket has more work left, (closes #N) if this PR finishes it. Leave it out only if there is no ticket. The Ticket line repeats it as Closes #N or Refs #N: Closes is what links the PR to the issue. -->
 
 <!-- Extremely concise, in business language: bullets over sentences, a Mermaid diagram over a long explanation. Technical detail lives in the ADRs: link them. -->
 
 ## 📝 Context
 
-- 🎫 **Ticket:** _[#N Issue title](issue link), or "none"_
+- 🎫 **Ticket:** _Closes #N or Refs #N · [Issue title](issue link), or "none"_
 - 🤖 **AI assistance:** _provider/model and version, or "none"_
 
 <!-- What was done and why, one line each. Business outcome first. -->

@@ -28,7 +28,7 @@ Run them before pushing and fix what fails:
 ## 4. The pull request
 
 1. Read `.github/pull_request_template.md` now and fill every section. It is the source of truth for the structure: never copy it into this skill.
-   - **Ticket:** the issue with its name and link, `[#N Title](url)`.
+   - **Ticket:** `Closes #N` or `Refs #N`, the same as in the title, then the issue with its name and link, `[#N Title](url)`.
    - **AI assistance:** the model running this session and its version.
    - **What:** what changes for the user or the team, taken from the ticket's context.
    - **Why:** why it was needed, from the ticket's "why it matters".
