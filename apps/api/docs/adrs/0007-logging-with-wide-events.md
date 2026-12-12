@@ -74,8 +74,10 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
 
 A rule nobody checks drifts, so the implementation brings checks like the ones we already have for auth and responses ([architecture-testing.md](../architecture-testing.md)):
 
-- **A fitness function in e2e** (`*.fitness.e2e.test.ts`, run by `pnpm fitness`): it walks every HTTP route and MCP tool, calls it, and fails unless it writes exactly one wide event with its action as the message and the fields every event carries. A new endpoint is checked without editing the test.
-- **Lint and dependency rules** (`lint:arch` and ESLint): nothing imports Pino or uses `console` outside the typed logger, and the domain and application layers do not import the logger, so use cases stay silent.
+- **A fitness function in e2e** (`*.fitness.e2e.test.ts`, run locally with `pnpm arch:fitness`): it walks every HTTP route and MCP tool, calls it, and fails unless it writes exactly one wide event with its action as the message and the fields every event carries. A new endpoint is checked without editing the test.
+- **Lint and dependency rules:** ESLint already forbids `console`, and a new rule will forbid importing Pino outside the typed logger. dependency-cruiser (`lint:arch`) will fail when the domain or application layers import the logger, so use cases stay silent.
+
+How all of these fit together is in [Keeping the architecture true](../architecture-code.md#keeping-the-architecture-true).
 
 ### Not now
 
