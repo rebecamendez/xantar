@@ -4,7 +4,7 @@ How the API code is organized. It follows hexagonal architecture (ports and adap
 
 The stack: [NestJS 12](https://docs.nestjs.com), Postgres 18 with Prisma 7, Zod for every input and output, and `Temporal` for dates ([API ADR 0003](adrs/0003-dates-times-and-locales.md)). New to the business? Read [domain.md](../../../docs/context/domain.md) first, then the [modules and their use cases](context/modules.md).
 
-**Contents:** [The big picture](#the-big-picture) · [Golden samples](#golden-samples-layer-by-layer) · [Channels](#channels) · [Authentication and authorization](#authentication-and-authorization) · [Errors](#errors) · [Persistence](#persistence)
+**Contents:** [The big picture](#the-big-picture) · [Golden samples](#golden-samples-layer-by-layer) · [Channels](#channels) · [Authentication and authorization](#authentication-and-authorization) · [Errors](#errors) · [Persistence](#persistence) · [Keeping the architecture true](#keeping-the-architecture-true)
 
 ## The big picture
 
@@ -352,3 +352,24 @@ Prisma is the ORM: we describe the tables in its schema language, and it gives u
 4. `pnpm db:reset` applies everything locally; the repository integration tests run every migration on a fresh container.
 
 The rules are in [repo-api-persistence](../../../.claude/rules/repo-api-persistence.md).
+
+## Keeping the architecture true
+
+A rule nobody checks drifts. Each rule above is enforced by the cheapest tool that can see it, and every one of them runs in CI:
+
+| Tool                | What it sees                                                                                  | Catches, for example                                                               | Command                       |
+| ------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------- |
+| Prettier and ESLint | One file's style and habits                                                                   | a `console.log`, a `Date.now()` instead of the `Clock`, an `as` in production code | `pnpm lint`                   |
+| TypeScript          | Types across files                                                                            | a wrong argument, a missing field                                                  | `pnpm typecheck`, in `lint`   |
+| dependency-cruiser  | Who imports whom: layers, module boundaries, where Prisma is allowed                          | a domain file importing Nest, a module reaching into another one's `domain`        | `pnpm lint:arch`, in `lint`   |
+| Fitness functions   | A property of the whole app, checked on every route or tool, so a new one is covered for free | a route that answers an anonymous caller, a handler with no response schema        | `pnpm arch:fitness`, in tests |
+
+A **fitness function** is a test that does not check one behavior but that a rule keeps holding as the system grows. It walks everything of a kind (every route, every tool, every file) instead of naming each one, so adding an endpoint needs no edit to the test. We have two: [authenticated-routes.fitness.e2e.test.ts](../src/interfaces/auth/authentication/authenticated-routes.fitness.e2e.test.ts) and [success-response.fitness.e2e.test.ts](../src/interfaces/http/responses/success-response.fitness.e2e.test.ts).
+
+How to pick the tool for a new rule:
+
+- A pattern in one file's syntax: an ESLint rule.
+- An import that must not exist: a dependency-cruiser rule.
+- Something that only exists once the app runs, like the routes Express serves: a fitness function, named `<what>.fitness.<level>.test.ts` ([repo-api-testing.fitness-name](../../../.claude/rules/repo-api-testing.md)).
+
+`pnpm arch:fitness` runs `lint:arch` and every fitness test together. CI already runs them, in `lint` and in each test level, so the command is a shortcut for the ones that guard the architecture, not an extra check. What each test level proves is in [architecture-testing.md](architecture-testing.md).
