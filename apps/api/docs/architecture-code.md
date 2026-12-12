@@ -325,14 +325,26 @@ sequenceDiagram
 - **HTTP**: a [middleware](../src/interfaces/http/logging/request-context.middleware.ts) opens the context and writes the event when the response closes. A [guard](../src/interfaces/http/logging/action-name.guard.ts) names it after the endpoint's `summary`, so a refused request is named too.
 - **MCP**: a [guard](../src/interfaces/mcp/logging/tool-call-name.guard.ts) opens the event and names it after the tool's `title`. An [interceptor](../src/interfaces/mcp/logging/tool-call-event.interceptor.ts) writes it when the tool answers, and `ToolErrorFilter` when it fails. `/mcp` itself writes an event only when it refuses a request, as `MCP request`: each tool call writes its own.
 
-The golden sample is the entry point of booking a table. It declares which fields of the response go into the event, and its body does not log ([controller](../src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)):
+The golden sample is the entry point of booking a table. It declares what goes into the event, and its body does not log ([controller](../src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)):
 
 ```ts
-@WideEventFields((response: CreateReservationResponse) => ({ reservationId: response.id }))
+@WideEventFields({
+  request: {
+    schema: createReservationRequest,
+    fields: (request) => ({ partySize: request.partySize, reservationDate: request.date }),
+  },
+  response: (response: CreateReservationResponse) => ({ reservationId: response.id }),
+})
 public async create(...): Promise<CreateReservationResponse> { ... }
 ```
 
-The rest of the event (route, status, outcome, duration, who called) is added for you. An unexpected error goes in as `err`, with its type and stack frames but never its message, and the caller gets a bare `500`. What an event looks like is in the [ADR](adrs/0007-logging-with-wide-events.md#what-we-log).
+- `request` is added whatever the outcome, so a refusal says what was asked. It is parsed with the schema first: an invalid body adds nothing.
+- `response` is added only when the call succeeds.
+- Both pick fields from [log-fields.ts](../src/shared/domain/log-fields.ts), and only ids and values with no personal data.
+
+The rest of the event (route, status, outcome, duration, who called) is added for you. A refusal also says why: `error.type` carries the error's `code` (`validation` for a body that breaks its schema), and a domain error can carry `logFields` with data only the domain knows, such as the biggest table a party was too large for. They go to the log only, never to the response. An unexpected error goes in as `err`, with its type and stack frames but never its message, and the caller gets a bare `500`. What an event looks like is in the [ADR](adrs/0007-logging-with-wide-events.md#what-we-log).
+
+`LOG_PRETTY=true` prints one readable line per event for local work (set in [log-destination.ts](../src/shared/infrastructure/logging/log-destination.ts)); the JSON is the same.
 
 ## Persistence
 
