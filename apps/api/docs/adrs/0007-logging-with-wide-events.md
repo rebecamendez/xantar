@@ -22,7 +22,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
   - `outcome`: `ok` for 2xx and 3xx, `refused` for 4xx, `failed` for 5xx and unexpected errors. The same split as the level, readable without knowing status codes.
   - `actorKind` and `actorId`: who called, a `user` or a `service_account`, and their id, nothing else about them. Both are left out when nobody is authenticated.
   - `durationMs`: how long the request took.
-  - `error.type`: the `code` of the refusal (`reservation.party_too_large`), so a business rejection says which rule, or `validation` when the body breaks its schema.
+  - `error.type`: the `code` of the refusal (`reservation.party_too_large`), so a business rejection says which rule, or `validation` when the body breaks its schema. A domain error may carry `logFields` that explain it (`maxCapacity`), copied to the event by the entry point.
   - The route or tool, the status, what the caller asked that explains the outcome (`partySize`) and the business ids the use case returns, named as in "Field names" below.
 
   ```json

@@ -41,6 +41,7 @@ export class ToolErrorFilter implements ExceptionFilter {
       fields: {
         ...actorFieldsOf(call.getRequest()),
         ...(toolError.code ? { 'error.type': toolError.code } : {}),
+        ...(error instanceof DomainError ? error.logFields : {}),
         ...(isExpected(error) ? {} : { err: error }),
       },
     });

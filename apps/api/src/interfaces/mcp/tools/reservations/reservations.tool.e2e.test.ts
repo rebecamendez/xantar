@@ -124,7 +124,13 @@ describe('ReservationsTool over MCP', () => {
           await book({ ...saturdayDinner, partySize: 99 });
 
           expect(api.logs.wideEvents()).toMatchObject([
-            { level: 'warn', outcome: 'refused', 'error.type': 'reservation.party_too_large', partySize: 99 },
+            {
+              level: 'warn',
+              outcome: 'refused',
+              'error.type': 'reservation.party_too_large',
+              partySize: 99,
+              maxCapacity: 8,
+            },
           ]);
         });
       });

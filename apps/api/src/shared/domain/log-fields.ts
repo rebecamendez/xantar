@@ -30,6 +30,7 @@ export interface LogFields {
   readonly tableId?: string;
   readonly customerId?: string;
   readonly partySize?: number;
+  readonly maxCapacity?: number;
   readonly reservationDate?: string;
   readonly reservationTime?: string;
 }

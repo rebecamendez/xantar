@@ -28,7 +28,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
   private toProblem(error: unknown): ProblemDetailsResponse {
     if (error instanceof DomainError) {
       const status = STATUS_BY_KIND[error.kind];
-      this.log.addToWideEvent({ 'error.type': error.code });
+      this.log.addToWideEvent({ 'error.type': error.code, ...error.logFields });
       return {
         type: `urn:xantar:problem:${error.code}`,
         title: titleOf(status),
