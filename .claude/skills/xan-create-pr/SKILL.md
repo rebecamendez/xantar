@@ -49,4 +49,5 @@ The repo is public, so pushing and opening a PR are visible to everyone. Do both
 
 1. Push the branch: `git push -u origin <branch>`.
 2. Open it from the draft: `tail -n +4 .tmp/pr.md | gh pr create --assignee @me --title "<title from the first line>" --label "<labels from the second line>" --body-file -`, as `--draft` if the user asks for it or the work is still in progress. There is no argument for it: the user just says so.
-3. Report the PR URL. The user squashes and merges once CI is green.
+3. Do not add the PR to the Project: it shows on its issue's card through `Closes #N`, and adding it would duplicate the card.
+4. Report the PR URL. The user squashes and merges once CI is green.

@@ -13,7 +13,7 @@ The skills in [.claude/skills](.claude/skills) walk through it: ask `xan-workflo
 
 ## 🎫 Tickets
 
-The backlog lives in the GitHub Project, and each ticket is an issue, opened with the `xan-create-issue` skill, which fills the [template](.github/issue_template.md). The PR title carries the ticket reference at the end, in parentheses, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
+The backlog lives in the GitHub Project, and each ticket is an issue. Only issues go in the Project: a PR shows on its issue's card through the `Closes #12` line, so it never appears twice. Issues are opened with the `xan-create-issue` skill, which fills the [template](.github/issue_template.md). The PR title carries the ticket reference at the end, in parentheses, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
 
 ```
 feat(api): book a table over MCP (refs #12)      → still in progress
