@@ -9,6 +9,8 @@
   },
   "scripts": {
     "format": "prettier --write .",
+    "lint": "pnpm check:node && pnpm check:versions && pnpm format:check && pnpm docs:diagrams:check && pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
     "format:check": "prettier --check .",
     "check:versions": "node scripts/check-fixed-versions.mjs",
     "check:node": "node scripts/check-node-version.mjs",

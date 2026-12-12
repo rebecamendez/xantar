@@ -28,7 +28,7 @@ A skill marked "to be done" does not exist yet. When a phase needs one, say so a
 
 1. `code`: implement the agreed approach.
 2. `commit`: atomic Conventional Commits.
-3. `check`: lint and tests of what changed.
+3. `check`: `pnpm lint` and `pnpm test`, as [CONTRIBUTING](../../../CONTRIBUTING.md#-checks) says.
 
 By default the AI stops after each stage and asks for confirmation before the next one. If the user says `auto`, e.g. `/xan-workflow build auto`, it runs the three stages without stopping and reports at the end.
 

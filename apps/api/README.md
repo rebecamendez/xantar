@@ -41,7 +41,7 @@ claude mcp add --transport http --header "Authorization: Bearer $(pnpm --silent 
 The ones you use every day; the rest are in `package.json`.
 
 ```bash
-pnpm lint                # formatting, ESLint, architecture rules and types
+pnpm lint                # formatting, ESLint, architecture rules, types and the OpenAPI file
 pnpm test                # every test level (test:unit, test:integration, test:e2e)
 pnpm arch:fitness        # the architecture rules and the fitness functions, in one go
 pnpm dev:token           # a user JWT: --sub, --customer, --restaurant, --role

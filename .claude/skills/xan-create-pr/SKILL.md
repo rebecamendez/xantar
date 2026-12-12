@@ -20,7 +20,7 @@ Turn finished work into a pull request that follows this repo's conventions, whi
 
 ## 3. Checks
 
-Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and fix what fails. Add `pnpm docs:diagrams:check` at the root when the architecture docs or the C4 model changed.
+Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and fix what fails.
 
 ## 4. The pull request
 

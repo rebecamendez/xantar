@@ -93,24 +93,23 @@ GitHub's triage labels (`duplicate`, `question`, `wontfix`...) stay as they are.
 
 ## 🛠️ Making a change
 
-The branch, commit and merge rules live in [repo-git](.claude/rules/repo-git.md), and why in [ADR 0001](docs/adrs/0001-trunk-based-development.md).
+Set up first with the [quick setup](README.md#-quick-setup) (Node, `pnpm install`). The branch, commit and merge rules live in [repo-git](.claude/rules/repo-git.md), and why in [ADR 0001](docs/adrs/0001-trunk-based-development.md).
 
 ### ✅ Checks
 
-1. Run `pnpm lint` (formatting, ESLint, architecture, types) from the folder of the app you changed.
-2. Run `pnpm test` from the same folder. The API's tests need Docker.
-3. `pnpm format` at the root fixes formatting.
-4. You do not have to remember it all: the pre-commit hook checks formatting and runs every app's `pnpm lint`. It installs itself with `pnpm install`.
+Two commands tell you everything is right:
 
-### 📦 Dependencies
+1. `pnpm lint`: pinned versions, formatting, the architecture diagrams, and in each app ESLint, architecture rules, types and the OpenAPI file. If it fails on formatting, `pnpm format` fixes it.
+2. `pnpm test`: every test level of every app. The API's need Docker.
 
-Versions are pinned: no `^` or `~`. `pnpm add` saves exact versions, and CI runs `pnpm check:versions` and `pnpm audit --audit-level=high`. GitHub Actions are pinned too, to a commit SHA with the version in a comment, since a tag can be moved. Upgrade on purpose, in its own commit: Dependabot opens one monthly PR for npm packages and one for actions, minor and patch only, at least 7 days after their release; majors are done by hand.
+Run both at the root: it is what the pre-commit hook (`pnpm lint`) and CI run. While you work on one app you can run the same two from its folder, which is faster but skips what is repo-wide: the formatting of the root docs, pinned versions and the diagrams. The hook comes with `pnpm install`.
 
 ### 🗂️ Where things go
 
 - Code conventions: the rules in [.claude/rules/](.claude/rules/index.md).
 - Decisions: a numbered ADR, repo-wide or inside the app: see [docs/adrs/index.md](docs/adrs/index.md).
 - Docs are part of the change: update them in the same PR.
+- Dependencies: exact versions, no `^` or `~` (`pnpm lint` checks it), and actions pinned to a commit SHA. Dependabot opens the upgrades; majors are done by hand.
 
 ## 📄 License
 

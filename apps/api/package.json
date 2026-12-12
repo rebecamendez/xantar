@@ -21,7 +21,7 @@
     "db:migration:new": "prisma migrate dev --create-only --config infrastructure/postgres/prisma.config.ts",
     "db:seed": "prisma db seed --config infrastructure/postgres/prisma.config.ts",
     "db:reset": "prisma migrate reset --force --config infrastructure/postgres/prisma.config.ts",
-    "lint": "prettier --check . --ignore-path ../../.prettierignore --ignore-path ../../.gitignore && eslint . && pnpm lint:arch && pnpm typecheck",
+    "lint": "prettier --check . --ignore-path ../../.prettierignore --ignore-path ../../.gitignore && eslint . && pnpm lint:arch && pnpm typecheck && pnpm build && pnpm openapi:check",
     "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
     "arch:fitness": "pnpm lint:arch && vitest run fitness",
     "test": "vitest run",
