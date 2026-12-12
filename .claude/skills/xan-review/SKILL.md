@@ -120,7 +120,7 @@ Once the layers are done, one step sorts everything they found before anything i
    - **Blocking:** a broken `[MUST]`, a security problem, a contradiction with an accepted ADR, or a bug that breaks what the ticket asks.
    - **Warning:** a `[SHOULD]`, or a risk that is not certain.
    - **Suggestion:** a `[NICE]`, or a matter of taste.
-4. **Order by severity, then by importance,** and pick the places for "Look here first".
+4. **Order by severity, then by importance.**
 
 Nothing is dropped silently: every merged or discarded finding is listed in the report with its reason, so the person can disagree.
 
@@ -135,18 +135,16 @@ The file has these parts, in this order:
 
 1. **Status line:** how ready the change is for the human review, and the counts after the decision. The readiness comes from the counts, not from a judgment, so it is always the same for the same findings:
    - 🔴 **Not ready:** there is at least one blocking finding.
-   - 🟡 **Ready, with warnings:** no blocking findings, and at least one warning.
-   - 🟢 **Ready:** neither. Suggestions do not count.
+   - 🟡 **Review and resolve:** no blocking findings, and at least one warning. It is published as threads: the person reviews each one, decides, and closes the thread. GitHub keeps the pull request from merging until they are resolved.
+   - 🟢 **Ready:** neither. Suggestions do not count. It is published as a plain comment, so it does not hold the merge.
 
-   It says when the change is ready to be read by a person, not whether to merge it, and there is no score.
+   The review never blocks anything by itself: GitHub does, with CI and the threads. There is no score.
 
 2. **Reviewed commit:** the short hash of the commit that was reviewed (`git rev-parse --short HEAD`, or `headRefOid` of the pull request), right under the status line. A report says which code it is about, and anyone can see if newer commits came after.
 3. **Summary:** a short paragraph on what you understood the change does.
-4. **Look here first:** two or three places in the change worth the human's time.
-5. **Findings:** one list, most important first, with a one-line legend above it (❌ blocking · ⚠️ warning · 💡 suggestion). Each finding starts with its icon, then the id of the rule (`repo-git.squash-only`) or the ADR number, `file:line`, and a concrete fix. A finding from layer 3 without an id is not a rule finding: find the id, or make it a suggestion. A finding from layer 2 has no id, and says it comes from the code review or the security review. Do not invent: if you are not sure, say so.
-6. **Checklist:** folded in a `<details>` block, because it is evidence for debugging and not for the day to day. It forces the review to cover every rule and ADR of the three sources, and every doc that applies: one row for each, applicable or not, with ✅ ok, ⚠️ warning, ❌ blocking, 🤖 enforced by lint or tests, or ➖ does not apply, and a short reason. A rule or an ADR with no row was not reviewed.
-7. **Merged and discarded:** the findings left out, each with its reason.
-8. **Not checked:** what you could not run or read, such as no Docker or a pull request from a fork.
+4. **Findings:** one list, most important first, with a one-line legend above it (❌ blocking · ⚠️ warning · 💡 suggestion). Each finding starts with its icon, then the id of the rule (`repo-git.squash-only`) or the ADR number, `file:line`, and a concrete fix. A finding from layer 3 without an id is not a rule finding: find the id, or make it a suggestion. A finding from layer 2 has no id, and says it comes from the code review or the security review. Do not invent: if you are not sure, say so.
+5. **Not checked, only if there is something:** a line saying what the review itself could not run or read, such as no Docker or a pull request from a fork. If everything ran, leave it out.
+6. **Checklist and run details,** folded in a `<details>` block, because it is evidence for debugging and not for the day to day. It has the **run** (the model and its effort, the mode and the commit, and the result and time of each layer), the **checklist**, **merged and discarded** (the findings left out, each with its reason) and what this run did **not exercise** of the change itself. The checklist forces the review to cover every rule and ADR of the three sources, and every doc that applies: one row for each, applicable or not, with ✅ ok, ⚠️ warning, ❌ blocking, 🤖 enforced by lint or tests, or ➖ does not apply, and a short reason. A rule or an ADR with no row was not reviewed.
 
 On screen it looks like this (the ids and paths are examples):
 
@@ -172,11 +170,7 @@ Reviewed commit: `a1b2c3d`
 
 ## Summary
 
-What the change does, in a short paragraph.
-
-## Look here first
-
-1. `src/modules/x/application/add-x.use-case.ts`: the new rule about who may add.
+What the change does, in two sentences.
 
 ## Findings
 
@@ -186,28 +180,39 @@ What the change does, in a short paragraph.
 2. ⚠️ `aip-global-git.atomic-commits` `a1b2c3d`: one commit changes the API and the docs. Fix: split it.
 3. 💡 `src/x/x.dto.ts:7`: the name could say what it holds.
 
+Not checked: integration tests, no Docker.
+
 <details>
-<summary>Checklist: 14 reviewed, 9 do not apply</summary>
+<summary>Checklist and run details</summary>
+
+**Run**
+
+- Model: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort `medium`
+- Mode: local, commit `a1b2c3d`
+- Layer 1: `pnpm lint` ✅ 18 s, `pnpm test` skipped
+- Layer 2: security review ✅, code review ⚠️ 1 warning
+- Layer 3: ❌ 1 blocking, ⚠️ 1 warning
+
+**Checklist: 14 reviewed, 9 do not apply**
 
 | Source        | Rule or ADR                                | Result | Why                                        |
 | ------------- | ------------------------------------------ | ------ | ------------------------------------------ |
 | repo rule     | `repo-api-architecture.no-leaks-in-errors` | ❌     | the refusal reveals who owns the resource  |
 | repo rule     | `repo-git.squash-only`                     | 🤖     | merge settings, not code                   |
 | repo rule     | `repo-api-persistence.*`                   | ➖     | no changed file matches its `paths`        |
-| ai-principles | `aip-global-git.atomic-commits`            | ✅     | each commit has one responsibility         |
+| ai-principles | `aip-global-git.atomic-commits`            | ⚠️     | one commit mixes two things                |
 | repo ADR      | 0004 test levels                           | ✅     | the acceptance criteria live in unit tests |
 | repo ADR      | 0003 dates, times and locales              | ➖     | the change handles no dates                |
 
-</details>
-
-## Merged and discarded
+**Merged and discarded**
 
 - `security-review` and `aip-global-git.atomic-commits` flagged the same commit: merged.
-- The code review flagged an unused import in a generated file: discarded, it is generated.
 
-## Not checked
+**Not exercised by this run**
 
-- Integration tests: no Docker.
+- The new endpoint was not called for real.
+
+</details>
 ```
 
 ## 9. Publish it, only when asked (pull request mode)
@@ -216,7 +221,28 @@ The repo is public, so what you publish on a pull request is visible to everyone
 
 - **🟢 Ready:** one plain comment on the pull request (`gh pr comment`) with the status line, the reviewed commit and the suggestions, if any. A person answers by writing a new comment below it, quoting the part. That is not a thread.
 - **🟡 or 🔴:** one review with the `COMMENT` event (never approve or request changes), sent with `gh api` on `pulls/<N>/reviews`, with `commit_id` set to the reviewed commit. One thread for each blocking finding and warning, on its `file:line`, so it can be answered and resolved. Suggestions go in the body, with no thread. An inline comment is accepted only on a line that is in the diff: move any other finding to the body. The threads block the merge until they are resolved.
-- **The text** starts with the status line and "Reviewed by `xan-review` on commit `a1b2c3d`". If new commits come after, publish a new one that names its own commit, and never edit an old one: the commit tells a reader whether it is stale. The person resolves the threads of the findings that were fixed.
+- **The text** has the shape below. If new commits come after, publish a new one that names its own commit, and never edit an old one: the commit tells a reader whether it is stale. The person resolves the threads of the findings that were fixed.
+
+```markdown
+### 🟢 Ready · [`xan-review`](link to the skill at that commit) on [`a1b2c3d`](link to the commit)
+
+**Summary**
+
+What the change does, in two sentences.
+
+**💡 Suggestion**
+
+- `file:line`: what to improve.
+
+<details>
+<summary>Checklist and run details</summary>
+
+The run, the checklist, merged and discarded, and not exercised, as in the report.
+
+</details>
+```
+
+The title carries the status as named in section 8 (🟡 Review and resolve, 🔴 Not ready). Both links point to the exact commit, so they stay true after the skill changes. The findings take the place of the suggestion, one line each, and the "Not checked" line goes above the details only if there is one.
 
 ## 10. Hand off
 
