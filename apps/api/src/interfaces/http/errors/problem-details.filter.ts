@@ -43,7 +43,8 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       const body = error.getResponse();
       const messages = typeof body === 'object' && 'message' in body ? body.message : undefined;
       const code = AUTH_CODE_BY_STATUS[status];
-      if (code) this.log.addToWideEvent({ 'error.type': code });
+      const type = code ?? (Array.isArray(messages) ? 'validation' : undefined);
+      if (type) this.log.addToWideEvent({ 'error.type': type });
       return {
         type: code ? `urn:xantar:problem:${code}` : 'about:blank',
         title: titleOf(status),
