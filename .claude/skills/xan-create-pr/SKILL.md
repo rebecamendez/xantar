@@ -5,7 +5,7 @@ description: 'Use when opening a pull request for Xantar: branch, atomic commits
 
 # xan-create-pr
 
-Turn finished work into a pull request that follows this repo's conventions. It builds on the generic `create-pr` flow and only adds what is specific to Xantar, so the conventions themselves stay in [repo-git](../../rules/repo-git.md) and [CONTRIBUTING](../../../CONTRIBUTING.md).
+Turn finished work into a pull request that follows this repo's conventions, which live in [repo-git](../../rules/repo-git.md) and [CONTRIBUTING](../../../CONTRIBUTING.md).
 
 ## 1. Before you start
 
