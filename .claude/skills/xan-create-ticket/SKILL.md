@@ -33,13 +33,13 @@ Never invent details. If something is unknown, ask, or leave the optional block 
 
 ## 4. Draft it
 
-1. Save the draft to `.tmp/issue.md` (git-ignored): the title as `# <title>` on the first line, `Labels: <labels>` on the second, `Type: <type>` on the third, a blank line, then the body. If the file already exists, ask before overwriting it.
+1. Save the draft to `.tmp/issues/<title-in-kebab-case>.md` (git-ignored, so create the folder if it is not there): the title as `# <title>` on the first line, `Labels: <labels>` on the second, `Type: <type>` on the third, a blank line, then the body. If the file already exists, ask before overwriting it.
 2. Tell the user the path so they can preview it as Markdown, and stop. Do not create the issue.
 
 ## 5. Send it, only when asked
 
 The repo is public, so an issue is visible to everyone. Create it only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create an issue" means write the draft.
 
-1. Create it from the draft: `sed '1,/^$/d' .tmp/issue.md | gh issue create --title "<title>" --label "<labels>" --type "<type>" --assignee @me --body-file - --project "Xantar"`, taking the title, labels and type from the header lines. The `sed` drops the header, up to the first blank line, so the body is sent as is. It lands in the Kanban, assigned to whoever creates it. If `--project` fails, add it afterwards with `gh project item-add 3 --owner rebecamendez --url <issue URL>`.
+1. Create it from the draft: `sed '1,/^$/d' .tmp/issues/<title-in-kebab-case>.md | gh issue create --title "<title>" --label "<labels>" --type "<type>" --assignee @me --body-file - --project "Xantar"`, taking the title, labels and type from the header lines. The `sed` drops the header, up to the first blank line, so the body is sent as is. It lands in the Kanban, assigned to whoever creates it. If `--project` fails, add it afterwards with `gh project item-add 3 --owner rebecamendez --url <issue URL>`.
 2. If the ticket comes from a draft card on the board, tell the user and delete the draft only after they say so: `gh project item-delete 3 --owner rebecamendez --id <item id>`. See [CONTRIBUTING](../../../CONTRIBUTING.md#-tickets).
 3. Report the issue URL and number, and remind that the PR title will carry `(refs #N)` or `(closes #N)`.

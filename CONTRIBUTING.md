@@ -16,7 +16,9 @@ flowchart LR
     parked[Ideas card] -. when it becomes work .-> ticket
 ```
 
-The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases).
+The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which.
+
+`review` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
 
 ### 📖 Words
 
@@ -50,8 +52,8 @@ flowchart LR
     pr -->|merged| done[Done]
 ```
 
-1. **Draft:** the idea sits in the Backlog with no issue behind it.
-2. **Ticket:** when the approach is clear and the work starts, open it as a ticket with the `xan-create-ticket` skill (it fills the [issue template](.github/issue_template.md)) and delete the draft.
+1. **Draft:** the idea sits in the Backlog with no issue behind it. Its title starts with its kind: `feat:` for a feature, `tech:` for something technical. The `💡 Ideas to look into` card is a special one: it has the 💡 instead of a prefix, because it is not work.
+2. **Ticket:** when the approach is clear and the work starts, open it as a ticket with the `xan-create-ticket` skill (it fills the [issue template](.github/issue_template.md)), without the prefix, and delete the draft.
 3. **PR:** open it linked to the ticket. The title ends with `(closes #N)` when this PR finishes it, as explained below.
 4. **Done:** merging a PR that closes the ticket closes it, and the board moves it to Done by itself.
 

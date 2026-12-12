@@ -38,13 +38,13 @@ Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and f
 2. Labels: the ticket's, plus the area of each app the diff touches, from the table in [CONTRIBUTING](../../../CONTRIBUTING.md).
 3. Title: a Conventional Commit with its scope, ending in the ticket: `(refs #N)` while the ticket has more work left, `(closes #N)` when this PR finishes it. If unsure which one, ask. See [CONTRIBUTING](../../../CONTRIBUTING.md#-tickets).
 4. Write the title and the body in English, whatever language the user speaks, following the issue and PR rules in [repo-docs](../../rules/repo-docs.md): extremely concise, business language, bullets, a Mermaid diagram over a long explanation.
-5. Save the draft to `.tmp/pr.md` (git-ignored): the title as `# <title>` on the first line, `Labels: <labels>` on the second, a blank line, then the body. If the file already exists, ask before overwriting it. Tell the user the path so they can preview it as Markdown, and stop.
+5. Save the draft to `.tmp/prs/<branch>.md`, with every `/` of the branch name replaced by `-` (git-ignored, so create the folder if it is not there): the title as `# <title>` on the first line, `Labels: <labels>` on the second, a blank line, then the body. If the file already exists, ask before overwriting it. Tell the user the path so they can preview it as Markdown, and stop.
 
 ## 5. Send it, only when asked
 
 The repo is public, so pushing and opening a PR are visible to everyone. Do both only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create the PR" means write the draft.
 
 1. Push the branch: `git push -u origin <branch>`.
-2. Open it from the draft: `sed '1,/^$/d' .tmp/pr.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it or the work is still in progress. There is no argument for it: the user just says so.
+2. Open it from the draft: `sed '1,/^$/d' .tmp/prs/<branch>.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it or the work is still in progress. There is no argument for it: the user just says so.
 3. Do not add the PR to the Project: it shows on its ticket's card through `Closes #N`, and adding it would duplicate the card.
 4. Report the PR URL. The user squashes and merges once CI is green.
