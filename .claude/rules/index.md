@@ -27,3 +27,4 @@ Here the root ADRs say `ADR` and an app's say `API ADR`. See the end of the `Con
 | [repo-api-auth](repo-api-auth.md)                 | `apps/api/src/interfaces`: authentication and authorization         |
 | [repo-api-persistence](repo-api-persistence.md)   | Prisma schema, repositories and persisted domain types              |
 | [repo-api-testing](repo-api-testing.md)           | API tests and test support                                          |
+| [repo-skills](repo-skills.md)                     | skills (`.claude/skills`): how they are named                       |
