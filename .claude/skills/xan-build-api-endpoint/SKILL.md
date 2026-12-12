@@ -24,12 +24,13 @@ Done when every acceptance criterion of the ticket has a test and the code that 
 
 - A decision no ADR covers, such as a new dependency, a pattern or a boundary between modules. If the user agrees, write the ADR yourself, in [docs/adrs](../../../docs/adrs/index.md) or [apps/api/docs/adrs](../../../apps/api/docs/adrs/index.md), and link it in the PR's warning.
 - Anything new that NestJS or a library the repo already uses provides. Use the standard feature, as the golden sample does, and no custom mapping, hardcoded value or workaround. If you think the standard one does not fit, say why and ask first.
+- Which channels a use case has, when the ticket does not say. Not every use case is an endpoint or a tool, and a tool puts the operation within reach of any model with a token.
 - Opening a route or tool to anonymous callers, or loosening who may call one.
 - A change to the architecture docs ([architecture-system](../../../docs/architecture-system.md), [architecture-code](../../../apps/api/docs/architecture-code.md)) or to the testing strategy ([architecture-testing](../../../apps/api/docs/architecture-testing.md)).
 
 ### 2.1 Scaffold
 
-Run `pnpm dev:new-endpoint --module <module> --name <kebab-name> --method <METHOD> --path <path>` in `apps/api`. It writes the new files from templates, refuses to overwrite one, and prints the e2e blocks to paste into the tests of the controller and the tool.
+Run `pnpm dev:new-endpoint --module <module> --name <kebab-name> --channels <channels>` in `apps/api`, adding `--method <METHOD> --path <path>` when the channels include `http`. The channels are `http`, `mcp`, `http,mcp`, or `internal` for a use case only other modules call. They come from the ticket, and the script fails without them. It writes the new files from templates, refuses to overwrite one, and prints the e2e blocks to paste into the tests of each channel.
 
 ### 2.2 Docs
 
@@ -37,9 +38,10 @@ Complete the use case's `.md` and add its row to [modules.md](../../../apps/api/
 
 ### 2.3 Interfaces
 
-The controller method and the tool method. Copy them from the golden sample ([controller](../../../apps/api/src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../../../apps/api/src/interfaces/mcp/tools/reservations/reservations.tool.ts)): they are real, tested code, so they have no template. Add a new controller or tool to its interface module only if the module has none yet. The [interfaces tables](../../../apps/api/docs/architecture-code.md#interfaces-the-entry-point) say what to look for in each piece. Then:
+The controller method and the tool method, for the channels the use case has. Copy them from the golden sample ([controller](../../../apps/api/src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../../../apps/api/src/interfaces/mcp/tools/reservations/reservations.tool.ts)): they are real, tested code, so they have no template. Add a new controller or tool to its interface module only if the module has none yet. The [interfaces tables](../../../apps/api/docs/architecture-code.md#interfaces-the-entry-point) say what to look for in each piece. Then:
 
-- Declare who may call it with the access policy that fits, as the golden sample does: roles are checked in the interface and rules that depend on data go in the domain ([repo-api-auth](../../rules/repo-api-auth.md)).
+- Declare who may call it with the access policy that fits, as the golden sample does. If no method of the policy fits, ask before adding one: it decides who may call. Roles are checked in the interface and rules that depend on data go in the domain ([repo-api-auth](../../rules/repo-api-auth.md)). Nothing for an `internal` use case.
+- Every response DTO exports a `toResponse`: when the controller or tool already imports one, alias the new one (`toResponse as toPingResponse`).
 - Fill in the DTOs the script wrote: the HTTP ones carry `.meta()`, the MCP ones `.describe()` on every field.
 - Paste the e2e blocks the script printed and replace their placeholder assertions with the ticket's scenarios ([repo-api-testing](../../rules/repo-api-testing.md) sets the naming).
 
