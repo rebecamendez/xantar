@@ -11,7 +11,7 @@ Turn finished work into a pull request that follows this repo's conventions. It 
 
 1. Check that this is a git repo with a remote, and that `gh` is available and logged in (`gh auth status`). If `gh` is missing, share the `pull/new/<branch>` URL at the end instead.
 2. Read `.claude/rules/repo-git.md` and follow it: branches, squash-only merges, the PR title and its ticket reference.
-3. Find the ticket. Take its number from the branch, the commits or the user; if there is none, ask. Then read it with `gh issue view <N> --json title,url,body`: its name goes in the PR and its acceptance criteria tell you what to check.
+3. Find the ticket. Take its number from the branch, the commits or the user; if there is none, ask. Then read it with `gh issue view <N> --json title,url,body`: its context and acceptance criteria feed the PR.
 
 ## 2. Branch and commits
 
@@ -28,7 +28,7 @@ Run them before pushing and fix what fails:
 ## 4. The pull request
 
 1. Read `.github/pull_request_template.md` now and fill every section. It is the source of truth for the structure: never copy it into this skill.
-   - **Ticket:** `Closes #N` or `Refs #N`, the same as in the title, then the issue with its name and link, `[#N Title](url)`.
+   - **Ticket:** `Closes #N` or `Refs #N`, the same as in the title. Nothing else: GitHub shows the issue's name by itself.
    - **AI assistance:** the model running this session and its version.
    - **What:** what changes for the user or the team, taken from the ticket's context.
    - **Why:** why it was needed, from the ticket's "why it matters".

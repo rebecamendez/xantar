@@ -4,7 +4,7 @@
 
 ## 📝 Context
 
-- 🎫 **Ticket:** _Closes #N or Refs #N · [Issue title](issue link), or "none"_
+- 🎫 **Ticket:** _Closes #N or Refs #N, or "none"_
 - 🤖 **AI assistance:** _provider/model and version, or "none"_
 
 <!-- What was done and why, one line each. Business outcome first. -->
