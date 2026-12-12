@@ -44,6 +44,8 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Lint (versions, formatting, ESLint, architecture, types, OpenAPI, diagrams)
         run: pnpm lint
+      - name: Build the web and its Storybook
+        run: pnpm --filter @xantar/web build
 
   tests:
     name: Tests / ${{ matrix.level }}
@@ -52,9 +54,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        level: [unit, integration, e2e]
+        level: [unit, integration, component, e2e]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      - name: Install the browser the web component and e2e tests drive
+        if: matrix.level == 'component' || matrix.level == 'e2e'
+        run: pnpm --filter @xantar/web exec playwright install --with-deps chromium
       - name: Run ${{ matrix.level }} tests
         run: pnpm -r --if-present test:${{ matrix.level }}
+      - name: Keep the evidence of a failed e2e test
+        if: failure() && matrix.level == 'e2e'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-evidence
+          path: |
+            apps/web/node_modules/.playwright-report/e2e
+            apps/web/node_modules/.playwright/e2e
+          retention-days: 7

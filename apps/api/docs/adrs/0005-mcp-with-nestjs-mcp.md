@@ -5,7 +5,7 @@
 
 ## Context
 
-AI assistants and voice agents should book tables the same way the guest app does: through the same use cases, with the same auth and the same error codes. MCP is the protocol they speak. We need a server that fits Nest, so guards, policies and filters keep working, and that we can test in memory like the HTTP channel.
+AI assistants and voice agents should book tables the same way the customer app does: through the same use cases, with the same auth and the same error codes. MCP is the protocol they speak. We need a server that fits Nest, so guards, policies and filters keep working, and that we can test in memory like the HTTP channel.
 
 The options:
 

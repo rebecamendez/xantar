@@ -10,7 +10,7 @@ The stack: [NestJS 12](https://docs.nestjs.com), Postgres 18 with Prisma 7, Zod 
 
 ```mermaid
 flowchart LR
-    guest(["Guest app (planned)"])
+    customer(["Customer app (planned)"])
     staff(["Staff app (planned)"])
     voice([Voice agent])
 
@@ -20,7 +20,7 @@ flowchart LR
         mcp[MCP tools]
     end
 
-    guest & staff --> http
+    customer & staff --> http
     voice --> mcp
 
     subgraph module ["a module (e.g. reservations)"]
@@ -237,7 +237,7 @@ sequenceDiagram
 
 ## Authentication and authorization
 
-Two kinds of callers use the API: people (guests, staff, managers) with a JWT from the identity provider, and service accounts (a voice agent, an MCP client) with an API key. We only verify credentials; issuing them is not our job ([ADR 0002](adrs/0002-verify-tokens-no-user-management.md)).
+Two kinds of callers use the API: people (customers, staff, managers) with a JWT from the identity provider, and service accounts (a voice agent, an MCP client) with an API key. We only verify credentials; issuing them is not our job ([ADR 0002](adrs/0002-verify-tokens-no-user-management.md)).
 
 Every request answers two questions, in this order:
 
@@ -295,7 +295,7 @@ Domain errors are typed, and each channel translates them: HTTP into `applicatio
 | `rule_violation`    | 422         | `reservation.outside_open_shift`   |
 | `conflict`          | 409         | `reservation.no_table_available`   |
 
-Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`. Clients branch on `code`, never on `detail`. Auth refusals use our own codes, `auth.unauthenticated` (401) and `auth.forbidden` (403), set in `ProblemDetailsFilter`, and in `ToolErrorFilter` over MCP. A tool error is a JSON text `{ code, message }`, so the model reads why and can tell the guest; invalid input is refused by the SDK before the tool runs.
+Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`. Clients branch on `code`, never on `detail`. Auth refusals use our own codes, `auth.unauthenticated` (401) and `auth.forbidden` (403), set in `ProblemDetailsFilter`, and in `ToolErrorFilter` over MCP. A tool error is a JSON text `{ code, message }`, so the model reads why and can tell the customer; invalid input is refused by the SDK before the tool runs.
 
 **What an error never reveals:**
 

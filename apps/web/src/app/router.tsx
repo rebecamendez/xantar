@@ -1,0 +1,16 @@
+import { createBrowserRouter } from 'react-router';
+
+import { Layout } from './layout';
+import { RouteError } from './route-error';
+
+export const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    errorElement: <RouteError />,
+    children: [
+      { index: true, lazy: () => import('@/pages/home/home-page') },
+      { path: 'restaurants/:restaurantId/book', lazy: () => import('@/pages/book-table/book-table-page') },
+      { path: '*', lazy: () => import('@/pages/not-found/not-found-page') },
+    ],
+  },
+]);

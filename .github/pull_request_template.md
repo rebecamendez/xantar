@@ -35,8 +35,8 @@
 
 ```mermaid
 sequenceDiagram
-  Guest->>API: Books a table
-  API->>Guest: Confirmation
+  Customer->>API: Books a table
+  API->>Customer: Confirmation
 ```
 -->
 
