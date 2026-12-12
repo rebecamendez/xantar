@@ -71,13 +71,9 @@ Done when the working tree is clean and each commit says one thing.
 
 Run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) from `apps/api` (`pnpm lint` and `pnpm test`, which needs Docker), and fix what fails. Run `pnpm openapi:export` and commit `openapi.yaml` with the interfaces. Add `pnpm docs:diagrams:check` at the root if the architecture docs or the C4 model changed, and `pnpm arch:fitness` if you touched the structure. If a fix changes code, commit it with the commit it belongs to.
 
-Then review the diff against the rules, which the commands do not fully cover:
+Then check the diff against the repo rules in [.claude/rules](../../rules/index.md), which the commands do not fully cover: read the ones whose `paths` match what you changed, and fix every `[MUST]` that is broken. The wider review is the `review` phase.
 
-1. The repo rules in [.claude/rules](../../rules/index.md): read the ones whose `paths` match what you changed, and check each `[MUST]`.
-2. Optional: if you have [ai-principles](https://github.com/rebecamendez/ai-principles) loaded, also check its `aip-global-*` rules and the `aip-scoped-*` ones for TypeScript and bash. The repo does not depend on it, so skip it if it is not there.
-3. Fix every `[MUST]` that is broken, and the `[SHOULD]` ones unless there is a good reason. Name that reason in the report. Rules win in the order `repo > scoped > global`.
-
-Finally, try the endpoint for real, as in the [API README](../../../apps/api/README.md), because tests do not cover everything:
+Last, try the endpoint for real, as in the [API README](../../../apps/api/README.md), because tests do not cover everything:
 
 - Start the API (`pnpm dev:setup`, then `pnpm dev`) and call the route with a token from `pnpm dev:token`: the success case and each refusal from the use case's table of checks.
 - Call the MCP tool the same way, and check that the same `code` comes back in both channels.
