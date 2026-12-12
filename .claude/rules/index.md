@@ -21,6 +21,7 @@ Here the root ADRs say `ADR` and an app's say `API ADR`. See the end of the `Con
 | Rule                                              | Applies to (`paths`)                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------- |
 | [repo-git](repo-git.md)                           | always                                                              |
+| [repo-language](repo-language.md)                 | always: the domain language, defined once                           |
 | [repo-code](repo-code.md)                         | code: TypeScript and comments (`*.ts`, `*.js`, `*.prisma`...)       |
 | [repo-docs](repo-docs.md)                         | docs (`*.md`), the C4 model, and the files whose changes reshape it |
 | [repo-api-architecture](repo-api-architecture.md) | `apps/api/src`: layers, module boundaries, file shapes              |

@@ -1,4 +1,4 @@
-<!-- Title: a Conventional Commit with its scope, ending in the ticket: (refs #N) if the ticket has more work left, (closes #N) if this PR finishes it. Leave it out only if there is no ticket. The Ticket line repeats it as Closes #N or Refs #N: Closes is what links the PR to the issue. -->
+<!-- Title: a Conventional Commit with its scope, ending in the ticket: (refs #N) if the ticket has more work left, (closes #N) if this PR finishes it. Leave it out only if there is no ticket. The Ticket line repeats it as Closes #N or Refs #N: Closes is what links the PR to the ticket. -->
 
 <!-- Extremely concise, in business language: bullets over sentences, a Mermaid diagram over a long explanation. Technical detail lives in the ADRs: link them. -->
 

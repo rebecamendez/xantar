@@ -39,7 +39,7 @@ pnpm dev
 
 1. [The domain](docs/context/domain.md): the business, its glossary and rules. **Start here.**
 2. [The system](docs/architecture-system.md): how the parts fit together.
-3. [The rules](.claude/rules/index.md) and [how to contribute](CONTRIBUTING.md): what Claude and you must follow, and the checks before pushing.
+3. [The rules](.claude/rules/index.md) and [how to contribute](CONTRIBUTING.md): what Claude and you must follow, the checks before pushing, and how the work is tracked on the public board.
 4. [Repo-wide decisions (ADRs)](docs/adrs/index.md).
 5. The docs of the part you work on. For the API: [modules](apps/api/docs/context/modules.md), [code architecture](apps/api/docs/architecture-code.md), [testing architecture](apps/api/docs/architecture-testing.md) and [decisions (ADRs)](apps/api/docs/adrs/index.md).
 

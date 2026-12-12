@@ -1,9 +1,9 @@
 ---
-name: xan-create-issue
-description: 'Use when opening a ticket (a GitHub issue) for Xantar: a feature, a bug or a chore. Interviews the user briefly, fills the repo''s issue template and opens the issue with `gh`. Trigger words: "create issue", "new issue", "new ticket", "open a ticket", "report a bug".'
+name: xan-create-ticket
+description: 'Use when opening a ticket for Xantar: a feature, a bug or a chore. Interviews the user briefly, fills the repo''s issue template and opens the issue with `gh`. Trigger words: "create ticket", "new ticket", "create issue", "new issue", "open a ticket", "report a bug".'
 ---
 
-# xan-create-issue
+# xan-create-ticket
 
 Turn an idea or a bug into a ticket that follows the repo's issue template. The backlog lives in the GitHub Project and each ticket is an issue (see [CONTRIBUTING](../../../CONTRIBUTING.md#-tickets)).
 
