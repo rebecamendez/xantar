@@ -355,21 +355,14 @@ The rules are in [repo-api-persistence](../../../.claude/rules/repo-api-persiste
 
 ## Keeping the architecture true
 
-A rule nobody checks drifts. Each rule above is enforced by the cheapest tool that can see it, and every one of them runs in CI:
+A rule nobody checks drifts, so each one has a tool that fails the build:
 
-| Tool                | What it sees                                                                                  | Catches, for example                                                               | Command                       |
-| ------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------- |
-| Prettier and ESLint | One file's style and habits                                                                   | a `console.log`, a `Date.now()` instead of the `Clock`, an `as` in production code | `pnpm lint`                   |
-| TypeScript          | Types across files                                                                            | a wrong argument, a missing field                                                  | `pnpm typecheck`, in `lint`   |
-| dependency-cruiser  | Who imports whom: layers, module boundaries, where Prisma is allowed                          | a domain file importing Nest, a module reaching into another one's `domain`        | `pnpm lint:arch`, in `lint`   |
-| Fitness functions   | A property of the whole app, checked on every route or tool, so a new one is covered for free | a route that answers an anonymous caller, a handler with no response schema        | `pnpm arch:fitness`, in tests |
+| Tool               | Checks                                                           | Command                     |
+| ------------------ | ---------------------------------------------------------------- | --------------------------- |
+| ESLint             | One file's syntax and habits: no `console`, no `Date.now()`      | `pnpm lint`                 |
+| dependency-cruiser | Who may import whom: layers, module boundaries, where Prisma is  | `pnpm lint:arch`, in `lint` |
+| Fitness functions  | A rule across the whole running app, such as every route or tool | `pnpm arch:fitness`         |
 
-A **fitness function** is a test that does not check one behavior but that a rule keeps holding as the system grows. It walks everything of a kind (every route, every tool, every file) instead of naming each one, so adding an endpoint needs no edit to the test. We have two: [authenticated-routes.fitness.e2e.test.ts](../src/interfaces/auth/authentication/authenticated-routes.fitness.e2e.test.ts) and [success-response.fitness.e2e.test.ts](../src/interfaces/http/responses/success-response.fitness.e2e.test.ts).
+A **fitness function** is a test that walks everything of a kind instead of naming each one, so a new endpoint is covered without editing it. Name it `<what>.fitness.<level>.test.ts`. Today: [authenticated-routes](../src/interfaces/auth/authentication/authenticated-routes.fitness.e2e.test.ts) and [success-response](../src/interfaces/http/responses/success-response.fitness.e2e.test.ts).
 
-How to pick the tool for a new rule:
-
-- A pattern in one file's syntax: an ESLint rule.
-- An import that must not exist: a dependency-cruiser rule.
-- Something that only exists once the app runs, like the routes Express serves: a fitness function, named `<what>.fitness.<level>.test.ts` ([repo-api-testing.fitness-name](../../../.claude/rules/repo-api-testing.md)).
-
-**Locally,** `pnpm arch:fitness` runs the architecture rules (`lint:arch`) and every fitness test in one go, so you can check the whole architecture without running everything else. **In CI** there is no such step: they run apart, the rules in the lint job (`pnpm lint`) and each fitness test in the job of its own test level, such as e2e. So the command is a local shortcut, not an extra check. What each test level proves is in [architecture-testing.md](architecture-testing.md).
+Locally, `pnpm arch:fitness` runs `lint:arch` and every fitness test together. In CI there is no such step: the rules run in the lint job and each fitness test in its own test level, so the command is a shortcut, not an extra check.
