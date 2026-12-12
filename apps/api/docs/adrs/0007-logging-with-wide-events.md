@@ -55,7 +55,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
   | `info`  | The normal end of a request, or a milestone outside one.                          | a 201 on `Book a table`, the app started                     |
   | `debug` | Everything of a request except its final line. Never needed to know how it ended. | the incoming line, a retry, a fallback, the redacted body    |
 
-  `trace` and `fatal` are not used: the uncaught-error handler logs at `error` before exit.
+  `trace` and `fatal` are not used.
 
 - **`LOG_LEVEL` sets the minimum level**, `info` by default, so `debug` stays off in production. Set `debug` locally to see each request come in.
 - **Bodies and personal data:** the request body only at `debug` and redacted, never the response body. `redact` hides auth headers, cookies and personal fields as a safety net.
@@ -76,7 +76,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
 A rule nobody checks drifts, so the implementation brings checks like the ones we already have for auth and responses ([architecture-testing.md](../architecture-testing.md)):
 
 - **A fitness function in e2e** (`*.fitness.e2e.test.ts`, run locally with `pnpm arch:fitness`): it walks every HTTP route and MCP tool, calls it, and fails unless it writes exactly one wide event with its action as the message and the fields every event carries. A new endpoint is checked without editing the test.
-- **Lint and dependency rules:** ESLint already forbids `console`, and a new rule will forbid importing Pino outside the typed logger. dependency-cruiser (`lint:arch`) fails when the domain or application layers import the typed logger or Pino: they log only through the `DebugLogger` port, which writes `debug` and nothing else.
+- **Lint and dependency rules:** ESLint forbids `console` and importing Pino outside the typed logger. dependency-cruiser (`lint:arch`) fails when the domain or application layers import the typed logger or Pino: they log only through the `DebugLogger` port, which writes `debug` and nothing else.
 
 How all of these fit together is in [Keeping the architecture true](../architecture-code.md#keeping-the-architecture-true).
 
@@ -91,7 +91,7 @@ Nothing of this is built, and this ADR does not decide it. It is here so we know
 ## Consequences
 
 - One line per request is read and queried like a table, and it cuts volume.
-- A process that dies mid-request leaves no line. The platform's request log still shows the failed request, an uncaught-error handler logs before exit, and a request timeout ends a hung request with an error line.
+- A process that dies mid-request leaves no line. The platform's request log still shows the failed request. An uncaught-error handler that logs before exit, and a request timeout that ends a hung request with an error line, are not built yet.
 - The wide event shows how a request ended, not the order of its steps. Traces ([OpenTelemetry](https://opentelemetry.io/docs/concepts/signals/traces/)) will cover that later.
 - A field nobody adds is a field nobody sees: [the rule](../../../../.claude/rules/repo-api-logging.md), the golden sample and the checks above keep it repeatable.
 - The MCP names (`mcp.method.name`, `gen_ai.tool.name`) moved to OpenTelemetry's [GenAI conventions](https://opentelemetry.io/docs/specs/semconv/registry/attributes/mcp/) and may change. We do not send telemetry to OpenTelemetry yet, so a rename costs one line in the typed logger's fields, not a change in every caller.

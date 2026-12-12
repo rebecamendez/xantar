@@ -35,12 +35,14 @@ flowchart LR
     infra --> other[use cases of other modules]
 ```
 
-| Layer              | What lives here                                              | Knows about                     |
-| ------------------ | ------------------------------------------------------------ | ------------------------------- |
-| **interfaces**     | Controllers, MCP tools, auth: translate input into a command | application                     |
-| **application**    | One use case per folder: load, apply the rules, save, answer | domain                          |
-| **domain**         | Entities, value objects, policies, errors, ports             | nothing: no Nest, no Prisma     |
-| **infrastructure** | Repositories and adapters that implement the ports           | domain, Prisma, other use cases |
+| Layer              | What lives here                                              | Knows about                         |
+| ------------------ | ------------------------------------------------------------ | ----------------------------------- |
+| **interfaces**     | Controllers, MCP tools, auth: translate input into a command | application                         |
+| **application**    | One use case per folder: load, apply the rules, save, answer | domain; of Nest, only `@Injectable` |
+| **domain**         | Entities, value objects, policies, errors, ports             | nothing: no Nest, no Prisma         |
+| **infrastructure** | Repositories and adapters that implement the ports           | domain, Prisma, other use cases     |
+
+A use case takes `@Injectable` from Nest only so Nest can inject its ports. It is a marker with no behavior, and registering each use case by hand would add noise and no purity. Nothing else from Nest belongs in `application`.
 
 dependency-cruiser enforces these arrows in `pnpm lint`; the full rules are in [repo-api-architecture.md](../../../.claude/rules/repo-api-architecture.md).
 
