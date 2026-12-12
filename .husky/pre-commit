@@ -1,2 +1,2 @@
-# The same static checks CI runs: see docs/adrs for why tests are not here.
+# The same static checks CI runs. Tests are not here: run `pnpm test`.
 pnpm lint
