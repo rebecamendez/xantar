@@ -4,7 +4,7 @@ How the API code is organized. It follows hexagonal architecture (ports and adap
 
 The stack: [NestJS 12](https://docs.nestjs.com), Postgres 18 with Prisma 7, Zod for every input and output, and `Temporal` for dates ([API ADR 0003](adrs/0003-dates-times-and-locales.md)). New to the business? Read [domain.md](../../../docs/context/domain.md) first, then the [modules and their use cases](context/modules.md).
 
-**Contents:** [The big picture](#the-big-picture) · [Golden samples](#golden-samples-layer-by-layer) · [Channels](#channels) · [Authentication and authorization](#authentication-and-authorization) · [Errors](#errors) · [Persistence](#persistence) · [Keeping the architecture true](#keeping-the-architecture-true)
+**Contents:** [The big picture](#the-big-picture) · [Golden samples](#golden-samples-layer-by-layer) · [Channels](#channels) · [Authentication and authorization](#authentication-and-authorization) · [Errors](#errors) · [Logging](#logging) · [Persistence](#persistence) · [Keeping the architecture true](#keeping-the-architecture-true)
 
 ## The big picture
 
@@ -300,6 +300,12 @@ Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`
 - **Fields a response does not declare** never leave: each channel checks its output against the response schema (see [Channels](#channels)).
 - **`detail`** is for developers and only repeats what the caller sent or public settings (`Reservations start every 15 minutes`). Never another customer's data, internal ids, SQL or stack traces.
 - **Checks run in an order that leaks nothing:** the role check before the use case, and ownership (`assertMayActFor`) before any data is loaded, so a customer cannot even learn whether another customer exists.
+
+## Logging
+
+One wide event per request, written by the entry point when the request ends. Use cases log nothing: they return what is worth logging. The decision and its reasons are in [API ADR 0007](adrs/0007-logging-with-wide-events.md), and what to follow when you write code is [repo-api-logging](../../../.claude/rules/repo-api-logging.md).
+
+The logger is not built yet. This section will get its golden sample when it is.
 
 ## Persistence
 
