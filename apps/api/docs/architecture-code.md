@@ -99,7 +99,7 @@ flowchart LR
 
 ## Golden samples, layer by layer
 
-To add a use case, copy the file of the same kind and change only names and business logic. The layers go from the entry point inward, in the order a request goes through them. Each file's test sits next to it; which level proves what is in [architecture-testing.md](architecture-testing.md).
+To add a use case, copy the file of the same kind and change only names and business logic. The templates in `scripts/templates/endpoint` copy these shapes: change them in the same PR as a golden sample. The layers go from the entry point inward, in the order a request goes through them. Each file's test sits next to it; which level proves what is in [architecture-testing.md](architecture-testing.md).
 
 The reference slice is booking a table. Every use case goes through the layers the same way:
 

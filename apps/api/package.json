@@ -30,6 +30,7 @@
     "test:e2e": "vitest run --project e2e",
     "openapi:export": "pnpm build && node dist/openapi.js",
     "openapi:check": "node dist/openapi.js && git diff --exit-code -- openapi.yaml",
+    "dev:new-endpoint": "tsx scripts/new-endpoint.ts",
     "dev:token": "tsx scripts/token.ts",
     "dev:api-key": "tsx scripts/api-key.ts",
     "clean": "rm -rf dist coverage *.tsbuildinfo src/shared/infrastructure/postgres/generated node_modules"

@@ -12,15 +12,15 @@ The launcher of the repo's AI-driven workflow. The AI does the work and the user
 
 A task goes through these phases in order, except `discover`, which is optional and can be repeated. Each phase starts and ends at something you can check, so it is always clear where the work is. The workflow ends at the merge for now.
 
-| Phase      | Starts when                                                                                   | Done when                                                                           | You decide                                                                | Skill                                                                                                                             |
-| ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `issue`    | There is a problem or an idea and no ticket yet                                               | The issue exists, with its context, why it matters and its acceptance criteria      | The draft                                                                 | `xan-create-issue`                                                                                                                |
-| `discover` | Optional. You want to research or try approaches first; it can come before or after the issue | You say you have an approach worth building                                         | Everything: nothing is written unless you ask, and you see the text first | `xan-discover` TBD                                                                                                                |
-| `build`    | The approach is agreed and there is no branch yet                                             | A short-lived branch off `main` has the change committed and the checks passing     | Each stage, by default (see below)                                        | `xan-build` TBD. Until then, `xan-create-pr` also covers the branch, the commits and the checks                                   |
-| `review`   | The build is done and nothing is pushed yet                                                   | You and the AI have reviewed the changes, and the findings are fixed or accepted    | Your own review comes first, then which findings to fix                   | `xan-review` TBD. Until then, run `/code-review` on the diff                                                                      |
-| `ship`     | The changes are reviewed                                                                      | The PR is squashed into `main` with CI green and every reviewer's comments resolved | The merge                                                                 | `xan-create-pr` opens the PR if there is none. Watching CI and other reviewers' comments, and the merge, are TBD: do them by hand |
+| Phase      | Starts when                                                                                   | Done when                                                                           | You decide                                                                | Skill                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `issue`    | There is a problem or an idea and no ticket yet                                               | The issue exists, with its context, why it matters and its acceptance criteria      | The draft                                                                 | `xan-create-issue`                                                    |
+| `discover` | Optional. You want to research or try approaches first; it can come before or after the issue | You say you have an approach worth building                                         | Everything: nothing is written unless you ask, and you see the text first | To be done                                                            |
+| `build`    | The approach is agreed and there is no branch yet                                             | A short-lived branch off `main` has the change committed and the checks passing     | Each stage, by default (see below)                                        | • `api` ticket: `xan-build-api-endpoint`<br>• Other areas: to be done |
+| `review`   | The build is done and nothing is pushed yet                                                   | You and the AI have reviewed the changes, and the findings are fixed or accepted    | Your own review comes first, then which findings to fix                   | To be done                                                            |
+| `ship`     | The changes are reviewed                                                                      | The PR is squashed into `main` with CI green and every reviewer's comments resolved | The merge                                                                 | `xan-create-pr` opens the PR if there is none. The rest: to be done   |
 
-A skill marked TBD does not exist yet. When a phase needs one, say so and do the phase by hand, following its row and [CONTRIBUTING](../../../CONTRIBUTING.md).
+A skill marked "to be done" does not exist yet. When a phase needs one, say so and do the phase by hand, following its row and [CONTRIBUTING](../../../CONTRIBUTING.md).
 
 ## 2. The stages of `build` and the pace
 
@@ -48,9 +48,9 @@ git status --short
 gh pr view --json number,state,url 2>/dev/null
 ```
 
-Then pick the phase whose "Starts when" matches, and go to its skill. A PR that is already open means `ship`. `discover` is never picked on its own: offer it only if the user is unsure of the approach.
+Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill. A PR that is already open means `ship`. `discover` is never picked on its own: offer it only if the user is unsure of the approach.
 
 ## 5. Growing it
 
-- When a TBD skill is created, remove its TBD in the same change.
+- When a skill marked "to be done" is created, replace that mark with its name in the same change.
 - When a phase is added, add its row to the table and to the `argument-hint` in the frontmatter.

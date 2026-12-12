@@ -63,7 +63,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'e2e',
-          include: ['src/**/*.e2e.test.ts'],
+          include: ['src/**/*.e2e.test.ts', 'scripts/**/*.e2e.test.ts'],
           hookTimeout: DATABASE_HOOK_TIMEOUT,
         },
       },
