@@ -196,7 +196,7 @@ A channel is one way into the same use cases. Every channel does the same five t
 ### HTTP
 
 - **Input:** `@Body({ schema })` and the global `StandardSchemaValidationPipe`. An invalid body answers `400`, with each problem in `errors` as `field: message`.
-- **Output:** `@ApiSuccessResponse(status, schema, description)` documents the response and attaches its schema. `ResponseValidationInterceptor` checks it before it is sent: it drops undeclared fields, and a mismatch answers a bare `500` whose server log names the handler and the field. [success-response.e2e.test.ts](../src/interfaces/http/responses/success-response.e2e.test.ts) fails on a handler without it. `RESPONSE_VALIDATION_ENABLED=false` turns it off, only to rule it out when debugging.
+- **Output:** `@ApiSuccessResponse(status, schema, description)` documents the response and attaches its schema. `ResponseValidationInterceptor` checks it before it is sent: it drops undeclared fields, and a mismatch answers a bare `500` whose server log names the handler and the field. [success-response.fitness.e2e.test.ts](../src/interfaces/http/responses/success-response.fitness.e2e.test.ts) fails on a handler without it. `RESPONSE_VALIDATION_ENABLED=false` turns it off, only to rule it out when debugging.
 
 **OpenAPI:**
 

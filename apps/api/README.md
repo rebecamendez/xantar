@@ -43,6 +43,7 @@ The ones you use every day; the rest are in `package.json`.
 ```bash
 pnpm lint                # formatting, ESLint, architecture rules and types
 pnpm test                # every test level (test:unit, test:integration, test:e2e)
+pnpm fitness             # the architecture rules and the fitness functions, in one go
 pnpm dev:token           # a user JWT: --sub, --customer, --restaurant, --role
 pnpm openapi:export      # regenerates openapi.yaml from the code (commit it)
 pnpm db:migration:new    # a migration from schema changes, without applying it
