@@ -40,5 +40,5 @@ Never invent details. If something is unknown, ask, or leave the optional block 
 
 The repo is public, so an issue is visible to everyone. Create it only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create an issue" means write the draft.
 
-1. Create it from the draft: `tail -n +5 .tmp/issue.md | gh issue create --title "<title from the first line>" --label "<labels from the second line>" --type "<type from the third line>" --assignee @me --body-file - --project "Xantar"`. It lands in the Kanban, assigned to whoever creates it. If `--project` fails, add it afterwards with `gh project item-add 3 --owner rebecamendez --url <issue URL>`.
+1. Create it from the draft: `sed '1,/^$/d' .tmp/issue.md | gh issue create --title "<title>" --label "<labels>" --type "<type>" --assignee @me --body-file - --project "Xantar"`, taking the title, labels and type from the header lines. The `sed` drops the header, up to the first blank line, so the body is sent as is. It lands in the Kanban, assigned to whoever creates it. If `--project` fails, add it afterwards with `gh project item-add 3 --owner rebecamendez --url <issue URL>`.
 2. Report the issue URL and number, and remind that the PR title will carry `(refs #N)` or `(closes #N)`.

@@ -20,10 +20,7 @@ Turn finished work into a pull request that follows this repo's conventions, whi
 
 ## 3. Checks
 
-Run them before pushing and fix what fails:
-
-1. In the folder of each app you changed: `pnpm lint` and `pnpm test` (the API's tests need Docker).
-2. At the root: `pnpm format:check`, and `pnpm docs:diagrams:check` when the architecture docs or the C4 model changed.
+Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and fix what fails. Add `pnpm docs:diagrams:check` at the root when the architecture docs or the C4 model changed.
 
 ## 4. The pull request
 
@@ -48,6 +45,6 @@ Run them before pushing and fix what fails:
 The repo is public, so pushing and opening a PR are visible to everyone. Do both only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create the PR" means write the draft.
 
 1. Push the branch: `git push -u origin <branch>`.
-2. Open it from the draft: `tail -n +4 .tmp/pr.md | gh pr create --assignee @me --title "<title from the first line>" --label "<labels from the second line>" --body-file -`, as `--draft` if the user asks for it or the work is still in progress. There is no argument for it: the user just says so.
+2. Open it from the draft: `sed '1,/^$/d' .tmp/pr.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it or the work is still in progress. There is no argument for it: the user just says so.
 3. Do not add the PR to the Project: it shows on its issue's card through `Closes #N`, and adding it would duplicate the card.
 4. Report the PR URL. The user squashes and merges once CI is green.
