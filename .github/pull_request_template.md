@@ -1,18 +1,51 @@
-- 🎫 **Ticket:** <issue link, or "none">
-- 🤖 **AI assistance:** <provider/model and version, or "none">
+<!-- Title: a Conventional Commit with its scope, ending in the ticket: (refs #N) if the ticket has more work left, (closes #N) if this PR finishes it. Leave it out only if there is no ticket. -->
+
+<!-- Extremely concise, in business language: bullets over sentences, a Mermaid diagram over a long explanation. Technical detail lives in the ADRs: link them. -->
 
 ## 📝 Context
 
-<!-- What this change does and why, in a couple of sentences. Business outcome first. -->
+- 🎫 **Ticket:** _[#N Issue title](issue link), or "none"_
+- 🤖 **AI assistance:** _provider/model and version, or "none"_
 
-<!-- Optional: env vars, breaking changes or migrations. Delete if there are none.
+<!-- What was done and why, one line each. Business outcome first. -->
+
+**What:** _What changes for the user or the team._
+
+**Why:** _Why it was needed._
+
+<!-- How it was done, as a short numbered list: one line each, only what the diff does not show. Not a tour of the code. -->
+
+**How:**
+
+1. _Step or decision_
+2. _Another one_
+
+<!-- What happens at the functional level once this is merged: what users or the system will notice. -->
+
+**On merge:** _What changes once it is live, or "nothing visible"._
+
+<!-- Optional: something to do or know when this ships: env vars, a migration, a breaking change or an architecture change. For the architecture, link the ADR: it is what to read. Delete if there is none.
 > [!WARNING]
-> What reviewers or whoever deploys must know.
+>
+> - _What whoever deploys must do or know_
+> - _Architecture change: [ADR NNNN title](ADR link)_
+-->
+
+<!-- Optional: a Mermaid diagram or a UI screenshot when seeing it helps more than reading it. Delete if there is none.
+## 🖼️ Diagram or screenshot
+
+```mermaid
+sequenceDiagram
+  Guest->>API: Books a table
+  API->>Guest: Confirmation
+```
 -->
 
 ## 🧪 How to test manually
 
-<!-- Each check done by hand, with its evidence: output, response or screenshot. -->
+<!-- Checks that do not live in the test suite or CI: what automated tests cannot prove, like a real request against the running app. They are manual, but Claude can assist you in running them. Record each one with its evidence: output, response or screenshot. Delete the section if everything is automated. -->
 
-1. <What was checked and how>
-   ✅ <Evidence>
+1. _What was checked by hand and how_
+   ✅ _Evidence_
+2. _Another check_
+   ✅ _Evidence_

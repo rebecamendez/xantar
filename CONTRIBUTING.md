@@ -4,14 +4,16 @@ How a change gets to `main`. The branch, commit and merge rules live in [repo-gi
 
 ## 🔁 Flow
 
+The skills in [.claude/skills](.claude/skills) walk through it: ask `xan-workflow` which step comes next.
+
 1. Branch off `main`.
 2. Commit in small steps.
 3. Run the checks from the folder of the app you changed: `pnpm lint` (formatting, ESLint, architecture, types) and `pnpm test` (the API's need Docker). `pnpm format` at the root fixes formatting. The pre-commit hook checks formatting and runs every app's `pnpm lint` for you; it installs itself with `pnpm install`.
-4. Rebase on `main` and open a PR with the [template](.github/pull_request_template.md). Its title becomes the commit on `main`, so write it as a Conventional Commit. Squash and merge once CI is green.
+4. Rebase on `main` and open a PR with the `xan-create-pr` skill, which fills the [template](.github/pull_request_template.md). Its title becomes the commit on `main`, so write it as a Conventional Commit. Squash and merge once CI is green.
 
 ## 🎫 Tickets
 
-The backlog lives in the GitHub Project, and each ticket is an issue. The PR title carries the ticket reference at the end, in parentheses, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
+The backlog lives in the GitHub Project, and each ticket is an issue, opened with the `xan-create-issue` skill, which fills the [template](.github/issue_template.md). The PR title carries the ticket reference at the end, in parentheses, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
 
 ```
 feat(api): book a table over MCP (refs #12)      → still in progress
@@ -26,6 +28,22 @@ feat(api): book a table over MCP (closes #12)    → done
 | `(closes #12, closes #13)` | Both are closed. |
 
 A ticket that takes several PRs gets `(refs #12)` on every PR but the last one, which gets `(closes #12)`. GitHub also accepts `fixes` and `resolves` as synonyms of `closes`; we stick to `refs` and `closes` so the history reads the same everywhere.
+
+## 🏷️ Types and labels
+
+Each says one thing, so nothing is said twice:
+
+- **Type**, on an issue: the kind of work. `Feature`, `Bug`, or `Task` for the rest. A PR has no type: its Conventional Commit type says it.
+- **Labels**, on issues and PRs: the topic or the area. Add the ones that fit; a PR takes its ticket's.
+
+| Label  | Means                                       |
+| ------ | ------------------------------------------- |
+| `docs` | Documentation                               |
+| `dx`   | Developer experience: tooling, workflow, CI |
+| `api`  | Area: the API (`apps/api`)                  |
+| `web`  | Area: the web (`apps/web`)                  |
+
+GitHub's triage labels (`duplicate`, `question`, `wontfix`...) stay as they are.
 
 ## 📦 Dependencies
 

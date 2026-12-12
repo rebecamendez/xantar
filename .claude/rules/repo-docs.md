@@ -14,6 +14,9 @@ paths:
 
 Builds on the global documentation rules, which set the skeleton and the writing style. These keep the docs of this repo trusted: a doc is only read if it is current, and only stays current if each fact lives in one place and changes only when that fact changes. The paths above are the docs themselves and the files whose changes can reshape the architecture: a new app, module, channel, credential or dependency between modules.
 
+- Tightens [aip-global-documentation.concise](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.issue-pr-concise`
+- Tightens [aip-global-documentation.diagrams](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.issue-pr-visual`
+
 ## Rules
 
 ### Every doc
@@ -30,3 +33,12 @@ The C4 model in `docs/architecture-diagrams/xantar.c4` is the source of truth fo
 - [MUST] model only what changes with the architecture: no versions, endpoints, use cases, tables, file names or counts, so an upgrade or a new use case never touches the diagrams. Planned elements use the `planned` relationship. Each element links to the doc that explains it (`link ../../apps/api/docs/architecture-code.md#mcp`), never to code. { repo-docs.diagrams-stable }
 - [MUST] keep it standard C4: a database the system owns is one of its containers, components sit flat in their container, and groups (people, third-party clients) exist only in views. { repo-docs.diagrams-standard-c4 }
 - [MUST] pass `pnpm docs:diagrams:check`, which CI runs. Preview with `pnpm docs:diagrams`. { repo-docs.diagrams-valid }
+
+### Issues and pull requests
+
+They are read fast, to understand what was done and why, not to review every line. The technical detail lives in the ADRs and the docs.
+
+- [MUST] be extremely concise and write in business and domain language: what was done, why, which ticket it refers to and what happens on merge. Prefer bullets to sentences and list the how as numbered steps. { repo-docs.issue-pr-concise }
+- [SHOULD] prefer a Mermaid diagram to a long explanation, so the page is quick and pleasant to read. { repo-docs.issue-pr-visual }
+- [MUST] leave out technical detail unless it is strictly needed: an ADR or a doc explains it. { repo-docs.issue-pr-no-tech-detail }
+- [MUST] link the ADR in the PR's warning when the change touches the architecture. It is the part to read. { repo-docs.pr-links-adr }
