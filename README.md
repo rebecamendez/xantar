@@ -1,16 +1,25 @@
 # 🍽️ Xantar
 
+A table reservations system for restaurants, built as a **golden sample of AI-native development**: high quality, in a pragmatic way.
+
 > [!NOTE]
-> **A learning side project, not a product.** Xantar is a golden sample: a small app built with DDD and hexagonal architecture to explore how AI can develop software with the highest possible quality, guided by a harness of rules, docs and automated checks.
->
-> The focus is the quality of the backend. The web app only exists to try the product end to end, so it gets little attention.
+> **A learning side project, not a product.**
 
-_Xantar_ is Galician for "lunch, the main meal of the day". It is a restaurant reservations system:
+## 🍴 The product
 
-- Guests check availability, book a table, and change or cancel it, from a web app or an AI assistant over MCP (later, chat apps or a phone voice agent).
-- Staff mark no-shows.
+_Xantar_ is Galician for "lunch". Several restaurants share one system:
 
-Its more important purpose: it is the **reference project for a future tool that generates boilerplate deterministically from templates**. Every use case, controller, MCP tool and repository has the same shape, so reviews only look at business logic.
+- **Guests** check availability, book, change or cancel, from a web app or an AI assistant over MCP, the standard that lets an AI call an app's actions as tools.
+- **Each restaurant** has its own tables, shifts, rules and time zone. Dates and time zones, the classic headaches of going international, are handled from the start.
+- **Staff and managers** mark no-shows. Roles are per restaurant.
+
+## 💡 The idea
+
+- **Think a little first, then apply it every time.** The author's philosophy: rushing piles up technical debt, and later only new features look like progress, so improving the architecture or how we work is hard to justify. So, pragmatically, lay solid foundations at the start and apply them the same way afterwards.
+- **Built for AI.** Rules, docs and automated checks an agent can trust, and [skills](.claude/skills) that take a ticket from idea to merged PR. The AI works and you decide at fixed points: [how we work](CONTRIBUTING.md#-how-we-work).
+- **Cheap to write, costly to keep.** AI makes code, tests, ADRs and docs much cheaper to write, not to maintain: each is complexity the team carries and must earn its place. The costly part is keeping the product coherent as it grows, so each fact lives in one place.
+- **Solid foundations, one shape.** The practical principles of DDD (a ubiquitous language, a domain kept apart), a hexagonal architecture enforced by checks, tests at every level and an ADR for every decision. Every use case has the same shape, so reviews only look at business logic and boilerplate can be generated from templates. That makes this repo a reference to reuse.
+- **Step by step.** The goal is a whole product, end to end, built piece by piece. The focus now is the backend: quality, deployment and observability. The web app follows good practices but gets less attention.
 
 ## 🧩 Parts of the system
 
@@ -37,11 +46,13 @@ pnpm dev
 
 ## 📖 Read in this order
 
-1. [The domain](docs/context/domain.md): the business, its glossary and rules. **Start here.**
-2. [The system](docs/architecture-system.md): how the parts fit together.
-3. [The rules](.claude/rules/index.md) and [how to contribute](CONTRIBUTING.md): what Claude and you must follow, and the checks before pushing.
-4. [Repo-wide decisions (ADRs)](docs/adrs/index.md).
-5. The docs of the part you work on. For the API: [modules](apps/api/docs/context/modules.md), [code architecture](apps/api/docs/architecture-code.md), [testing architecture](apps/api/docs/architecture-testing.md) and [decisions (ADRs)](apps/api/docs/adrs/index.md).
+1. [The domain](docs/context/domain.md): the business, its glossary (the ubiquitous language) and rules. **Start here.**
+2. [The system](docs/architecture-system.md): how the parts fit together, as a C4 diagram.
+3. [The rules](.claude/rules/index.md) and [how to contribute](CONTRIBUTING.md): what Claude and you must follow, the checks before pushing, and how the work is tracked on the public board.
+4. [Repo-wide decisions (ADRs)](docs/adrs/index.md): each with its trade-offs.
+5. **The docs of the part you work on.** Each part of the system has its own documentation, inside its folder: what it does, how it is built, how it is tested and why. The docs above cover the whole system; these cover only that part. Start at the README of the part, which leads to the rest:
+   - **API:** [apps/api](apps/api/README.md), with its docs index: modules and their use cases, code architecture, testing and its own ADRs.
+   - **Web app:** [apps/web](apps/web/README.md), no docs yet.
 
 New to the team? [docs/onboarding.md](docs/onboarding.md) says who to ask. Every doc: [docs/index.md](docs/index.md).
 

@@ -11,4 +11,4 @@ Rules load per repo, but skills from several projects share one namespace, which
 
 ## Rules
 
-- [MUST] start the name of every skill with `xan-`, followed by the step it covers: `xan-create-issue`, `xan-create-pr`. { repo-skills.prefix }
+- [MUST] start the name of every skill with `xan-`, followed by the step it covers: `xan-create-ticket`, `xan-create-pr`. { repo-skills.prefix }

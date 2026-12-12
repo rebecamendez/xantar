@@ -1,19 +1,63 @@
 # Contributing
 
-How a change gets to `main`. The branch, commit and merge rules live in [repo-git](.claude/rules/repo-git.md), and why in [ADR 0001](docs/adrs/0001-trunk-based-development.md).
+Two parts: [how we work](#-how-we-work), which is the workflow and the board, and [making a change](#-making-a-change), which is what to do when you touch the code.
 
-## 🔁 Flow
+## 🧭 How we work
 
-The skills in [.claude/skills](.claude/skills) walk through it: ask `xan-workflow` which step comes next.
+### 🔁 Flow
 
-1. Branch off `main`.
-2. Commit in small steps.
-3. Run the checks from the folder of the app you changed: `pnpm lint` (formatting, ESLint, architecture, types) and `pnpm test` (the API's need Docker). `pnpm format` at the root fixes formatting. The pre-commit hook checks formatting and runs every app's `pnpm lint` for you; it installs itself with `pnpm install`.
-4. Rebase on `main` and open a PR with the `xan-create-pr` skill, which fills the [template](.github/pull_request_template.md). Its title becomes the commit on `main`, so write it as a Conventional Commit. Squash and merge once CI is green.
+Each piece of work goes through the phases below. The AI does the work and you decide at fixed points. The skills in [.claude/skills](.claude/skills) walk through it: ask `xan-workflow` which phase comes next.
 
-## 🎫 Tickets
+```mermaid
+flowchart LR
+    idea([Idea or problem]) --> ticket
+    ticket --> build --> review --> ship --> done([Merged])
+    ticket -.-> discover[discover: optional research] -.-> build
+    parked[Ideas card] -. when it becomes work .-> ticket
+```
 
-The backlog lives in the GitHub Project, and each ticket is an issue. Only issues go in the Project: a PR shows on its issue's card, so it never appears twice. Issues are opened with the `xan-create-issue` skill, which fills the [template](.github/issue_template.md). The PR title carries the ticket reference at the end, in parentheses, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
+The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases).
+
+### 📖 Words
+
+The words we use, so the docs, the skills and the rules say the same thing:
+
+| Word       | Means                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| **Ticket** | A unit of work we track. It is stored as a GitHub issue.                                     |
+| **Issue**  | Only what GitHub calls it: the `issue_template` file and the `gh issue` commands.            |
+| **Draft**  | A card of the board with no issue behind it.                                                 |
+| **Idea**   | A line of the `💡 Ideas to look into` card. Not a ticket, not work yet.                      |
+| **Phase**  | A step of the workflow. The list is in [xan-workflow](.claude/skills/xan-workflow/SKILL.md). |
+| **Stage**  | A part of the `build` phase, listed in the same place.                                       |
+| **PR**     | A pull request. Never "MR".                                                                  |
+
+### 🎫 Tickets
+
+We track the work on GitHub: each ticket is an issue, and the [public board](https://github.com/users/rebecamendez/projects/3), a GitHub Project, shows it as a Kanban with three columns: Backlog, In progress and Done. A card on the board is one of two things:
+
+| Card       | What it is                                                                       | Use it for                                     |
+| ---------- | -------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Ticket** | An issue: numbered, with a type and labels, and the PRs that close it link to it | Work that is ready to start                    |
+| **Draft**  | A note on the board only: no number, no labels, no PR can link to it             | Work that is not ready yet, and the ideas card |
+
+A card lives like this:
+
+```mermaid
+flowchart LR
+    draft[Draft in Backlog] -->|the approach is clear| ticket[Ticket in In progress]
+    ticket -->|PR that closes it| pr[PR linked to the ticket]
+    pr -->|merged| done[Done]
+```
+
+1. **Draft:** the idea sits in the Backlog with no issue behind it.
+2. **Ticket:** when the approach is clear and the work starts, open it as a ticket with the `xan-create-ticket` skill (it fills the [issue template](.github/issue_template.md)) and delete the draft.
+3. **PR:** open it linked to the ticket. The title ends with `(closes #N)` when this PR finishes it, as explained below.
+4. **Done:** merging a PR that closes the ticket closes it, and the board moves it to Done by itself.
+
+Ideas are not tickets: they are lines of one draft, `💡 Ideas to look into`, added with the `xan-add-idea` skill. An idea that becomes work follows the same path: it is opened as a ticket.
+
+Pull requests do not go in the Project: a PR shows on its ticket's card, so it never appears twice. The PR title carries the ticket reference at the end, in parentheses, and since the title becomes the commit on `main`, the reference lands in the history too. GitHub acts on it when the commit reaches `main`, not before.
 
 ```
 feat(api): book a table over MCP (refs #12)      → still in progress
@@ -27,16 +71,16 @@ feat(api): book a table over MCP (closes #12)    → done
 | `(closes #12)`             | #12 is closed.   |
 | `(closes #12, closes #13)` | Both are closed. |
 
-The PR description repeats it in its `Ticket` line, as `Closes #12` or `Refs #12`. `Closes` links the PR to the issue right away, so it shows under Development; `Refs` only leaves a mention in the issue, so link it by hand from the PR's sidebar if you want it there.
+The PR description repeats it in its `Ticket` line, as `Closes #12` or `Refs #12`. `Closes` links the PR to the ticket right away, so it shows under Development; `Refs` only leaves a mention in the ticket, so link it by hand from the PR's sidebar if you want it there.
 
 A ticket that takes several PRs gets `(refs #12)` on every PR but the last one, which gets `(closes #12)`. GitHub also accepts `fixes` and `resolves` as synonyms of `closes`; we stick to `refs` and `closes` so the history reads the same everywhere.
 
-## 🏷️ Types and labels
+### 🏷️ Types and labels
 
 Each says one thing, so nothing is said twice:
 
-- **Type**, on an issue: the kind of work. `Feature`, `Bug`, or `Task` for the rest. A PR has no type: its Conventional Commit type says it.
-- **Labels**, on issues and PRs: the topic or the area. Add the ones that fit; a PR takes its ticket's.
+- **Type**, on a ticket: the kind of work. `Feature`, `Bug`, or `Task` for the rest. A PR has no type: its Conventional Commit type says it.
+- **Labels**, on tickets and PRs: the topic or the area. Add the ones that fit; a PR takes its ticket's.
 
 | Label  | Means                                       |
 | ------ | ------------------------------------------- |
@@ -47,15 +91,25 @@ Each says one thing, so nothing is said twice:
 
 GitHub's triage labels (`duplicate`, `question`, `wontfix`...) stay as they are.
 
-## 📦 Dependencies
+## 🛠️ Making a change
 
-Versions are pinned: no `^` or `~`. `pnpm add` saves exact versions, and CI runs `pnpm check:versions` and `pnpm audit --audit-level=high`. GitHub Actions are pinned too, to a commit SHA with the version in a comment, since a tag can be moved. Upgrade on purpose, in its own commit: Dependabot opens one monthly PR for npm packages and one for actions, minor and patch only, at least 7 days after their release; majors are done by hand.
+Set up first with the [quick setup](README.md#-quick-setup) (Node, `pnpm install`). The branch, commit and merge rules live in [repo-git](.claude/rules/repo-git.md), and why in [ADR 0001](docs/adrs/0001-trunk-based-development.md).
 
-## 🗂️ Where things go
+### ✅ Checks
+
+Two commands tell you everything is right:
+
+1. `pnpm lint`: pinned versions, formatting, the architecture diagrams, and in each app ESLint, architecture rules, types and the OpenAPI file. If it fails on formatting, `pnpm format` fixes it.
+2. `pnpm test`: every test level of every app. The API's need Docker.
+
+Run both at the root: it is what the pre-commit hook (`pnpm lint`) and CI run. While you work on one app you can run the same two from its folder, which is faster but skips what is repo-wide: the formatting of the root docs, pinned versions and the diagrams. The hook comes with `pnpm install`.
+
+### 🗂️ Where things go
 
 - Code conventions: the rules in [.claude/rules/](.claude/rules/index.md).
 - Decisions: a numbered ADR, repo-wide or inside the app: see [docs/adrs/index.md](docs/adrs/index.md).
 - Docs are part of the change: update them in the same PR.
+- Dependencies: exact versions, no `^` or `~` (`pnpm lint` checks it), and actions pinned to a commit SHA. Dependabot opens the upgrades; majors are done by hand.
 
 ## 📄 License
 

@@ -42,18 +42,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - name: Node and pinned versions
-        run: pnpm check:node && pnpm check:versions
-      - name: Formatting
-        run: pnpm format:check
-      - name: Lint (formatting, ESLint, architecture, types)
-        run: pnpm -r --if-present lint
-      - name: Build
-        run: pnpm -r --if-present build
-      - name: OpenAPI is up to date
-        run: pnpm --filter @xantar/api openapi:check
-      - name: Architecture diagrams are valid
-        run: pnpm docs:diagrams:check
+      - name: Lint (versions, formatting, ESLint, architecture, types, OpenAPI, diagrams)
+        run: pnpm lint
 
   tests:
     name: Tests / ${{ matrix.level }}
