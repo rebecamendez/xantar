@@ -129,7 +129,7 @@ describe('ReservationsTool over MCP', () => {
               outcome: 'refused',
               'error.type': 'reservation.party_too_large',
               partySize: 99,
-              maxCapacity: 8,
+              maxCapacity: 4,
             },
           ]);
         });
