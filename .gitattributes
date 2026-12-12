@@ -1,2 +1,5 @@
 # Keep LF everywhere: the repo is edited from Windows (WSL) and runs on Linux CI.
 * text=auto eol=lf
+
+# Index files only list other files: collapse their diffs on GitHub so reviews focus on the rest.
+index.md linguist-generated=true
