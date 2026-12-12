@@ -49,4 +49,6 @@ sequenceDiagram
 2. _Another check_
    ✅ _Evidence_
 
+---
+
 _🤖 AI assistance: provider/model and version, or "none"_

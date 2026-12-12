@@ -54,4 +54,6 @@ _If this is an architectural decision, write an ADR instead and link it here._
 - _What is left for another ticket_
 -->
 
+---
+
 _🤖 AI assistance: provider/model and version, or "none"_

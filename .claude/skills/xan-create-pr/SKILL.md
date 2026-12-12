@@ -36,7 +36,7 @@ Run them before pushing and fix what fails:
    - **Warning:** look at the diff for env vars, migrations, breaking changes or an architecture change. Enable the `[!WARNING]` block only if there is something to do or know when it ships, and link the ADR when the architecture changed: it is what to read. Use a full URL on the PR branch, because the ADR may be new in this PR.
    - Keep the optional diagram or screenshot only when it helps.
    - **How to test manually:** only what tests and CI do not cover. Run those checks with the user when you can, and record each with its evidence. Delete the section if everything is automated.
-   - **AI assistance** (the last line): the model running this session and its version.
+   - **AI assistance** (the last line, after a `---` separator): the model running this session and its version.
    - Delete the comments that are left.
 2. Labels: the ticket's, plus the area of each app the diff touches, from the table in [CONTRIBUTING](../../../CONTRIBUTING.md).
 3. Title: a Conventional Commit with its scope, ending in the ticket: `(refs #N)` while the ticket has more work left, `(closes #N)` when this PR finishes it. If unsure which one, ask. See [CONTRIBUTING](../../../CONTRIBUTING.md#-tickets).
