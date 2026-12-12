@@ -129,7 +129,7 @@ Nothing is dropped silently: every merged or discarded finding is listed in the 
 Write it as a colleague would, in English, in two places:
 
 - **The file:** the full report, saved to `.tmp/reviews/<branch or N>.md`, with every `/` of the branch name replaced by `-` (create the folder if it is not there, and ask before overwriting). It is what you open to dig.
-- **The screen:** only what fits in one view, with no detail: the status line, one line per finding (icon, id, `file:line`, a few words) and the path of the file. Add one line starting with "Not checked:" only if something could not be checked. The summary, the fixes, the checklist and the rest stay in the file.
+- **The screen:** only what fits in one view, with no detail: the status line followed by the reviewed commit, one line per finding (icon, id, `file:line`, a few words) and the path of the file. Add one line starting with "Not checked:" only if something could not be checked. The summary, the fixes, the checklist and the rest stay in the file.
 
 The file has these parts, in this order:
 
@@ -151,7 +151,7 @@ The file has these parts, in this order:
 On screen it looks like this (the ids and paths are examples):
 
 ```text
-🔴 Not ready · ❌ 1 blocking · ⚠️ 2 warnings · 💡 1 suggestion
+🔴 Not ready · ❌ 1 blocking · ⚠️ 2 warnings · 💡 1 suggestion · a1b2c3d
 
 1. ❌ repo-api-architecture.no-leaks-in-errors · src/x/x.controller.ts:42 · the refusal tells who owns it
 2. ⚠️ aip-global-git.atomic-commits · a1b2c3d · one commit changes the API and the docs
