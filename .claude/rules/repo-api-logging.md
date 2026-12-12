@@ -21,10 +21,10 @@ How the API logs: one wide event per request, with a stable message and data in 
 
 ### What we log
 
-- [MUST] write one wide event per HTTP request and per MCP tool call, when it ends, named after the action in business words, the same as the endpoint's `summary` or the tool's `title`. The incoming line is the only `debug` one. { repo-api-logging.wide-event }
+- [MUST] write one wide event per HTTP request and per MCP tool call, when it ends, named after the action in business words, the same as the endpoint's `summary` or the tool's `title`. The only `debug` lines are the incoming one and a use case's steps. { repo-api-logging.wide-event }
 - [MUST] pick the level of the wide event by outcome: `info` for 2xx and 3xx, `warn` for 4xx, `error` for 5xx and unexpected errors. { repo-api-logging.level-by-outcome }
 - [MUST] put `outcome` (`ok` for 2xx and 3xx, `refused` for 4xx, `failed` for 5xx and unexpected errors), `durationMs` and, when someone is authenticated, `actorKind` (`user` or `service_account`) and `actorId` (their id only) in every wide event. { repo-api-logging.wide-event-fields }
-- [MUST] log nothing inside a use case: it returns what is worth logging, and the entry point adds it to the wide event. { repo-api-logging.use-cases-silent }
+- [MUST] in a use case, log only through the `DebugLogger` port and only at `debug`, for a step worth seeing when debugging. Never `info`, `warn` or `error`: how the request ended is the wide event's job, and what is worth keeping goes there, added by the entry point. { repo-api-logging.use-cases-debug-only }
 - [MUST] keep personal data out of logs: only known, non-personal fields, the request body only at `debug` and redacted, never a response body. { repo-api-logging.personal-data }
 - [SHOULD] keep extra events rare and at `debug`, for a retry, a fallback or a controlled error in the middle of a request. Use `warn` or `error` in one only for a particular case worth seeing in production: they may feed an observability platform later. Otherwise put it in the wide event as a field. Outside a request, use the fitting level. { repo-api-logging.extra-logs }
 
