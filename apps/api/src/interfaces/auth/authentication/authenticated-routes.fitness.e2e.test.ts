@@ -1,9 +1,9 @@
-import type { INestApplication } from '@nestjs/common';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { CASA_XANTAR } from '#test/fixtures/casa-xantar.js';
 import { controllersOf } from '#test/support/controllers.js';
 import { useTestApp } from '#test/support/e2e.js';
+import { label, type ServedRoute, servedRoutes } from '#test/support/routes.js';
 
 import { AppModule } from '../../../app.module.js';
 
@@ -12,41 +12,8 @@ import { AppModule } from '../../../app.module.js';
 /** Adding a public route is a deliberate decision: list it here. */
 const PUBLIC_ROUTES = ['GET /health'];
 
-/** `fetch` cannot send the first three, and HEAD has no body to read a code from. An `@All()` route lists them all. */
-const UNCHECKABLE_METHODS = ['CONNECT', 'TRACE', 'TRACK', 'HEAD'];
-
 /** Internal to @nestjs/authentication. */
 const AUTHENTICATION_METADATA = 'authentication:route';
-
-interface ServedRoute {
-  readonly method: string;
-  readonly path: string;
-}
-
-interface ExpressRouter {
-  stack: { route?: { path: string; methods: Record<string, boolean> } }[];
-}
-
-function servedRoutes(app: INestApplication): ServedRoute[] {
-  const express = app.getHttpAdapter().getInstance() as { router?: ExpressRouter; _router?: ExpressRouter };
-  const router = express.router ?? express._router;
-  if (!router) throw new Error('Cannot read the Express router');
-
-  return router.stack
-    .flatMap((layer) =>
-      layer.route
-        ? Object.keys(layer.route.methods).map((method) => ({
-            method: method.toUpperCase(),
-            path: layer.route?.path ?? '',
-          }))
-        : [],
-    )
-    .filter((route) => !UNCHECKABLE_METHODS.includes(route.method));
-}
-
-function label(route: ServedRoute): string {
-  return `${route.method} ${route.path}`;
-}
 
 describe('Every HTTP route', () => {
   const api = useTestApp();

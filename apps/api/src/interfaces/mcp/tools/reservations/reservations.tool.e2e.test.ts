@@ -74,6 +74,28 @@ describe('ReservationsTool over MCP', () => {
         });
       });
 
+      describe('when a customer books and the call ends', () => {
+        it('should write one wide event with who booked and the reservation (result)', async () => {
+          api.logs.clear();
+
+          const result = await book({ ...saturdayDinner, date: '2026-12-26' });
+
+          const { id } = result.structuredContent as { id: string };
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'info',
+              msg: 'Book a table',
+              outcome: 'ok',
+              actorKind: 'user',
+              actorId: ANA.userId,
+              reservationId: id,
+              'mcp.method.name': 'tools/call',
+              'gen_ai.tool.name': 'create_reservation',
+            },
+          ]);
+        });
+      });
+
       describe('when a service account books on behalf of a customer', () => {
         it('should book it (result)', async () => {
           const result = await book(

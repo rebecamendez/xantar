@@ -4,6 +4,7 @@ import { connectMcpClient } from '@nestjs/mcp/testing';
 import { afterAll, beforeAll, expect } from 'vitest';
 
 import type { PrismaService } from '../../src/shared/infrastructure/postgres/prisma.service.js';
+import type { TestLogs } from './logs.js';
 import { startTestApp, type TestApp, type TestAppOptions } from './test-app.js';
 import { startDatabaseContainer, type TestDatabase } from './testcontainers.setup.js';
 
@@ -26,6 +27,7 @@ export interface E2eApp {
   readonly app: INestApplication;
   readonly prisma: PrismaService;
   readonly serviceAccountKey: string;
+  readonly logs: TestLogs;
   request(method: string, path: string, options?: RequestOptions): Promise<Response>;
   get(path: string, options?: RequestOptions): Promise<Response>;
   post(path: string, body: unknown, options?: RequestOptions): Promise<Response>;
@@ -91,6 +93,9 @@ export function useTestApp(options: E2eOptions = {}): E2eApp {
     },
     get serviceAccountKey(): string {
       return started().serviceAccountKey;
+    },
+    get logs(): TestLogs {
+      return started().logs;
     },
     request,
     get: (path, requestOptions) => request('GET', path, requestOptions),

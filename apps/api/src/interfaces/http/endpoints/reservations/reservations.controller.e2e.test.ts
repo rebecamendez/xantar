@@ -73,6 +73,28 @@ describe('ReservationsController over HTTP', () => {
         });
       });
 
+      describe('when a customer books and the request ends', () => {
+        it('should write one wide event with who booked and the reservation (201 Created)', async () => {
+          api.logs.clear();
+
+          const response = await book({ ...saturdayDinner, date: '2026-12-26' });
+
+          const { id } = (await response.json()) as { id: string };
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'info',
+              msg: 'Book a table',
+              outcome: 'ok',
+              actorKind: 'user',
+              actorId: ANA.userId,
+              reservationId: id,
+              'http.route': '/restaurants/:restaurantId/reservations',
+              'http.response.status_code': 201,
+            },
+          ]);
+        });
+      });
+
       describe('when a service account books on behalf of a customer', () => {
         it('should book it (201 Created)', async () => {
           const response = await book(

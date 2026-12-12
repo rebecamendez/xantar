@@ -4,13 +4,16 @@ import { Test } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { setupApiDocs } from '../../src/interfaces/http/openapi/openapi.js';
 import { Clock } from '../../src/shared/domain/clock.js';
+import { LOG_DESTINATION } from '../../src/shared/infrastructure/logging/log-destination.js';
 import { newServiceAccountKey, TEST_JWT } from './credentials.js';
+import { TestLogs } from './logs.js';
 
 export interface TestApp {
   app: INestApplication;
   baseUrl: string;
   /** A working service account API key: `Authorization: Bearer <key>`. */
   serviceAccountKey: string;
+  logs: TestLogs;
 }
 
 export interface TestAppOptions {
@@ -34,7 +37,10 @@ export async function startTestApp(options: TestAppOptions): Promise<TestApp> {
   if (options.apiDocsEnabled === undefined) delete process.env['API_DOCS_ENABLED'];
   else process.env['API_DOCS_ENABLED'] = String(options.apiDocsEnabled);
 
-  let builder = Test.createTestingModule({ imports: [AppModule] });
+  const logs = new TestLogs();
+  let builder = Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(LOG_DESTINATION)
+    .useValue(logs);
   if (options.now) {
     const frozen = Temporal.Instant.from(options.now);
     builder = builder.overrideProvider(Clock).useValue({ now: () => frozen } satisfies Clock);
@@ -46,5 +52,5 @@ export async function startTestApp(options: TestAppOptions): Promise<TestApp> {
   setupApiDocs(app);
   await app.listen(0);
 
-  return { app, baseUrl: await app.getUrl(), serviceAccountKey: serviceAccount.key };
+  return { app, baseUrl: await app.getUrl(), serviceAccountKey: serviceAccount.key, logs };
 }
