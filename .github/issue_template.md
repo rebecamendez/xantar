@@ -2,8 +2,6 @@
 
 ## 📝 Context
 
-- 🤖 **AI assistance:** _provider/model and version, or "none"_
-
 <!-- The problem to solve or what we want to do. A user story works well. -->
 
 As a _who_, I want _what_, so that _why_.
@@ -55,3 +53,5 @@ _If this is an architectural decision, write an ADR instead and link it here._
 
 - _What is left for another ticket_
 -->
+
+_🤖 AI assistance: provider/model and version, or "none"_

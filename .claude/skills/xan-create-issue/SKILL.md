@@ -26,7 +26,7 @@ Never invent details. If something is unknown, ask, or leave the optional block 
 ## 3. Fill the template
 
 1. Write the title in plain language, a few words, not as a Conventional Commit (that is the PR's title).
-2. Replace every `_placeholder_` with real content. For `AI assistance`, use the model running this session and its version.
+2. Replace every `_placeholder_` with real content. For the `AI assistance` line at the end, use the model running this session and its version.
 3. Uncomment only the optional blocks that have content, and delete the comments that are left.
 4. Write the title and the body in English, whatever language the user speaks. Follow the issue and PR rules in [repo-docs](../../rules/repo-docs.md): extremely concise, business language, bullets, no technical detail unless strictly needed.
 5. Pick the type (`Feature`, `Bug` or `Task`) and the labels that fit, as [CONTRIBUTING](../../../CONTRIBUTING.md) explains: the type is the kind of work, the labels the topic or area. No label if none fits.

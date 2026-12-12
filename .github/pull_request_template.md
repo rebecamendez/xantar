@@ -5,7 +5,6 @@
 ## 📝 Context
 
 - 🎫 **Ticket:** _Closes #N or Refs #N, or "none"_
-- 🤖 **AI assistance:** _provider/model and version, or "none"_
 
 <!-- What was done and why, one line each. Business outcome first. -->
 
@@ -49,3 +48,5 @@ sequenceDiagram
    ✅ _Evidence_
 2. _Another check_
    ✅ _Evidence_
+
+_🤖 AI assistance: provider/model and version, or "none"_
