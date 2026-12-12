@@ -70,7 +70,7 @@ The first one is a fitness function: it calls every route Express serves without
 
 Another fitness function, `interfaces/http/responses/success-response.fitness.e2e.test.ts`, fails on any HTTP handler that does not declare its response schema, so none skips response validation.
 
-Fitness functions are named `*.fitness.e2e.test.ts`, and `pnpm arch:fitness` runs all of them together with the architecture rules (`lint:arch`). They also run inside `pnpm test:e2e`, so it is a shortcut, not an extra check.
+A fitness function is a test of any level, named `<what>.fitness.<level>.test.ts`. `pnpm arch:fitness` runs all of them together with the architecture rules (`lint:arch`). CI already runs them, in the test level of each one and in `lint`, so the command is a shortcut, not an extra check.
 
 ## Golden samples
 
