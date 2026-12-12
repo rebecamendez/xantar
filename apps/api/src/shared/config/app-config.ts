@@ -8,6 +8,9 @@ export interface ServiceAccountKey {
   readonly name: string;
 }
 
+const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
 const serviceAccountKey = z
   .string()
   .transform((entry) => entry.split(':').map((part) => part.trim()))
@@ -27,6 +30,8 @@ const envSchema = z.object({
     .pipe(z.array(serviceAccountKey)),
   API_DOCS_ENABLED: z.stringbool().default(false),
   RESPONSE_VALIDATION_ENABLED: z.stringbool().default(true),
+  LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+  LOG_PRETTY: z.stringbool().default(false),
 });
 
 /** Parsed once at startup, so the app refuses to boot with an invalid env. */
@@ -37,6 +42,8 @@ export class AppConfig {
   public readonly serviceAccountKeys: readonly ServiceAccountKey[];
   public readonly apiDocsEnabled: boolean;
   public readonly responseValidationEnabled: boolean;
+  public readonly logLevel: LogLevel;
+  public readonly logPretty: boolean;
 
   constructor(env: NodeJS.ProcessEnv) {
     const parsed = envSchema.parse(env);
@@ -46,5 +53,7 @@ export class AppConfig {
     this.serviceAccountKeys = parsed.SERVICE_ACCOUNT_KEYS;
     this.apiDocsEnabled = parsed.API_DOCS_ENABLED;
     this.responseValidationEnabled = parsed.RESPONSE_VALIDATION_ENABLED;
+    this.logLevel = parsed.LOG_LEVEL;
+    this.logPretty = parsed.LOG_PRETTY;
   }
 }

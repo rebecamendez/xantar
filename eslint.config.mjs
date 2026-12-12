@@ -78,6 +78,25 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-unsafe-type-assertion': 'error' },
   },
 
+  // repo-api-logging.typed-logger: Pino is imported only by the typed logger, so swapping it touches one folder.
+  {
+    files: ['**/src/**/*.ts'],
+    ignores: ['**/src/shared/infrastructure/logging/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['pino', 'pino/*', 'pino-*', 'nestjs-pino'],
+              message: 'Log through TypedLogger (src/shared/infrastructure/logging), never Pino directly.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // CLI scripts talk to the terminal.
   { files: ['**/scripts/**'], rules: { 'no-console': 'off' } },
 

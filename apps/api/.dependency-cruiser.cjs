@@ -73,6 +73,16 @@ module.exports = {
       from: { pathNot: ['^src/modules/[^/]+/infrastructure/postgres/', '^src/shared/'] },
       to: { path: '^src/shared/infrastructure/postgres/' },
     },
+    // Logging: the repo-api-logging rules
+    {
+      name: 'repo-api-logging.use-cases-debug-only',
+      comment:
+        'Domain and application log only through the DebugLogger port in the shared domain, never the typed logger or Pino.',
+      severity: 'error',
+      from: { path: '^src/modules/[^/]+/(domain|application)/' },
+      // pnpm resolves to node_modules/.pnpm/<pkg>/node_modules/pino/, so no ^ anchor.
+      to: { path: ['^src/shared/infrastructure/logging/', 'node_modules/pino/'] },
+    },
     // Packages: what package.json declares
     {
       name: 'not-to-dev-dep',

@@ -35,3 +35,23 @@ describe('Unexpected errors over HTTP', () => {
     });
   });
 });
+
+describe('Validation errors over HTTP', () => {
+  const api = useTestApp();
+
+  describe('given a body that breaks the schema', () => {
+    it('should write the wide event with error.type validation (400 Bad Request)', async () => {
+      const token = userToken({
+        sub: ANA.userId,
+        customerId: ANA.id,
+        memberships: [{ restaurantId: CASA_XANTAR.id, role: 'customer' }],
+      });
+      api.logs.clear();
+
+      const response = await api.post(`/restaurants/${CASA_XANTAR.id}/reservations`, { partySize: 0 }, { token });
+
+      expect(response.status).toBe(400);
+      expect(api.logs.wideEvents()).toMatchObject([{ level: 'warn', outcome: 'refused', 'error.type': 'validation' }]);
+    });
+  });
+});

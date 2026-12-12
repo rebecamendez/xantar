@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { Clock } from '../../../../shared/domain/clock.js';
+import { DebugLogger } from '../../../../shared/domain/debug-logger.js';
 import { IdGenerator } from '../../../../shared/domain/id-generator.js';
 import { toRestaurantTime } from '../../domain/bookable-restaurant.js';
 import { assertMayActFor } from '../../domain/policies/booking-ownership.policy.js';
@@ -25,6 +26,7 @@ export class CreateReservationUseCase {
     private readonly noShowHistory: NoShowHistoryPort,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
+    private readonly log: DebugLogger,
   ) {}
 
   public async execute(command: CreateReservationCommand): Promise<CreateReservationResult> {
@@ -50,6 +52,7 @@ export class CreateReservationUseCase {
       zone: command.zone,
       busyTableIds: new Set(overlapping.map((reservation) => reservation.tableId)),
     });
+    this.log.debug('Table chosen', { tableId: table.id });
 
     const reservation = Reservation.create({
       id: this.ids.next(),

@@ -1,19 +1,28 @@
-import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { type MiddlewareConsumer, Module, type NestModule, StandardSchemaValidationPipe } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 
 import { ReservationsModule } from '../../modules/reservations/reservations.module.js';
 import { HealthController } from './endpoints/health/health.controller.js';
 import { ReservationsController } from './endpoints/reservations/reservations.controller.js';
 import { ProblemDetailsFilter } from './errors/problem-details.filter.js';
+import { ActionNameGuard } from './logging/action-name.guard.js';
+import { RequestContextMiddleware } from './logging/request-context.middleware.js';
+import { WideEventFieldsInterceptor } from './logging/wide-event-fields.interceptor.js';
 import { ResponseValidationInterceptor } from './responses/response-validation.interceptor.js';
 
 @Module({
   imports: [ReservationsModule],
   controllers: [HealthController, ReservationsController],
   providers: [
+    { provide: APP_GUARD, useClass: ActionNameGuard },
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: ResponseValidationInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: WideEventFieldsInterceptor },
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
   ],
 })
-export class HttpInterfaceModule {}
+export class HttpInterfaceModule implements NestModule {
+  public configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(RequestContextMiddleware).forRoutes('*');
+  }
+}

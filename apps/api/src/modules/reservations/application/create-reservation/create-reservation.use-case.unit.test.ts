@@ -6,6 +6,7 @@ import { bookableRestaurant } from '#test/fixtures/bookable-restaurant.fixture.j
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER, VOICE_AGENT, XOAN } from '#test/fixtures/casa-xantar.js';
 
 import type { Clock } from '../../../../shared/domain/clock.js';
+import type { DebugLogger } from '../../../../shared/domain/debug-logger.js';
 import type { IdGenerator } from '../../../../shared/domain/id-generator.js';
 import type { NoShowHistoryPort } from '../../domain/ports/no-show-history.port.js';
 import type { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
@@ -53,10 +54,11 @@ describe('create-reservation', { tags: ['acceptance'] }, () => {
   const noShowHistory = mock<NoShowHistoryPort>();
   const clock = mock<Clock>();
   const ids = mock<IdGenerator>();
-  const useCase = new CreateReservationUseCase(reservations, restaurants, noShowHistory, clock, ids);
+  const log = mock<DebugLogger>();
+  const useCase = new CreateReservationUseCase(reservations, restaurants, noShowHistory, clock, ids, log);
 
   beforeEach(() => {
-    [reservations, restaurants, noShowHistory, clock, ids].forEach((port) => {
+    [reservations, restaurants, noShowHistory, clock, ids, log].forEach((port) => {
       mockReset(port);
     });
     clock.now.mockReturnValue(Temporal.Instant.from('2026-12-01T10:00:00Z'));

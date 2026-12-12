@@ -87,8 +87,8 @@ export class PartyTooLargeError extends DomainError {
   public readonly kind = 'rule_violation';
   public readonly code = 'reservation.party_too_large';
 
-  constructor(partySize: number) {
-    super(`No table can seat a party of ${String(partySize)}.`);
+  constructor(partySize: number, maxCapacity: number) {
+    super(`No table can seat a party of ${String(partySize)}.`, { maxCapacity });
   }
 }
 

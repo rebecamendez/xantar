@@ -53,6 +53,14 @@ describe('chooseTable', () => {
           PartyTooLargeError,
         );
       });
+
+      it('should tell the biggest table it could have used, in its zone when it asks for one', () => {
+        const refuse = (zone?: 'terrace'): unknown =>
+          catchError(() => chooseTable({ tables, partySize: PartySize.of(7), zone, busyTableIds: noneBusy }));
+
+        expect(refuse()).toMatchObject({ logFields: { maxCapacity: 6 } });
+        expect(refuse('terrace')).toMatchObject({ logFields: { maxCapacity: 2 } });
+      });
     });
   });
 
@@ -68,3 +76,12 @@ describe('chooseTable', () => {
     });
   });
 });
+
+function catchError(run: () => unknown): unknown {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  return undefined;
+}

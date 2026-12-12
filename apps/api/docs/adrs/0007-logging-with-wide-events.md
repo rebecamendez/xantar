@@ -11,18 +11,19 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
 
 ### Tooling
 
-- **[Pino](https://getpino.io)**, through [`nestjs-pino`](https://github.com/iamolegga/nestjs-pino): JSON to stdout, [`pino-pretty`](https://github.com/pinojs/pino-pretty) locally.
+- **[Pino](https://getpino.io)**: JSON to stdout, [`pino-pretty`](https://github.com/pinojs/pino-pretty) locally. Used directly, not through [`nestjs-pino`](https://github.com/iamolegga/nestjs-pino): the request context and the wide event are ours, so it would add two dependencies and a per-request line we would switch off.
 - **Our own typed logger, the only door to Pino.** Pino takes the fields first and the message after (`log.info({ reservationId }, 'Book a table')`), which reads backwards and lets any field in. Ours takes the message first (`log.info('Book a table', { reservationId })`), accepts only known, non-personal fields, and adds the request context to every line. Nobody imports Pino outside it, so swapping it later touches one file.
 
 ### What we log
 
-- **One wide event per request**, HTTP or MCP tool call: one line written when it ends, with everything known by then. Its level comes from the outcome (below), never `debug`. The only `debug` line of a request is the one written when it arrives. Use cases log nothing: they return what is worth logging, and the entry point adds it to the event.
+- **One wide event per request**, HTTP or MCP tool call: one line written when it ends, with everything known by then. Its level comes from the outcome (below), never `debug`. A request also writes `debug` lines: the one when it arrives, and the steps a use case chooses to log through a port that only writes `debug`. What is worth keeping after the request ends, a use case returns and the entry point adds it to the event.
 - **Level by outcome** for the wide event: 2xx and 3xx `info`, 4xx `warn`, 5xx and unexpected errors `error`.
 - **What the wide event carries**, besides the message and the level:
   - `outcome`: `ok` for 2xx and 3xx, `refused` for 4xx, `failed` for 5xx and unexpected errors. The same split as the level, readable without knowing status codes.
   - `actorKind` and `actorId`: who called, a `user` or a `service_account`, and their id, nothing else about them. Both are left out when nobody is authenticated.
   - `durationMs`: how long the request took.
-  - The route or tool, the status and the business ids the use case returns, named as in "Field names" below.
+  - `error.type`: the `code` of the refusal (`reservation.party_too_large`), so a business rejection says which rule, or `validation` when the body breaks its schema. A domain error may carry `logFields` that explain it (`maxCapacity`), copied to the event by the entry point.
+  - The route or tool, the status, what the caller asked that explains the outcome (`partySize`) and the business ids the use case returns, named as in "Field names" below.
 
   ```json
   {
@@ -56,7 +57,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
 
   `trace` and `fatal` are not used: the uncaught-error handler logs at `error` before exit.
 
-- **`LOG_LEVEL` sets the minimum level**, `debug` for now. When we deploy it should be `info`, so `debug` stays off in production.
+- **`LOG_LEVEL` sets the minimum level**, `info` by default, so `debug` stays off in production. Set `debug` locally to see each request come in.
 - **Bodies and personal data:** the request body only at `debug` and redacted, never the response body. `redact` hides auth headers, cookies and personal fields as a safety net.
 
 ### How we log
@@ -75,7 +76,7 @@ Logs exist to answer what happened to a request, for whom and how it ended. The 
 A rule nobody checks drifts, so the implementation brings checks like the ones we already have for auth and responses ([architecture-testing.md](../architecture-testing.md)):
 
 - **A fitness function in e2e** (`*.fitness.e2e.test.ts`, run locally with `pnpm arch:fitness`): it walks every HTTP route and MCP tool, calls it, and fails unless it writes exactly one wide event with its action as the message and the fields every event carries. A new endpoint is checked without editing the test.
-- **Lint and dependency rules:** ESLint already forbids `console`, and a new rule will forbid importing Pino outside the typed logger. dependency-cruiser (`lint:arch`) will fail when the domain or application layers import the logger, so use cases stay silent.
+- **Lint and dependency rules:** ESLint already forbids `console`, and a new rule will forbid importing Pino outside the typed logger. dependency-cruiser (`lint:arch`) fails when the domain or application layers import the typed logger or Pino: they log only through the `DebugLogger` port, which writes `debug` and nothing else.
 
 How all of these fit together is in [Keeping the architecture true](../architecture-code.md#keeping-the-architecture-true).
 

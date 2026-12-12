@@ -73,6 +73,31 @@ describe('ReservationsController over HTTP', () => {
         });
       });
 
+      describe('when a customer books and the request ends', () => {
+        it('should write one wide event with who booked and the reservation (201 Created)', async () => {
+          api.logs.clear();
+
+          const response = await book({ ...saturdayDinner, date: '2026-12-26' });
+
+          const { id } = (await response.json()) as { id: string };
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'info',
+              msg: 'Book a table',
+              outcome: 'ok',
+              actorKind: 'user',
+              actorId: ANA.userId,
+              reservationId: id,
+              customerId: ANA.id,
+              partySize: 2,
+              reservationDate: '2026-12-26',
+              'http.route': '/restaurants/:restaurantId/reservations',
+              'http.response.status_code': 201,
+            },
+          ]);
+        });
+      });
+
       describe('when a service account books on behalf of a customer', () => {
         it('should book it (201 Created)', async () => {
           const response = await book(
@@ -110,6 +135,22 @@ describe('ReservationsController over HTTP', () => {
           const response = await book({ ...saturdayDinner, time: '18:00' });
 
           await expectProblem(response, 422, 'reservation.outside_open_shift');
+        });
+
+        it('should write the wide event with the rule and what was asked (422 Unprocessable Content)', async () => {
+          api.logs.clear();
+
+          await book({ ...saturdayDinner, time: '18:00' });
+
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'warn',
+              outcome: 'refused',
+              'error.type': 'reservation.outside_open_shift',
+              partySize: 2,
+              reservationTime: '18:00',
+            },
+          ]);
         });
       });
 

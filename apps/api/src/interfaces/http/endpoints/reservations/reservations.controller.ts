@@ -15,6 +15,7 @@ import type { Request } from 'express';
 
 import type { CreateReservationCommand } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '../../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { WideEventFields } from '../../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
 import { type Principal, toActor } from '../../../auth/authentication/principal.js';
 import { JwtUserProvider } from '../../../auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '../../../auth/authentication/providers/service-account-key.provider.js';
@@ -43,6 +44,18 @@ export class ReservationsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
+  @WideEventFields({
+    request: {
+      schema: createReservationRequest,
+      fields: (request) => ({
+        customerId: request.customerId,
+        partySize: request.partySize,
+        reservationDate: request.date,
+        reservationTime: request.time,
+      }),
+    },
+    response: (response: CreateReservationResponse) => ({ reservationId: response.id }),
+  })
   @ApiOperation({ summary: 'Book a table' })
   @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
   @ApiSuccessResponse(HttpStatus.CREATED, createReservationResponse, 'The table is booked.')

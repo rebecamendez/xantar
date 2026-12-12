@@ -12,10 +12,11 @@ export interface TableAssignmentInput {
 
 /** The smallest free table that fits; ties go to the lowest code (T2 before T10). Tables are never combined. */
 export function chooseTable({ tables, partySize, zone, busyTableIds }: TableAssignmentInput): BookableTable {
-  const fitting = tables.filter(
-    (table) => (zone === undefined || table.zone === zone) && table.capacity >= partySize.value,
-  );
-  if (fitting.length === 0) throw new PartyTooLargeError(partySize.value);
+  const inZone = tables.filter((table) => zone === undefined || table.zone === zone);
+  const fitting = inZone.filter((table) => table.capacity >= partySize.value);
+  if (fitting.length === 0) {
+    throw new PartyTooLargeError(partySize.value, Math.max(0, ...inZone.map((table) => table.capacity)));
+  }
 
   const [smallestFree] = fitting
     .filter((table) => !busyTableIds.has(table.id))

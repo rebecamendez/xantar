@@ -74,6 +74,31 @@ describe('ReservationsTool over MCP', () => {
         });
       });
 
+      describe('when a customer books and the call ends', () => {
+        it('should write one wide event with who booked and the reservation (result)', async () => {
+          api.logs.clear();
+
+          const result = await book({ ...saturdayDinner, date: '2026-12-26' });
+
+          const { id } = result.structuredContent as { id: string };
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'info',
+              msg: 'Book a table',
+              outcome: 'ok',
+              actorKind: 'user',
+              actorId: ANA.userId,
+              reservationId: id,
+              customerId: ANA.id,
+              partySize: 2,
+              reservationDate: '2026-12-26',
+              'mcp.method.name': 'tools/call',
+              'gen_ai.tool.name': 'create_reservation',
+            },
+          ]);
+        });
+      });
+
       describe('when a service account books on behalf of a customer', () => {
         it('should book it (result)', async () => {
           const result = await book(
@@ -91,6 +116,22 @@ describe('ReservationsTool over MCP', () => {
           const result = await book({ ...saturdayDinner, partySize: 99 });
 
           expectToolError(result, 'reservation.party_too_large');
+        });
+
+        it('should write the wide event with the rule and the party size (tool error)', async () => {
+          api.logs.clear();
+
+          await book({ ...saturdayDinner, partySize: 99 });
+
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'warn',
+              outcome: 'refused',
+              'error.type': 'reservation.party_too_large',
+              partySize: 99,
+              maxCapacity: 4,
+            },
+          ]);
         });
       });
 

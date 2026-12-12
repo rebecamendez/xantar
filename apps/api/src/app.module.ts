@@ -6,6 +6,7 @@ import { McpInterfaceModule } from './interfaces/mcp/mcp-interface.module.js';
 import { SharedModule } from './shared/shared.module.js';
 
 @Module({
-  imports: [SharedModule, AuthModule, HttpInterfaceModule, McpInterfaceModule],
+  // The logging guards go before AuthModule's, so a refused request is named too.
+  imports: [SharedModule, HttpInterfaceModule, McpInterfaceModule, AuthModule],
 })
 export class AppModule {}
