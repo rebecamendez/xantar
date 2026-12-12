@@ -303,9 +303,36 @@ Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`
 
 ## Logging
 
-One wide event per request, written by the entry point when the request ends. Use cases log nothing: they return what is worth logging. The decision and its reasons are in [API ADR 0007](adrs/0007-logging-with-wide-events.md), and what to follow when you write code is [repo-api-logging](../../../.claude/rules/repo-api-logging.md).
+One wide event per request, written when the request ends. Use cases may log a step at `debug`, through the `DebugLogger` port. What is worth keeping after the request they return, and the entry point declares it. The decision and its reasons are in [API ADR 0007](adrs/0007-logging-with-wide-events.md), and what to follow when you write code is [repo-api-logging](../../../.claude/rules/repo-api-logging.md).
 
-The logger is not built yet. This section will get its golden sample when it is.
+```mermaid
+sequenceDiagram
+    participant M as Middleware (HTTP)
+    participant G as Guard
+    participant E as Entry point
+    participant U as Use case
+    M->>M: open the request context (requestId, trace_id)
+    G->>G: name the event after the summary or title
+    E->>U: execute(command)
+    U->>U: log.debug(a step), optional
+    U-->>E: result
+    E-->>M: response
+    M->>M: the request ends: write the wide event
+```
+
+- **Typed logger** ([typed-logger.ts](../src/shared/infrastructure/logging/typed-logger.ts)): the only door to Pino. Message first, known fields only (listed in [log-fields.ts](../src/shared/domain/log-fields.ts)), `requestId` and `trace_id` on every line.
+- **`DebugLogger`** ([debug-logger.ts](../src/shared/domain/debug-logger.ts)): what a use case injects. It can only write `debug`, so how a request ended stays the wide event's job.
+- **HTTP**: a [middleware](../src/interfaces/http/logging/request-context.middleware.ts) opens the context and writes the event when the response closes. A [guard](../src/interfaces/http/logging/action-name.guard.ts) names it after the endpoint's `summary`, so a refused request is named too.
+- **MCP**: a [guard](../src/interfaces/mcp/logging/tool-call-name.guard.ts) opens the event and names it after the tool's `title`. An [interceptor](../src/interfaces/mcp/logging/tool-call-event.interceptor.ts) writes it when the tool answers, and `ToolErrorFilter` when it fails. `/mcp` itself writes an event only when it refuses a request, as `MCP request`: each tool call writes its own.
+
+The golden sample is the entry point of booking a table. It declares which fields of the response go into the event, and its body does not log ([controller](../src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)):
+
+```ts
+@WideEventFields((response: CreateReservationResponse) => ({ reservationId: response.id }))
+public async create(...): Promise<CreateReservationResponse> { ... }
+```
+
+The rest of the event (route, status, outcome, duration, who called) is added for you. An unexpected error goes in as `err`, with its type and stack frames but never its message, and the caller gets a bare `500`. What an event looks like is in the [ADR](adrs/0007-logging-with-wide-events.md#what-we-log).
 
 ## Persistence
 
@@ -363,12 +390,12 @@ The rules are in [repo-api-persistence](../../../.claude/rules/repo-api-persiste
 
 A rule nobody checks drifts, so each one has a tool that fails the build:
 
-| Tool               | Checks                                                           | Command                     |
-| ------------------ | ---------------------------------------------------------------- | --------------------------- |
-| ESLint             | One file's syntax and habits: no `console`, no `Date.now()`      | `pnpm lint`                 |
-| dependency-cruiser | Who may import whom: layers, module boundaries, where Prisma is  | `pnpm lint:arch`, in `lint` |
-| Fitness functions  | A rule across the whole running app, such as every route or tool | `pnpm arch:fitness`         |
+| Tool               | Checks                                                                                        | Command                     |
+| ------------------ | --------------------------------------------------------------------------------------------- | --------------------------- |
+| ESLint             | One file's syntax and habits: no `console`, no `Date.now()`, no Pino outside the typed logger | `pnpm lint`                 |
+| dependency-cruiser | Who may import whom: layers, module boundaries, where Prisma is, no logger in use cases       | `pnpm lint:arch`, in `lint` |
+| Fitness functions  | A rule across the whole running app, such as every route or tool                              | `pnpm arch:fitness`         |
 
-A **fitness function** is a test that walks everything of a kind instead of naming each one, so a new endpoint is covered without editing it. Name it `<what>.fitness.<level>.test.ts`. Today: [authenticated-routes](../src/interfaces/auth/authentication/authenticated-routes.fitness.e2e.test.ts) and [success-response](../src/interfaces/http/responses/success-response.fitness.e2e.test.ts).
+A **fitness function** is a test that walks everything of a kind instead of naming each one, so a new endpoint is covered without editing it. Name it `<what>.fitness.<level>.test.ts`.
 
 Locally, `pnpm arch:fitness` runs `lint:arch` and every fitness test together. In CI there is no such step: the rules run in the lint job and each fitness test in its own test level, so the command is a shortcut, not an extra check.
