@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import type { {{Pascal}}Command, {{Pascal}}Result } from './{{kebab}}.command.js';
+import type { {{Pascal}}{{Kind}}, {{Pascal}}Result } from './{{kebab}}.{{kind}}.js';
 
 @Injectable()
 export class {{Pascal}}UseCase {
-  public execute(command: {{Pascal}}Command): Promise<{{Pascal}}Result> {
-    return Promise.resolve({ id: command.restaurantId });
+  public execute({{kind}}: {{Pascal}}{{Kind}}): Promise<{{Pascal}}Result> {
+    return Promise.resolve({ id: {{kind}}.restaurantId });
   }
 }

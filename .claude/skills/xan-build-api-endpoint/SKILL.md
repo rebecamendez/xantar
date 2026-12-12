@@ -13,6 +13,17 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It ta
 2. Read the rules for what you will touch: [repo-api-architecture](../../rules/repo-api-architecture.md), [repo-api-testing](../../rules/repo-api-testing.md), [repo-api-logging](../../rules/repo-api-logging.md) and [repo-code](../../rules/repo-code.md). The shape to copy is the golden sample in [architecture-code](../../../apps/api/docs/architecture-code.md#golden-samples-layer-by-layer).
 3. Decide whether the ticket adds an endpoint or changes one. A change has no script: start from the files that name it (`grep` its use case, its tool name and its route), change them in the same order as below, and update the `.md`, its table of checks and `openapi.yaml`.
 4. If you are on `main`, update it (`git pull --ff-only`) and branch off it: `feat/...` or `fix/...` ([repo-git](../../rules/repo-git.md)).
+5. Ask every doubt now, in one message, before writing anything, and wait for the answers. Unless the user said `auto`, these are the doubts to look for:
+
+   - A decision no ADR covers, such as a new dependency, a pattern or a boundary between modules. If the user agrees, write the ADR yourself, in [docs/adrs](../../../docs/adrs/index.md) or [apps/api/docs/adrs](../../../apps/api/docs/adrs/index.md), and link it in the PR's warning.
+   - Anything new that NestJS or a library the repo already uses provides. Use the standard feature, as the golden sample does, and no custom mapping, hardcoded value or workaround. If you think the standard one does not fit, say why and ask first.
+   - Which channels a use case has, when the ticket does not say. Not every use case is an endpoint or a tool, and a tool puts the operation within reach of any model with a token.
+   - Who may call it, when no method of the access policy fits, and opening a route or tool to anonymous callers.
+   - What a refusal reveals: whether a caller who is refused learns that the thing exists (a 403 does, a 404 does not).
+   - Anything the ticket's criteria do not decide and you would have to guess.
+   - A change to the architecture docs ([architecture-system](../../../docs/architecture-system.md), [architecture-code](../../../apps/api/docs/architecture-code.md)) or to the testing strategy ([architecture-testing](../../../apps/api/docs/architecture-testing.md)).
+
+   If a doubt only shows up while writing, stop and ask it then.
 
 ## 2. Stage `code`
 
@@ -20,17 +31,9 @@ Build the use case, its HTTP controller and MCP tool, their DTOs and their tests
 
 Done when every acceptance criterion of the ticket has a test and the code that satisfies it.
 
-**Ask before** you decide or change something the repo has written down, and wait for the answer, unless the user said `auto`:
-
-- A decision no ADR covers, such as a new dependency, a pattern or a boundary between modules. If the user agrees, write the ADR yourself, in [docs/adrs](../../../docs/adrs/index.md) or [apps/api/docs/adrs](../../../apps/api/docs/adrs/index.md), and link it in the PR's warning.
-- Anything new that NestJS or a library the repo already uses provides. Use the standard feature, as the golden sample does, and no custom mapping, hardcoded value or workaround. If you think the standard one does not fit, say why and ask first.
-- Which channels a use case has, when the ticket does not say. Not every use case is an endpoint or a tool, and a tool puts the operation within reach of any model with a token.
-- Opening a route or tool to anonymous callers, or loosening who may call one.
-- A change to the architecture docs ([architecture-system](../../../docs/architecture-system.md), [architecture-code](../../../apps/api/docs/architecture-code.md)) or to the testing strategy ([architecture-testing](../../../apps/api/docs/architecture-testing.md)).
-
 ### 2.1 Scaffold
 
-Run `pnpm dev:new-endpoint --module <module> --name <kebab-name> --channels <channels>` in `apps/api`, adding `--method <METHOD> --path <path>` when the channels include `http`. The channels are `http`, `mcp`, `http,mcp`, or `internal` for a use case only other modules call. They come from the ticket, and the script fails without them. It writes the new files from templates, refuses to overwrite one, and prints the e2e blocks to paste into the tests of each channel.
+Run `pnpm dev:new-endpoint --module <module> --name <kebab-name> --kind <kind> --channels <channels>` in `apps/api`, adding `--method <METHOD> --path <path>` when the channels include `http`. The kind is `query` for a use case that only reads and `command` for one that changes state. The channels are `http`, `mcp`, `http,mcp`, or `internal` for a use case only other modules call. They come from the ticket, and the script fails without them. It writes the new files from templates, refuses to overwrite one, and prints the e2e blocks to paste into the tests of each channel.
 
 ### 2.2 Docs
 
@@ -40,14 +43,15 @@ Complete the use case's `.md` and add its row to [modules.md](../../../apps/api/
 
 The controller method and the tool method, for the channels the use case has. Copy them from the golden sample ([controller](../../../apps/api/src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../../../apps/api/src/interfaces/mcp/tools/reservations/reservations.tool.ts)): they are real, tested code, so they have no template. Add a new controller or tool to its interface module only if the module has none yet. The [interfaces tables](../../../apps/api/docs/architecture-code.md#interfaces-the-entry-point) say what to look for in each piece. Then:
 
-- Declare who may call it with the access policy that fits, as the golden sample does. If no method of the policy fits, ask before adding one: it decides who may call. Roles are checked in the interface and rules that depend on data go in the domain ([repo-api-auth](../../rules/repo-api-auth.md)). Nothing for an `internal` use case.
+- Declare who may call it with the access policy that fits, as the golden sample does. If no method of the policy fits, stop and ask before adding one. Roles are checked in the interface and rules that depend on data go in the domain ([repo-api-auth](../../rules/repo-api-auth.md)). Nothing for an `internal` use case.
 - Every response DTO exports a `toResponse`: when the controller or tool already imports one, alias the new one (`toResponse as toPingResponse`).
+- A DTO never imports the domain: if a response needs one of its values, such as the reservation statuses, re-export it from the `.command.ts` or `.query.ts`, as [create-reservation.command.ts](../../../apps/api/src/modules/reservations/application/create-reservation/create-reservation.command.ts) does. A read has no request DTO over HTTP, so the script does not write one.
 - Fill in the DTOs the script wrote: the HTTP ones carry `.meta()`, the MCP ones `.describe()` on every field.
 - Paste the e2e blocks the script printed and replace their placeholder assertions with the ticket's scenarios ([repo-api-testing](../../rules/repo-api-testing.md) sets the naming).
 
 ### 2.4 Application
 
-Replace the placeholder use case and its test with the real ones. The use case only orchestrates (load, policies, save, result): see [Application](../../../apps/api/docs/architecture-code.md#application-one-folder-per-use-case). One `it` per acceptance criterion, with the `acceptance` tag. A read is a `.query.ts`, not a command. Register the use case in the module's `providers` and `exports`, as [reservations.module.ts](../../../apps/api/src/modules/reservations/reservations.module.ts) does.
+Replace the placeholder use case and its test with the real ones. The use case only orchestrates (load, policies, save, result): see [Application](../../../apps/api/docs/architecture-code.md#application-one-folder-per-use-case). One `it` per acceptance criterion, with the `acceptance` tag. Register the use case in the module's `providers` and `exports`, as [reservations.module.ts](../../../apps/api/src/modules/reservations/reservations.module.ts) does.
 
 ### 2.5 Domain
 

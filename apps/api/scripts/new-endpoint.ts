@@ -10,21 +10,25 @@ const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const API = join(SCRIPTS, '..');
 
 export type Channel = 'http' | 'mcp';
+export type Kind = 'command' | 'query';
 
 interface Target {
   /** The channel it belongs to. A target with none is always written. */
   readonly channel?: Channel;
+  /** A read has no body, so it has no request DTO over HTTP. */
+  readonly unlessRead?: boolean;
   readonly template: string;
-  readonly path: (name: string, module: string) => string;
+  readonly path: (name: string, module: string, kind: Kind) => string;
 }
 
 const TARGETS: readonly Target[] = [
-  { template: 'command.ts', path: (n, m) => `src/modules/${m}/application/${n}/${n}.command.ts` },
+  { template: 'input.ts', path: (n, m, k) => `src/modules/${m}/application/${n}/${n}.${k}.ts` },
   { template: 'use-case.ts', path: (n, m) => `src/modules/${m}/application/${n}/${n}.use-case.ts` },
   { template: 'use-case.unit.test.ts', path: (n, m) => `src/modules/${m}/application/${n}/${n}.use-case.unit.test.ts` },
   { template: 'use-case.md', path: (n, m) => `src/modules/${m}/application/${n}/${n}.use-case.md` },
   {
     channel: 'http',
+    unlessRead: true,
     template: 'http-request.ts',
     path: (n, m) => `src/interfaces/http/endpoints/${m}/dtos/${n}.request.ts`,
   },
@@ -50,6 +54,8 @@ export interface Route {
   readonly method: string;
   readonly path: string;
 }
+
+const EXAMPLE_ID = '01900000-0000-7000-8000-000000000a01';
 
 const STATUS_TEXT: Record<number, string> = { 200: 'OK', 201: 'Created', 204: 'No Content' };
 
@@ -81,19 +87,38 @@ function readTemplate(template: string): string {
   return readFileSync(join(SCRIPTS, 'templates', 'endpoint', `${template}.tpl`), 'utf8');
 }
 
-export async function renderEndpoint(
-  name: string,
-  module: string,
-  channels: readonly Channel[],
-): Promise<RenderedFile[]> {
-  const values = { ...namesOf(name, module), entryPoints: entryPointsOf(name, channels) };
+export interface EndpointOptions {
+  readonly name: string;
+  readonly module: string;
+  readonly kind: Kind;
+  readonly channels: readonly Channel[];
+  readonly method?: string;
+}
+
+export async function renderEndpoint({
+  name,
+  module,
+  kind,
+  channels,
+  method,
+}: EndpointOptions): Promise<RenderedFile[]> {
+  const values = {
+    ...namesOf(name, module),
+    kind,
+    Kind: capitalize(kind),
+    entryPoints: entryPointsOf(name, channels),
+  };
+  const isRead = method?.toUpperCase() === 'GET';
+  const targets = TARGETS.filter(
+    ({ channel, unlessRead }) => (!channel || channels.includes(channel)) && !(unlessRead && isRead),
+  );
 
   return Promise.all(
-    TARGETS.filter(({ channel }) => !channel || channels.includes(channel)).map(async ({ template, path }) => {
-      const filepath = join(API, path(name, module));
+    targets.map(async ({ template, path }) => {
+      const filepath = join(API, path(name, module, kind));
       const content = fill(template, readTemplate(template), values);
       return {
-        path: path(name, module),
+        path: path(name, module, kind),
         content: await format(content, { ...(await resolveConfig(filepath)), filepath }),
       };
     }),
@@ -109,6 +134,11 @@ function entryPointsOf(name: string, channels: readonly Channel[]): string {
   return points.length > 0 ? points.join(' and ') : 'none: only other modules call it';
 }
 
+/** The path parameters the e2e test does not already have: only `restaurantId` is in every one. */
+function pathParamsOf(path: string): string[] {
+  return [...path.matchAll(/:(\w+)/g)].map((match) => match[1] ?? '').filter((param) => param !== 'restaurantId');
+}
+
 /** The blocks to paste inside the e2e test of each channel's controller or tool, which already exist. */
 export function renderE2eBlocks(
   name: string,
@@ -122,6 +152,9 @@ export function renderE2eBlocks(
     method: route.method,
     path: route.path,
     pathTemplate: route.path.replaceAll(/:(\w+)/g, '${$1}'),
+    pathParams: pathParamsOf(route.path)
+      .map((param) => `const ${param} = '${EXAMPLE_ID}';`)
+      .join('\n    '),
     requestOptions: route.method === 'GET' ? '{ token: anaToken }' : '{ body: {}, token: anaToken }',
     status: String(status),
     statusText: STATUS_TEXT[status] ?? '',
@@ -129,6 +162,11 @@ export function renderE2eBlocks(
   return Object.fromEntries(
     channels.map((channel) => [channel, fill(`${channel}-e2e.ts`, readTemplate(`${channel}-e2e.ts`), values)]),
   );
+}
+
+export function parseKind(value: string): Kind {
+  if (value !== 'command' && value !== 'query') throw new Error('--kind must be command or query');
+  return value;
 }
 
 export function parseChannels(value: string): Channel[] {
@@ -150,22 +188,30 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     options: {
       module: { type: 'string' },
       name: { type: 'string' },
+      kind: { type: 'string' },
       channels: { type: 'string' },
       method: { type: 'string' },
       path: { type: 'string' },
     },
   });
-  if (!values.module || !values.name || !values.channels) {
+  if (!values.module || !values.name || !values.kind || !values.channels) {
     throw new Error(
-      'Usage: pnpm dev:new-endpoint --module <module> --name <kebab-name> --channels <http|mcp|http,mcp|internal> [--method POST --path /restaurants/:restaurantId/...]',
+      'Usage: pnpm dev:new-endpoint --module <module> --name <kebab-name> --kind <command|query> --channels <http|mcp|http,mcp|internal> [--method POST --path /restaurants/:restaurantId/...]',
     );
   }
+  const kind = parseKind(values.kind);
   const channels = parseChannels(values.channels);
   if (channels.includes('http') && (!values.method || !values.path)) {
     throw new Error('--method and --path are needed with the http channel');
   }
 
-  const files = await renderEndpoint(values.name, values.module, channels);
+  const files = await renderEndpoint({
+    name: values.name,
+    module: values.module,
+    kind,
+    channels,
+    ...(values.method ? { method: values.method } : {}),
+  });
   const existing = files.filter((file) => existsSync(join(API, file.path)));
   if (existing.length > 0) throw new Error(`Already exists: ${existing.map((file) => file.path).join(', ')}`);
 

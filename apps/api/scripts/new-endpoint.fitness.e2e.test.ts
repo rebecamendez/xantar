@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { type Channel, renderE2eBlocks, renderEndpoint } from './new-endpoint.js';
+import { type Channel, type Kind, renderE2eBlocks, renderEndpoint, type Route } from './new-endpoint.js';
 
 const API = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_TIMEOUT = 240_000;
@@ -14,13 +14,30 @@ const CHECK_TIMEOUT = 240_000;
 const MODULE = 'reservations';
 const NAME = 'zz-template-check';
 
-const CHANNEL_SETS: readonly { readonly entry: string; readonly channels: readonly Channel[] }[] = [
-  { entry: 'HTTP and MCP', channels: ['http', 'mcp'] },
-  { entry: 'HTTP only', channels: ['http'] },
-  { entry: 'MCP only', channels: ['mcp'] },
-  { entry: 'no channel', channels: [] },
+interface Case {
+  readonly entry: string;
+  readonly kind: Kind;
+  readonly channels: readonly Channel[];
+  readonly route: Route;
+}
+
+const COLLECTION = '/restaurants/:restaurantId/zz-template-checks';
+const CASES: readonly Case[] = [
+  {
+    entry: 'a command over HTTP and MCP',
+    kind: 'command',
+    channels: ['http', 'mcp'],
+    route: { method: 'POST', path: COLLECTION },
+  },
+  {
+    entry: 'a query over HTTP',
+    kind: 'query',
+    channels: ['http'],
+    route: { method: 'GET', path: `${COLLECTION}/:zzId` },
+  },
+  { entry: 'a query over MCP', kind: 'query', channels: ['mcp'], route: { method: 'GET', path: COLLECTION } },
+  { entry: 'a command with no channel', kind: 'command', channels: [], route: { method: 'POST', path: COLLECTION } },
 ];
-const ROUTE = { method: 'POST', path: '/restaurants/:restaurantId/zz-template-checks' };
 
 /** The e2e tests are one file per controller and per tool, so the blocks are checked inside a file shaped like them. */
 function harness(blocks: string, outer: string): string {
@@ -51,22 +68,22 @@ function run(args: string[]): string {
 }
 
 describe('The endpoint templates', () => {
-  describe.each(CHANNEL_SETS)('given a new use case rendered from them for $entry', ({ channels }) => {
+  describe.each(CASES)('given $entry rendered from them', ({ kind, channels, route }) => {
     describe('when the project is type checked and linted', () => {
       it(
         'should report nothing, so they need no manual fixes',
         async () => {
-          const files = await renderEndpoint(NAME, MODULE, channels);
-          const blocks = renderE2eBlocks(NAME, MODULE, ROUTE, channels);
+          const files = await renderEndpoint({ name: NAME, module: MODULE, kind, channels, method: route.method });
+          const blocks = renderE2eBlocks(NAME, MODULE, route, channels);
           if (blocks.http !== undefined) {
             files.push({
-              path: `src/interfaces/http/endpoints/${MODULE}/${NAME}.e2e.harness.ts`,
+              path: `src/interfaces/http/endpoints/${MODULE}/${NAME}.harness.test.ts`,
               content: harness(blocks.http, 'ZzController over HTTP'),
             });
           }
           if (blocks.mcp !== undefined) {
             files.push({
-              path: `src/interfaces/mcp/tools/${MODULE}/${NAME}.e2e.harness.ts`,
+              path: `src/interfaces/mcp/tools/${MODULE}/${NAME}.harness.test.ts`,
               content: harness(blocks.mcp, 'ZzTool over MCP'),
             });
           }
