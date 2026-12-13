@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { madrid } from '#test/fixtures/bookable-restaurant.fixture.js';
 import { SATURDAY_DINNER } from '#test/fixtures/casa-xantar.js';
 
-import { BookingInThePastError, MisalignedStartTimeError } from '../reservation.errors.js';
-import { assertBookableTime } from './booking-time.policy.js';
+import { MisalignedStartTimeError, ReservationInThePastError } from '../reservation.errors.js';
+import { assertBookableTime } from './reservation-time.policy.js';
 
 const { date } = SATURDAY_DINNER;
 const now = madrid(`${date}T12:00`).toInstant();
@@ -23,7 +23,7 @@ describe('assertBookableTime', () => {
       it('should reject it', () => {
         expect(() => {
           assertBookableTime(madrid(`${date}T11:00`), now, 15);
-        }).toThrow(BookingInThePastError);
+        }).toThrow(ReservationInThePastError);
       });
     });
 
@@ -31,7 +31,7 @@ describe('assertBookableTime', () => {
       it('should reject it', () => {
         expect(() => {
           assertBookableTime(madrid(`${date}T12:00`), now, 15);
-        }).toThrow(BookingInThePastError);
+        }).toThrow(ReservationInThePastError);
       });
     });
 

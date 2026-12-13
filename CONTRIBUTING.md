@@ -101,7 +101,7 @@ Set up first with the [quick setup](README.md#-quick-setup) (Node, `pnpm install
 
 Two commands tell you everything is right:
 
-1. `pnpm lint`: pinned versions, formatting, the architecture diagrams, and in each app ESLint, architecture rules, types and the OpenAPI file. If it fails on formatting, `pnpm format` fixes it.
+1. `pnpm lint`: pinned versions, the words of the glossary, formatting, the architecture diagrams, and in each app ESLint, architecture rules, types and the OpenAPI file. If it fails on formatting, `pnpm format` fixes it.
 2. `pnpm test`: every test level of every app. The API's need Docker, and the web's component and e2e tests need Chromium, which `pnpm install` downloads.
 
 Run both at the root: it is what the pre-commit hook (`pnpm lint`) and CI run. While you work on one app you can run the same two from its folder, which is faster but skips what is repo-wide: the formatting of the root docs, pinned versions and the diagrams. The hook comes with `pnpm install`.

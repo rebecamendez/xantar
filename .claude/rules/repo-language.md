@@ -11,5 +11,5 @@ This file does not copy either list: each stays the single source ([repo-docs.si
 
 ## Rules
 
-- [MUST] use the words of the glossary in the code, the tests, the API and the docs, with no synonyms: "booking" or "client" instead of reservation or customer is a bug. { repo-language.one-word }
+- [MUST] use the words of the glossary in the code, the tests, the API and the docs, with no synonyms: "booking" or "guest" instead of reservation or customer is a bug. The glossary's "Not" column lists them, and `pnpm lint` fails on them. Checked by `scripts/check-language.mjs`. { repo-language.one-word }
 - [MUST] define a new business term in the glossary in the same change that first uses it. { repo-language.define-new }

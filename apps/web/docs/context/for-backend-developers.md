@@ -25,7 +25,7 @@ Just the words this doc uses:
 - **Component:** a function that returns what to show, written in JSX (HTML inside TypeScript). `BookTableForm` is one.
 - **Props:** the arguments of a component. **State:** a value it remembers. When state changes, React calls the function again and updates the screen. That is a **render**.
 - **Hook:** a function whose name starts with `use` that a component calls to get something: state, the token, an answer from the API. `useBookTable` is ours. A hook may only be called while a component renders, never inside an `if` or a callback.
-- **Query and mutation** (TanStack Query): a query reads from the API and the library keeps the answer, with its loading and error flags; a mutation writes (booking a table is one).
+- **Query and mutation** (TanStack Query): a query reads from the API and the library keeps the answer, with its loading and error flags; a mutation writes (creating a reservation is one).
 - **Form:** React Hook Form holds the fields, and Zod checks them with the schema the API contract gives.
 - **React Compiler:** it caches work between renders by itself, so we never write `useMemo` or `useCallback`.
 

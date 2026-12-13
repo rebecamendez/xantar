@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ANA, VOICE_AGENT, XOAN } from '#test/fixtures/casa-xantar.js';
 
 import { NotYourReservationError } from '../reservation.errors.js';
-import { assertMayActFor } from './booking-ownership.policy.js';
+import { assertMayActFor } from './reservation-ownership.policy.js';
 
 describe('assertMayActFor', () => {
   describe('given a customer', () => {

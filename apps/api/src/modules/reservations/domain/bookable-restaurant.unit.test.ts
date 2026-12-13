@@ -4,7 +4,7 @@ import { bookableRestaurant } from '#test/fixtures/bookable-restaurant.fixture.j
 import { SATURDAY_DINNER } from '#test/fixtures/casa-xantar.js';
 
 import { toRestaurantTime } from './bookable-restaurant.js';
-import { InvalidBookingTimeError } from './reservation.errors.js';
+import { InvalidReservationTimeError } from './reservation.errors.js';
 
 describe('toRestaurantTime', () => {
   const restaurant = bookableRestaurant();
@@ -30,7 +30,7 @@ describe('toRestaurantTime', () => {
         ['2026-12-12', '25:00'],
         ['12/12/2026', '21:00'],
       ])('should reject %s %s', (date, time) => {
-        expect(() => toRestaurantTime(restaurant, date, time)).toThrow(InvalidBookingTimeError);
+        expect(() => toRestaurantTime(restaurant, date, time)).toThrow(InvalidReservationTimeError);
       });
     });
   });

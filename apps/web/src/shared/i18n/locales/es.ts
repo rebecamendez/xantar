@@ -27,7 +27,7 @@ export const es = {
   'error.code.reservation.customer_not_found': 'No encontramos tu ficha de cliente.',
   'error.code.reservation.not_yours': 'Esa reserva es de otra persona.',
   'error.code.reservation.invalid_party_size': 'El número de comensales no es válido.',
-  'error.code.reservation.invalid_booking_time': 'La fecha o la hora no son válidas.',
+  'error.code.reservation.invalid_time': 'La fecha o la hora no son válidas.',
   'error.code.reservation.in_the_past': 'Esa hora ya ha pasado.',
   'error.code.reservation.misaligned_start_time': 'Elige una hora a cuartos (13:00, 13:15...).',
   'error.code.reservation.outside_open_shift': 'El restaurante está cerrado a esa hora.',

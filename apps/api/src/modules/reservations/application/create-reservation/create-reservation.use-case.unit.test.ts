@@ -12,15 +12,15 @@ import type { NoShowHistoryPort } from '../../domain/ports/no-show-history.port.
 import type { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
 import type { RestaurantCatalogPort } from '../../domain/ports/restaurant-catalog.port.js';
 import {
-  BookingInThePastError,
   CustomerBlockedError,
   CustomerNotFoundError,
-  InvalidBookingTimeError,
+  InvalidReservationTimeError,
   MisalignedStartTimeError,
   NoTableAvailableError,
   NotYourReservationError,
   OutsideOpenShiftError,
   PartyTooLargeError,
+  ReservationInThePastError,
   RestaurantNotFoundError,
 } from '../../domain/reservation.errors.js';
 import { Reservation } from '../../domain/reservation.js';
@@ -92,8 +92,8 @@ describe('create-reservation', { tags: ['acceptance'] }, () => {
     return call[0];
   }
 
-  async function expectRefused(booking: Promise<unknown>, error: new (...args: never[]) => Error): Promise<void> {
-    await expect(booking).rejects.toThrow(error);
+  async function expectRefused(attempt: Promise<unknown>, error: new (...args: never[]) => Error): Promise<void> {
+    await expect(attempt).rejects.toThrow(error);
     expect(reservations.save.mock.calls).toHaveLength(0);
   }
 
@@ -156,7 +156,7 @@ describe('create-reservation', { tags: ['acceptance'] }, () => {
 
     describe('when the requested time has already passed', () => {
       it('should refuse it', async () => {
-        await expectRefused(book({ date: '2026-11-28' }), BookingInThePastError);
+        await expectRefused(book({ date: '2026-11-28' }), ReservationInThePastError);
       });
     });
 
@@ -168,7 +168,7 @@ describe('create-reservation', { tags: ['acceptance'] }, () => {
 
     describe('when the requested date does not exist', () => {
       it('should refuse it', async () => {
-        await expectRefused(book({ date: '2026-02-30' }), InvalidBookingTimeError);
+        await expectRefused(book({ date: '2026-02-30' }), InvalidReservationTimeError);
       });
     });
 
