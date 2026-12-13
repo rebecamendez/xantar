@@ -30,10 +30,10 @@ _Xantar_ is Galician for "lunch". Several restaurants share one system:
 
 ## 🧩 Parts of the system
 
-| Part        | Folder                         | What it is                                                                                                            |
-| ----------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| **API**     | [apps/api](apps/api/README.md) | NestJS backend with HTTP and MCP entry points                                                                         |
-| **Web app** | [apps/web](apps/web/README.md) | React + Vite frontend, to book a table, with its [brand guidelines and design system](apps/web/docs/design-system.md) |
+| Part        | Folder                         | What it is                                                                                                           |
+| ----------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **API**     | [apps/api](apps/api/README.md) | NestJS backend with HTTP and MCP entry points                                                                        |
+| **Web app** | [apps/web](apps/web/README.md) | React + Vite frontend, to book a table, with its [visual identity and design system](apps/web/docs/design-system.md) |
 
 ## 🚀 Quick setup
 
