@@ -12,7 +12,7 @@ paths:
 
 ## Context
 
-The design system lives in Storybook: see [its welcome page](../../apps/web/src/shared/ui/docs/welcome.mdx) and [Architecture: Code](../../apps/web/docs/architecture-code.md#design-system).
+The design system lives in Storybook: see [its welcome page](../../apps/web/src/shared/ui/docs/welcome.mdx), [how we design](../../apps/web/docs/design-system.md) and [Architecture: Code](../../apps/web/docs/architecture-code.md#design-system).
 
 - Decided in [Web ADR 0002](../../apps/web/docs/adrs/0002-error-messages-live-in-the-web.md)
 
