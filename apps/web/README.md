@@ -57,5 +57,5 @@ pnpm readme:illustration  # redraws the README's hearth scene from its story (St
 ## 🗺️ Where to find things
 
 - Web docs: architecture, testing and ADRs, from [docs/index.md](docs/index.md).
-- Web AI rules: the `repo-web-*` files in [.claude/rules](../../.claude/rules/index.md).
 - The design system: [Storybook](http://localhost:6006) with `pnpm storybook`, and at `/storybook` of the built app. Every screen is built from it ([repo-web-ui.only-the-design-system](../../.claude/rules/repo-web-ui.md)), and how we design it is in [design-system.md](docs/design-system.md).
+- Web AI rules: the `repo-web-*` files in [.claude/rules](../../.claude/rules/index.md).
