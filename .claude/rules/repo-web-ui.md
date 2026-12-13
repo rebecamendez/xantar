@@ -21,12 +21,12 @@ The design system lives in Storybook: see [its welcome page](../../apps/web/src/
 ### Components and styles
 
 - [MUST] build every screen only with the components of the design system (`shared/ui`) and its tokens. Something missing is added to the design system first, with its story, never made on the spot in a feature, a page or `app/`. ESLint rejects a raw `<button>`, `<input>`, `<select>` or `<textarea>` outside the atoms. Checked by ESLint. { repo-web-ui.only-the-design-system }
-- [MUST] style with tokens (`bg-primary`, `text-muted-foreground`), never a raw color, size or font. A new token goes in `src/shared/ui/theme.css` with a light and a dark value. { repo-web-ui.tokens }
+- [MUST] style with tokens (`bg-primary`, `text-muted-foreground`), never a raw color, size or font. A new token goes in `src/shared/ui/theme.css` with a light and a dark value, or in `illustration.css` next to it if only a drawing uses it. { repo-web-ui.tokens }
 - [MUST] put a component in the first of these that fits: a feature's `ui/` if it knows the business, a page if it is a whole route, `app/` if only the shell uses it (the layout and its navigation), `shared/ui/molecules/` if it is built from other components, else `shared/ui/atoms/`. { repo-web-ui.where }
-- [MUST] start a new atom from shadcn (`pnpm dlx shadcn@latest add <name>`), then fit it to the repo: explicit return types, our own `cn`, tokens only. { repo-web-ui.start-from-shadcn }
+- [MUST] start a new atom from shadcn (`pnpm dlx shadcn@latest add <name>`), then fit it to the repo: explicit return types, our own `cn`, tokens only. A brand piece (the logo, a drawing, a pattern) has no shadcn version: it comes from the design document instead. { repo-web-ui.start-from-shadcn }
 - [MUST] take plain props in a component (`{ value, label }`), never a type from the API. { repo-web-ui.own-props }
 - [MUST] give every shared component a story titled `Components/<Group>/<Name>`, with one story per variant. { repo-web-ui.stories }
-- [SHOULD] add a component to `shared/ui` only when a feature needs it twice. { repo-web-ui.few-and-small }
+- [SHOULD] add a component to `shared/ui` only when a feature needs it twice. A brand piece lives there even when one screen uses it, so Storybook shows the whole identity. { repo-web-ui.few-and-small }
 
 ### Text and languages
 
