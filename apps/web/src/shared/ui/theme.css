@@ -119,4 +119,13 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
+
+  /* A link in text keeps the color around it; a button or the logo drops the underline. */
+  a {
+    @apply font-semibold underline underline-offset-2;
+  }
+
+  h1 {
+    @apply font-display text-3xl;
+  }
 }

@@ -8,7 +8,7 @@ export function SiteFooter(): React.JSX.Element {
     <footer className="overflow-hidden bg-primary-strong px-6 pt-12 text-sm text-primary-foreground">
       <p>
         {t('footer.note')}{' '}
-        <a href={REPOSITORY_URL} target="_blank" rel="noreferrer" className="font-semibold underline">
+        <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
           {t('notice.code')}
         </a>
       </p>

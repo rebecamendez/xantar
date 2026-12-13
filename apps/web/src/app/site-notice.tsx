@@ -12,7 +12,7 @@ export function SiteNotice(): React.JSX.Element {
     >
       <strong>{t('notice.title')}</strong>
       <span>{t('notice.text')}</span>
-      <a href={REPOSITORY_URL} target="_blank" rel="noreferrer" className="font-semibold underline">
+      <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
         {t('notice.code')}
       </a>
     </aside>
