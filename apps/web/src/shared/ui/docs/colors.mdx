@@ -1,12 +1,26 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-import { ColorTokens } from './tokens';
+import { BrandColors, ColorTokens } from './tokens';
 
 <Meta title="Design System/Colors" />
 
 # Colors
 
-Five brand colors, Barro, Amarillo melado, Barro cocido, Pan and Crema, and roles made from them: on a screen you pick a role for what it does, never a color. Each token holds its light and its dark value; the theme follows the system. Both are shown side by side, and the brand name after each use is the light one.
+## Brand colors
+
+Five colors, the same in light and dark. They are the palette: a component never uses them directly.
+
+<BrandColors />
+
+## Roles
+
+On a screen you pick a role for what it does, never a color. Each role starts from a brand color, sometimes as it is and sometimes lighter or darker: the "from Pan" on each card says which one.
+
+Why variants, and not just the five colors:
+
+- **Contrast.** Text needs to stand out from its background and a field's border needs to be seen, so some roles are the brand color made darker or lighter until they pass.
+- **Dark mode.** A cream background cannot be reused on dark, so each role has two values, one per theme. Each swatch shows the **light** one on the left and the **dark** one on the right. The theme follows the system.
+- **States.** A hovered button, a quiet block and a disabled control each need their own shade, and they are all kept in one place.
 
 <ColorTokens />
 

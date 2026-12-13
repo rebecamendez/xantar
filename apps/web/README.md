@@ -40,7 +40,7 @@ pnpm test:e2e home.e2e    # only the files whose path matches (here, home.e2e.te
 pnpm test:e2e --ui        # debug: a window to run, replay and inspect each step
 EVIDENCE=1 pnpm test:e2e  # 🎬 records video, screenshot and trace of every test, to attach to a ticket
 
-pnpm storybook            # the design system, on localhost:6006
+pnpm storybook            # the design system, on localhost:6006 (alias: pnpm ds)
 pnpm build                # production build and Storybook, in dist/
 pnpm gen:api              # regenerates the API client from the OpenAPI file
 pnpm arch:fitness         # architecture rules and fitness functions, in one go

@@ -28,6 +28,7 @@ export function ThemeToggle(): React.JSX.Element {
   return (
     <Button
       variant="outline"
+      size="sm"
       onClick={() => {
         document.documentElement.dataset['theme'] = next;
         setForcedTheme(next);

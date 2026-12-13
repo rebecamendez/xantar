@@ -1,11 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** What every page shares: the header, with the navigation. */
+/** What every page shares: the header, with the logo, the languages and the navigation. */
 export class AppPage {
-  private readonly nav: Locator;
+  private readonly header: Locator;
 
   constructor(private readonly page: Page) {
-    this.nav = page.getByRole('banner').getByRole('navigation');
+    this.header = page.getByRole('banner');
   }
 
   public async open(path = '/'): Promise<void> {
@@ -13,7 +13,11 @@ export class AppPage {
   }
 
   public async goHome(): Promise<void> {
-    await this.nav.getByRole('link', { name: 'Home' }).click();
+    await this.header.getByRole('link', { name: 'Xantar' }).click();
+  }
+
+  public async chooseLanguage(name: 'ES' | 'EN'): Promise<void> {
+    await this.header.getByRole('button', { name }).click();
   }
 
   /** Makes the API see a token it refuses, whatever the web holds. */

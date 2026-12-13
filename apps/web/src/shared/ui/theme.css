@@ -4,25 +4,35 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(oklch(96% 0.02 80), oklch(26% 0.045 40));
+  /* The five brand colors. Components never use them: they use the roles below, which are made from them. */
+  --brand-barro: oklch(46% 0.12 40);
+  --brand-melado: oklch(76% 0.13 75);
+  --brand-barro-cocido: oklch(36% 0.09 36);
+  --brand-pan: oklch(92% 0.035 75);
+  --brand-crema: oklch(96% 0.02 80);
+
+  --background: light-dark(var(--brand-crema), oklch(26% 0.045 40));
   --foreground: light-dark(oklch(24% 0.03 45), oklch(94% 0.02 80));
   --card: light-dark(oklch(99% 0.006 80), oklch(32% 0.05 40));
   --card-foreground: var(--foreground);
-  --muted: light-dark(oklch(92% 0.035 75), oklch(32% 0.05 40));
+  --muted: light-dark(var(--brand-pan), oklch(32% 0.05 40));
   --muted-foreground: light-dark(oklch(40% 0.035 50), oklch(76% 0.03 70));
   --border: light-dark(oklch(84% 0.03 65), oklch(42% 0.05 40));
   --input: light-dark(oklch(60% 0.035 60), oklch(60% 0.05 45));
-  --primary: light-dark(oklch(46% 0.12 40), oklch(68% 0.12 45));
+  --primary: light-dark(var(--brand-barro), oklch(68% 0.12 45));
   --primary-foreground: light-dark(oklch(99% 0.006 80), oklch(26% 0.045 40));
-  --primary-strong: light-dark(oklch(36% 0.09 36), oklch(80% 0.13 78));
+  --primary-strong: light-dark(var(--brand-barro-cocido), oklch(80% 0.13 78));
   --ring: var(--primary);
-  --highlight: light-dark(oklch(76% 0.13 75), oklch(80% 0.13 78));
+  --highlight: light-dark(var(--brand-melado), oklch(80% 0.13 78));
   --accent: light-dark(oklch(90% 0.07 80), oklch(42% 0.05 40));
   --accent-foreground: light-dark(oklch(36% 0.09 36), oklch(94% 0.02 80));
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --destructive: var(--primary-strong);
-  --radius-control: 0.5rem;
+  --disabled: light-dark(oklch(62% 0.02 60), oklch(58% 0.025 55));
+  --radius-control: 0.75rem;
+  /* The footer's large name: decoration, so softer than the text, but with the 3:1 that large text needs. */
+  --wordmark: color-mix(in oklch, var(--primary-foreground) 60%, transparent);
 
   /* The logo's pot: brand colors and the illustration's shades, only for it. In dark, the version of the design document. */
   --logo-rim: light-dark(oklch(36% 0.09 36), oklch(94% 0.02 80));
@@ -59,6 +69,8 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-destructive: var(--destructive);
+  --color-disabled: var(--disabled);
+  --color-wordmark: var(--wordmark);
   --radius-control: var(--radius-control);
   /* Work Sans for everything people read and fill in; Fraunces for the voice: titles, the headline and the motto. */
   --font-sans: 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif;

@@ -1,86 +1,116 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+const BRAND_COLORS = [
+  ['brand-barro', 'Barro', 'The main color: actions and links'],
+  ['brand-melado', 'Amarillo melado', 'The accent: warmth and highlights'],
+  ['brand-barro-cocido', 'Barro cocido', 'Text and depth'],
+  ['brand-pan', 'Pan', 'Quiet blocks and lines'],
+  ['brand-crema', 'Crema', 'The page background'],
+] as const;
 
-const COLOR_TOKENS = [
-  ['background', 'Page background · Crema'],
-  ['foreground', 'Text · from Barro cocido'],
-  ['card', 'Cards and forms · from Crema'],
-  ['muted', 'Quiet blocks · Pan'],
-  ['muted-foreground', 'Secondary text · from Barro cocido'],
-  ['border', 'Cards and dividers, decorative · from Pan'],
-  ['input', 'Form field borders, 3:1 · from Pan'],
-  ['ring', 'Focus outline · Barro'],
-  ['primary', 'Main actions, links · Barro'],
-  ['primary-foreground', 'Text on primary'],
-  ['primary-strong', 'Hover on primary · Barro cocido'],
-  ['highlight', 'Accents · Amarillo melado'],
-  ['accent', 'Hovered and selected items · from Melado'],
-  ['accent-foreground', 'Text on accent'],
-  ['popover', 'Floating panels, as card'],
-  ['popover-foreground', 'Text on floating panels'],
-  ['destructive', 'Errors, with an icon and text · Barro cocido'],
+const COLOR_GROUPS = [
+  [
+    'Surfaces',
+    [
+      ['background', 'Page background · Crema'],
+      ['card', 'Cards and forms · from Crema'],
+      ['popover', 'Floating panels · same as card'],
+      ['muted', 'Quiet blocks · Pan'],
+      ['accent', 'Hovered and selected items · from Melado'],
+    ],
+  ],
+  [
+    'Text',
+    [
+      ['foreground', 'Text · from Barro cocido'],
+      ['muted-foreground', 'Secondary text · from Barro cocido'],
+      ['primary-foreground', 'Text on primary'],
+      ['accent-foreground', 'Text on accent'],
+      ['popover-foreground', 'Text on floating panels · same as foreground'],
+    ],
+  ],
+  [
+    'Lines',
+    [
+      ['border', 'Cards and dividers, decorative · from Pan'],
+      ['input', 'Form field borders, 3:1 · from Pan'],
+      ['ring', 'Focus outline · same as primary'],
+    ],
+  ],
+  [
+    'Actions and states',
+    [
+      ['primary', 'Main actions, links · Barro'],
+      ['primary-strong', 'Hover on primary · Barro cocido'],
+      ['highlight', 'Accents · Amarillo melado'],
+      ['destructive', 'Errors, with an icon and text · same as primary-strong'],
+      ['disabled', 'Text and border of what cannot be used · from Pan'],
+    ],
+  ],
 ] as const;
 
 const TEXT_SIZES = [
-  ['text-xs', 'Captions'],
-  ['text-sm', 'Labels, buttons, helper text'],
-  ['text-base', 'Body'],
-  ['text-lg', 'Brand and section titles'],
-  ['text-2xl', 'Page titles'],
+  ['text-xs', 'font-sans', 'Group labels in a list'],
+  ['text-sm', 'font-sans', 'Form labels, small buttons, notices'],
+  ['text-base', 'font-sans', 'Body, buttons and fields'],
+  ['text-3xl', 'font-display', 'Page titles and the logo in the header'],
 ] as const;
 
-const RADII = [['control', 'Buttons and inputs']] as const;
+const RADII = [
+  ['control', 'var(--radius-control)', 'Fields and selects'],
+  ['full', '999px', 'Buttons and chips'],
+] as const;
 
-function Swatch({ token, usage }: { readonly token: string; readonly usage: string }): React.JSX.Element {
-  // Read the color the browser resolved for this theme: the variable itself holds both, as light-dark().
-  const ref = useRef<HTMLDivElement>(null);
-  const [value, setValue] = useState('');
-  useEffect(() => {
-    if (ref.current) setValue(getComputedStyle(ref.current).backgroundColor);
-  }, []);
+/** Half the swatch is the light value and half the dark one, each read from the CSS: this page cannot drift from theme.css. */
+function ColorCard({ token, usage }: { readonly token: string; readonly usage: string }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-3 py-2">
-      <div
-        ref={ref}
-        className="h-10 w-16 rounded-control border border-border"
-        style={{ backgroundColor: `var(--${token})` }}
-      />
-      <div className="text-sm">
-        <div className="font-medium">
-          bg-{token} <span className="text-muted-foreground">/ --{token}</span>
-        </div>
-        <div className="text-muted-foreground">
-          {usage} · {value}
-        </div>
+    <div className="overflow-hidden rounded-control border border-border bg-card">
+      <div className="flex h-16">
+        {(['light', 'dark'] as const).map((theme) => (
+          <div
+            key={theme}
+            data-theme={theme}
+            className="flex-1 border-border first:border-r"
+            style={{ backgroundColor: `var(--${token})` }}
+          />
+        ))}
+      </div>
+      <div className="p-3 text-sm">
+        <div className="font-semibold">{token}</div>
+        <div className="text-muted-foreground">{usage}</div>
+        <code className="mt-1 block text-xs text-muted-foreground">bg-{token}</code>
       </div>
     </div>
   );
 }
 
-function ThemePanel({
-  theme,
-  children,
-}: {
-  readonly theme: 'light' | 'dark';
-  readonly children: ReactNode;
-}): React.JSX.Element {
+export function BrandColors(): React.JSX.Element {
   return (
-    <div data-theme={theme} className="flex-1 rounded-control border border-border bg-background p-4 text-foreground">
-      <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">{theme}</div>
-      {children}
+    <div className="sb-unstyled grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
+      {BRAND_COLORS.map(([token, name, usage]) => (
+        <div key={token} className="overflow-hidden rounded-control border border-border bg-card">
+          <div className="h-24" style={{ backgroundColor: `var(--${token})` }} />
+          <div className="p-3 text-sm">
+            <div className="font-display text-lg">{name}</div>
+            <div className="text-muted-foreground">{usage}</div>
+            <code className="mt-1 block text-xs text-muted-foreground">--{token}</code>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-/** Every swatch reads its value from the CSS, so this page cannot drift from theme.css. */
 export function ColorTokens(): React.JSX.Element {
   return (
-    <div className="flex gap-4">
-      {(['light', 'dark'] as const).map((theme) => (
-        <ThemePanel key={theme} theme={theme}>
-          {COLOR_TOKENS.map(([token, usage]) => (
-            <Swatch key={token} token={token} usage={usage} />
-          ))}
-        </ThemePanel>
+    <div className="sb-unstyled flex flex-col gap-8">
+      {COLOR_GROUPS.map(([group, tokens]) => (
+        <section key={group}>
+          <h3 className="mb-3 font-display text-xl">{group}</h3>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
+            {tokens.map(([token, usage]) => (
+              <ColorCard key={token} token={token} usage={usage} />
+            ))}
+          </div>
+        </section>
       ))}
     </div>
   );
@@ -88,11 +118,11 @@ export function ColorTokens(): React.JSX.Element {
 
 export function TypeScale(): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-3 font-sans">
-      {TEXT_SIZES.map(([cls, usage]) => (
+    <div className="sb-unstyled flex flex-col gap-3">
+      {TEXT_SIZES.map(([cls, family, usage]) => (
         <div key={cls} className="flex items-baseline gap-4 border-b border-border pb-2">
           <code className="w-24 shrink-0 text-xs text-muted-foreground">{cls}</code>
-          <span className={cls}>The quick brown fox books a table for two</span>
+          <span className={`${family} ${cls}`}>Book a table for two</span>
           <span className="ml-auto text-xs text-muted-foreground">{usage}</span>
         </div>
       ))}
@@ -122,12 +152,9 @@ export function TypeFamilies(): React.JSX.Element {
 export function RadiusTokens(): React.JSX.Element {
   return (
     <div className="flex gap-6">
-      {RADII.map(([name, usage]) => (
+      {RADII.map(([name, radius, usage]) => (
         <div key={name} className="text-sm">
-          <div
-            className="mb-2 h-16 w-24 border border-border bg-primary"
-            style={{ borderRadius: `var(--radius-${name})` }}
-          />
+          <div className="mb-2 h-16 w-40 border border-border bg-primary" style={{ borderRadius: radius }} />
           <div className="font-medium">rounded-{name}</div>
           <div className="text-muted-foreground">{usage}</div>
         </div>

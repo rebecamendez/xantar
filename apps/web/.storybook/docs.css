@@ -3,3 +3,21 @@
   list-style: decimal;
   padding-inline-start: 1.5rem;
 }
+
+/* Docs pages are a reference, always in the light theme: the dark one is shown inside them, side by side. */
+html:has(.sbdocs-wrapper) {
+  color-scheme: light;
+}
+
+html:has(.sbdocs-wrapper) body,
+html:has(.sbdocs-wrapper) .sbdocs-wrapper,
+html:has(.sbdocs-wrapper) .sbdocs {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.sbdocs :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
