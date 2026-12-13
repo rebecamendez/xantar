@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   secrets: # no secrets in the history
-    name: Security / Secret scan
+    name: security / secrets
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,7 +26,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   audit: # no dependency with a high or critical advisory
-    name: Security / Dependency audit
+    name: security / audit
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,7 +36,7 @@ jobs:
         run: pnpm audit --audit-level=high
 
   changes: # which apps changed (the web also follows openapi.yaml)
-    name: Changes
+    name: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
