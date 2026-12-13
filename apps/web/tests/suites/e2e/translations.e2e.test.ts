@@ -5,6 +5,7 @@ import { expect, test } from '../../fixtures/e2e';
 const LANGUAGES = [
   {
     name: 'Spanish',
+    code: 'ES' as const,
     locale: 'es-ES',
     title: 'Reservar mesa',
     bookButton: 'Reservar',
@@ -13,7 +14,7 @@ const LANGUAGES = [
 ];
 
 test.describe('Translations', () => {
-  for (const { name, locale, title, bookButton, homeTitle } of LANGUAGES) {
+  for (const { name, code, locale, title, bookButton, homeTitle } of LANGUAGES) {
     test.describe(`given the browser is in ${name}`, () => {
       test.use({ locale });
 
@@ -27,6 +28,17 @@ test.describe('Translations', () => {
       test.describe('when the home page opens', () => {
         test('should show its texts in that language', async ({ appPage, homePage }) => {
           await appPage.open();
+
+          await expect(homePage.title).toHaveText(homeTitle);
+        });
+      });
+
+      test.describe('when the page starts in English and they switch to the language', () => {
+        test.use({ locale: 'en-US' });
+
+        test('should show the home page in that language', async ({ appPage, homePage }) => {
+          await appPage.open();
+          await appPage.chooseLanguage(code);
 
           await expect(homePage.title).toHaveText(homeTitle);
         });
