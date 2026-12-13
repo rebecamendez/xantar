@@ -40,6 +40,33 @@
   --logo-body: light-dark(oklch(52% 0.12 42), oklch(68% 0.12 45));
   --logo-band: light-dark(oklch(95% 0.025 80), oklch(94% 0.02 80));
   --logo-inner: light-dark(oklch(70% 0.13 74), oklch(80% 0.13 78));
+
+  /* The hearth scene's shades, only for it. It sits on Melado in both themes, so each shade is the same in both. */
+  --hearth-shadow: oklch(50% 0.02 60);
+  --hearth-ember: oklch(50% 0.15 35);
+  --hearth-flame: oklch(64% 0.17 45);
+  --hearth-flame-core: oklch(78% 0.15 72);
+  --hearth-clay-shade: oklch(41% 0.1 38);
+  --hearth-clay: oklch(52% 0.12 42);
+  --hearth-slip: oklch(95% 0.025 80);
+  --hearth-incision: oklch(32% 0.08 38);
+  --hearth-rim: oklch(36% 0.09 36);
+  --hearth-broth: oklch(70% 0.13 74);
+  --hearth-stone-shade: oklch(40% 0.05 55);
+  --hearth-stone: oklch(74% 0.075 68);
+  --hearth-stone-ring: oklch(66% 0.07 65);
+  --hearth-stone-crack: oklch(30% 0.04 50);
+  --hearth-steam: oklch(98% 0.01 85);
+  --hearth-wall: oklch(80% 0.012 78);
+  --hearth-wall-edge: oklch(86% 0.01 80);
+  --hearth-wall-speck: oklch(60% 0.015 66);
+  --hearth-floor: oklch(70% 0.014 70);
+  --hearth-floor-speck: oklch(56% 0.015 62);
+  --hearth-bowl-broth: oklch(66% 0.13 70);
+
+  /* The picadillo: Buño's decoration, slip on dark clay in both themes. */
+  --picadillo-ground: oklch(41% 0.1 38);
+  --picadillo-line: oklch(95% 0.025 80);
 }
 
 [data-theme='light'] {
