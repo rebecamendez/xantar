@@ -8,6 +8,7 @@ import { mswLoader } from 'msw-storybook-addon/csf3';
 import { useState } from 'react';
 
 import { i18next } from '../src/shared/i18n/i18n';
+import { ComponentDocsPage } from './component-docs-page';
 
 // A story that calls the API says what it answers, in its `beforeEach`. As in the e2e tests, only the web's own files pass:
 // the API and anything else with no handler is an error, so no story depends on a real service.
@@ -33,6 +34,7 @@ const startWorker = async (): Promise<ReturnType<typeof setupWorker>> => {
 const preview: Preview = {
   parameters: {
     a11y: { test: 'error' },
+    docs: { page: ComponentDocsPage },
   },
   globalTypes: {
     theme: { description: 'Theme', toolbar: { icon: 'paintbrush', items: ['light', 'dark'], dynamicTitle: true } },

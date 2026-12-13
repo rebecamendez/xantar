@@ -4,6 +4,7 @@ import { cn } from '../cn';
 
 type InputProps = Omit<InputPrimitive.Props, 'className'> & { className?: string };
 
+/** A one-line field for text or numbers: pair it with a visible label. */
 export function Input({ className, type, ...props }: InputProps): React.JSX.Element {
   return (
     <InputPrimitive

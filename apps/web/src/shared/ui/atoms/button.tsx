@@ -25,6 +25,7 @@ const button = cva(
 
 type ButtonProps = Omit<ButtonPrimitive.Props, 'className'> & VariantProps<typeof button> & { className?: string };
 
+/** The action of a screen: primary for the main one, outline for a quiet one, ghost for a toggle in a bar. */
 export function Button({ className, variant, size, ...props }: ButtonProps): React.JSX.Element {
   return <ButtonPrimitive className={cn(button({ variant, size }), className)} {...props} />;
 }

@@ -24,6 +24,13 @@ export const Outline: Story = { args: { variant: 'outline' } };
 
 export const Ghost: Story = { args: { variant: 'ghost' } };
 
+export const Pressed: Story = {
+  args: { variant: 'ghost', 'aria-pressed': true },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+  },
+};
+
 export const Small: Story = { args: { size: 'sm' } };
 
 export const Disabled: Story = {

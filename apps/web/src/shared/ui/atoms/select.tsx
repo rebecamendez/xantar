@@ -4,6 +4,7 @@ import type * as React from 'react';
 
 import { cn } from '../cn';
 
+/** A choice from a short list: a trigger that opens the options. */
 const Select = SelectPrimitive.Root;
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props): React.JSX.Element {
