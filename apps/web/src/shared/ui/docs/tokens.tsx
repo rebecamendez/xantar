@@ -8,6 +8,7 @@ const COLOR_TOKENS = [
   ['muted-foreground', 'Secondary text · from Barro cocido'],
   ['border', 'Cards and dividers, decorative · from Pan'],
   ['input', 'Form field borders, 3:1 · from Pan'],
+  ['disabled', 'Text and border of what cannot be used · from Pan'],
   ['ring', 'Focus outline · Barro'],
   ['primary', 'Main actions, links · Barro'],
   ['primary-foreground', 'Text on primary'],
@@ -28,7 +29,10 @@ const TEXT_SIZES = [
   ['text-2xl', 'Page titles'],
 ] as const;
 
-const RADII = [['control', 'Buttons and inputs']] as const;
+const RADII = [
+  ['control', 'var(--radius-control)', 'Fields and selects'],
+  ['full', '999px', 'Buttons and chips'],
+] as const;
 
 function Swatch({ token, usage }: { readonly token: string; readonly usage: string }): React.JSX.Element {
   // Read the color the browser resolved for this theme: the variable itself holds both, as light-dark().
@@ -122,12 +126,9 @@ export function TypeFamilies(): React.JSX.Element {
 export function RadiusTokens(): React.JSX.Element {
   return (
     <div className="flex gap-6">
-      {RADII.map(([name, usage]) => (
+      {RADII.map(([name, radius, usage]) => (
         <div key={name} className="text-sm">
-          <div
-            className="mb-2 h-16 w-24 border border-border bg-primary"
-            style={{ borderRadius: `var(--radius-${name})` }}
-          />
+          <div className="mb-2 h-16 w-24 border border-border bg-primary" style={{ borderRadius: radius }} />
           <div className="font-medium">rounded-{name}</div>
           <div className="text-muted-foreground">{usage}</div>
         </div>

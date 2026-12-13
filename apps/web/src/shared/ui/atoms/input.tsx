@@ -9,7 +9,7 @@ export function Input({ className, type, ...props }: InputProps): React.JSX.Elem
     <InputPrimitive
       type={type}
       className={cn(
-        'rounded-control border border-input bg-transparent px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive',
+        'min-h-13 rounded-control border-[1.5px] border-input bg-background px-4 text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:border-muted disabled:text-disabled aria-invalid:border-destructive',
         className,
       )}
       {...props}

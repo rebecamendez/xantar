@@ -22,7 +22,8 @@
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --destructive: var(--primary-strong);
-  --radius-control: 0.5rem;
+  --disabled: light-dark(oklch(62% 0.02 60), oklch(58% 0.025 55));
+  --radius-control: 0.75rem;
 
   /* The logo's pot: brand colors and the illustration's shades, only for it. In dark, the version of the design document. */
   --logo-rim: light-dark(oklch(36% 0.09 36), oklch(94% 0.02 80));
@@ -59,6 +60,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-destructive: var(--destructive);
+  --color-disabled: var(--disabled);
   --radius-control: var(--radius-control);
   /* Work Sans for everything people read and fill in; Fraunces for the voice: titles, the headline and the motto. */
   --font-sans: 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif;
