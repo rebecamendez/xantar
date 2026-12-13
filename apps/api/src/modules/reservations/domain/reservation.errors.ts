@@ -47,7 +47,7 @@ export class InvalidReservationTimeError extends DomainError {
   }
 }
 
-export class BookingInThePastError extends DomainError {
+export class ReservationInThePastError extends DomainError {
   public readonly kind = 'rule_violation';
   public readonly code = 'reservation.in_the_past';
 

@@ -12,7 +12,6 @@ import type { NoShowHistoryPort } from '../../domain/ports/no-show-history.port.
 import type { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
 import type { RestaurantCatalogPort } from '../../domain/ports/restaurant-catalog.port.js';
 import {
-  BookingInThePastError,
   CustomerBlockedError,
   CustomerNotFoundError,
   InvalidReservationTimeError,
@@ -21,6 +20,7 @@ import {
   NotYourReservationError,
   OutsideOpenShiftError,
   PartyTooLargeError,
+  ReservationInThePastError,
   RestaurantNotFoundError,
 } from '../../domain/reservation.errors.js';
 import { Reservation } from '../../domain/reservation.js';
@@ -156,7 +156,7 @@ describe('create-reservation', { tags: ['acceptance'] }, () => {
 
     describe('when the requested time has already passed', () => {
       it('should refuse it', async () => {
-        await expectRefused(book({ date: '2026-11-28' }), BookingInThePastError);
+        await expectRefused(book({ date: '2026-11-28' }), ReservationInThePastError);
       });
     });
 
