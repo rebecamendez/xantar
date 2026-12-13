@@ -25,10 +25,10 @@ export function Component(): React.JSX.Element {
     <>
       <section className="grid md:grid-cols-2">
         <div className="flex flex-col items-start justify-center gap-5 px-6 pt-10 pb-24 md:px-12">
-          <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">{t('home.eyebrow')}</p>
+          <p className="text-sm font-semibold tracking-eyebrow text-primary uppercase">{t('home.eyebrow')}</p>
           <TypedTitle
             lines={[t('home.title.1'), t('home.title.2'), t('home.title.3')]}
-            className="text-6xl leading-[0.92] lg:text-7xl"
+            className="text-6xl leading-headline lg:text-7xl"
           />
           <p className="max-w-md text-lg text-muted-foreground">{t('home.intro')}</p>
           {!claims && (

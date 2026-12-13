@@ -104,6 +104,9 @@
   /* Work Sans for everything people read and fill in; Fraunces for the voice: titles, the headline and the motto. */
   --font-sans: 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;
+  /* The headline's tight lines and the wide caps of the small text above it. */
+  --leading-headline: 0.92;
+  --tracking-eyebrow: 0.16em;
 }
 
 @layer base {
