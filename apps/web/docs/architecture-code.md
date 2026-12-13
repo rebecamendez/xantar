@@ -145,7 +145,7 @@ The API has no login yet ([API ADR 0002](../../api/docs/adrs/0002-verify-tokens-
 The look of the web has its own living docs: **Storybook**, published at `/storybook` of the built app and run with `pnpm storybook`. It shows the tokens (colors, type, shape), the components and where each kind of component goes. Not copied here, so it cannot drift.
 
 - **Tokens** are CSS variables in [theme.css](../src/shared/ui/theme.css) (the drawings' own shades in [illustration.css](../src/shared/ui/illustration.css)), next to the components, with a light and a dark value, named like [shadcn/ui](https://ui.shadcn.com) so its components work unedited.
-- **Components** in `shared/ui/` come from shadcn on [Base UI](https://base-ui.com) (its `base-nova` style, see [components.json](../components.json)). Atoms never import molecules.
+- **Components** in `shared/ui/` are built on Base UI, most of them starting from shadcn's `base-nova` style ([components.json](../components.json)). Which one and why: [Design system](design-system.md#where-a-new-component-comes-from). Atoms never import molecules.
 - **Everything goes through it.** A screen uses only these components and tokens: a missing one is added here first, with its story. ESLint rejects a raw `<input>` or `<button>` outside the atoms.
 - **Every story is a test:** it runs in a browser, with axe checking accessibility. [Testing](architecture-testing.md) has the detail.
 

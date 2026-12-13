@@ -40,7 +40,7 @@ Atoms never import molecules: the architecture check fails if they do.
 
 ## Adding a component
 
-1. Look for it in shadcn first: `pnpm dlx shadcn@latest add <name>` writes `src/shared/ui/atoms/<name>.tsx` on Base UI. If it is built from other components, move it to `molecules/`. If it would leave to each screen what Base UI already does, build it on Base UI instead, as `Field` does.
+1. Start from shadcn or from Base UI: which one, and why, is in [where a new component comes from](https://github.com/rebecamendez/xantar/blob/main/apps/web/docs/design-system.md#where-a-new-component-comes-from). From shadcn, `pnpm dlx shadcn@latest add <name>` writes `src/shared/ui/atoms/<name>.tsx`: check what it adds to `package.json`. If it is built from other components, move it to `molecules/`.
 2. Fit it to the repo: explicit return types and our own `cn`. Tokens only, no raw values.
 3. Write `<name>.stories.tsx` titled `Components/<Group>/<Name>`: one story per variant, plus a `play` function for its behavior.
 4. Run `pnpm test:component`: the stories are the tests.
