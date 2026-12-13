@@ -27,7 +27,7 @@ A rule that a tool already checks ends its text with `Checked by <tool>.` (ESLin
 | [repo-git](repo-git.md)                           | always                                                                   |
 | [repo-language](repo-language.md)                 | always: the domain language, defined once                                |
 | [repo-code](repo-code.md)                         | code: TypeScript and comments (`*.ts`, `*.js`, `*.prisma`...)            |
-| [repo-docs](repo-docs.md)                         | docs (`*.md`), the C4 model, and the files whose changes reshape it      |
+| [repo-docs](repo-docs.md)                         | docs (`*.md`): what goes in each, the C4 model, and what reshapes it     |
 | [repo-testing](repo-testing.md)                   | tests of every app: deterministic, no retries below system               |
 | [repo-api-architecture](repo-api-architecture.md) | `apps/api/src`: layers, module boundaries, file shapes                   |
 | [repo-api-auth](repo-api-auth.md)                 | `apps/api/src/interfaces`: authentication and authorization              |

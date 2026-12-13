@@ -109,7 +109,7 @@ Run both at the root: it is what the pre-commit hook (`pnpm lint`) and CI run. C
 ### 🗂️ Where things go
 
 - Code conventions: the rules in [.claude/rules/](.claude/rules/index.md).
-- Decisions: a numbered ADR, repo-wide or inside the app: see [docs/adrs/index.md](docs/adrs/index.md).
+- Architecture decisions: a numbered ADR, repo-wide or inside the app: see [docs/adrs/index.md](docs/adrs/index.md).
 - Docs are part of the change: update them in the same PR.
 - Dependencies: exact versions, no `^` or `~` (`pnpm lint` checks it), and actions pinned to a commit SHA. Dependabot opens the upgrades; majors are done by hand.
 - Security: CI scans for secrets (gitleaks) and vulnerable dependencies (`pnpm audit`), and GitHub's CodeQL, set in the repo's settings with the `extended` queries, reviews every PR. Report a vulnerability as [SECURITY.md](SECURITY.md) says.

@@ -15,7 +15,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It ta
 4. If you are on `main`, update it (`git pull --ff-only`) and branch off it: `feat/...` or `fix/...` ([repo-git](../../rules/repo-git.md)).
 5. Ask every doubt now, in one message, before writing anything, and wait for the answers. Unless the user said `auto`, these are the doubts to look for:
 
-   - A decision no ADR covers, such as a new dependency, a pattern or a boundary between modules. If the user agrees, write the ADR yourself, in [docs/adrs](../../../docs/adrs/index.md) or [apps/api/docs/adrs](../../../apps/api/docs/adrs/index.md), and link it in the PR's warning.
+   - An architecture decision no ADR covers, such as a key new dependency or a boundary between modules ([repo-docs.adr-for-architecture](../../rules/repo-docs.md#what-goes-where)). If the user agrees, write the ADR yourself, in [docs/adrs](../../../docs/adrs/index.md) or [apps/api/docs/adrs](../../../apps/api/docs/adrs/index.md), and link it in the PR's warning.
    - Anything new that NestJS or a library the repo already uses provides. Use the standard feature, as the golden sample does, and no custom mapping, hardcoded value or workaround. If you think the standard one does not fit, say why and ask first.
    - Which channels a use case has, when the ticket does not say. Not every use case is an endpoint or a tool, and a tool puts the operation within reach of any model with a token.
    - Who may call it, when no method of the access policy fits, and opening a route or tool to anonymous callers.
