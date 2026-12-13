@@ -5,16 +5,24 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { type Channel, type Kind, renderE2eBlocks, renderEndpoint, type Route } from './new-endpoint.js';
+import {
+  type Channel,
+  type Kind,
+  renderE2eBlocks,
+  type RenderedFile,
+  renderEndpoint,
+  type Route,
+} from './new-endpoint.js';
 
 const API = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_TIMEOUT = 240_000;
 
-// Throwaway names, so the check never touches a real use case.
+// Throwaway names, so the check never touches a real use case. Each case gets its own, so all of them are
+// rendered side by side and checked with one run of tsc and ESLint instead of one per case.
 const MODULE = 'reservations';
-const NAME = 'zz-template-check';
 
 interface Case {
+  readonly name: string;
   readonly entry: string;
   readonly kind: Kind;
   readonly channels: readonly Channel[];
@@ -24,19 +32,33 @@ interface Case {
 const COLLECTION = '/restaurants/:restaurantId/zz-template-checks';
 const CASES: readonly Case[] = [
   {
+    name: 'zz-template-check-a',
     entry: 'a command over HTTP and MCP',
     kind: 'command',
     channels: ['http', 'mcp'],
     route: { method: 'POST', path: COLLECTION },
   },
   {
+    name: 'zz-template-check-b',
     entry: 'a query over HTTP',
     kind: 'query',
     channels: ['http'],
     route: { method: 'GET', path: `${COLLECTION}/:zzId` },
   },
-  { entry: 'a query over MCP', kind: 'query', channels: ['mcp'], route: { method: 'GET', path: COLLECTION } },
-  { entry: 'a command with no channel', kind: 'command', channels: [], route: { method: 'POST', path: COLLECTION } },
+  {
+    name: 'zz-template-check-c',
+    entry: 'a query over MCP',
+    kind: 'query',
+    channels: ['mcp'],
+    route: { method: 'GET', path: COLLECTION },
+  },
+  {
+    name: 'zz-template-check-d',
+    entry: 'a command with no channel',
+    kind: 'command',
+    channels: [],
+    route: { method: 'POST', path: COLLECTION },
+  },
 ];
 
 /** The e2e tests are one file per controller and per tool, so the blocks are checked inside a file shaped like them. */
@@ -67,26 +89,32 @@ function run(args: string[]): string {
   }
 }
 
+/** Every file a case renders: the use case and its entry points, and its e2e blocks inside a harness. */
+async function renderCase({ name, kind, channels, route }: Case): Promise<RenderedFile[]> {
+  const files = await renderEndpoint({ name, module: MODULE, kind, channels, method: route.method });
+  const blocks = renderE2eBlocks(name, MODULE, route, channels);
+  if (blocks.http !== undefined) {
+    files.push({
+      path: `src/interfaces/http/endpoints/${MODULE}/${name}.harness.test.ts`,
+      content: harness(blocks.http, 'ZzController over HTTP'),
+    });
+  }
+  if (blocks.mcp !== undefined) {
+    files.push({
+      path: `src/interfaces/mcp/tools/${MODULE}/${name}.harness.test.ts`,
+      content: harness(blocks.mcp, 'ZzTool over MCP'),
+    });
+  }
+  return files;
+}
+
 describe('The endpoint templates', () => {
-  describe.each(CASES)('given $entry rendered from them', ({ kind, channels, route }) => {
+  describe(`given ${CASES.map((entry) => entry.entry).join(', ')}, rendered from them`, () => {
     describe('when the project is type checked and linted', () => {
       it(
         'should report nothing, so they need no manual fixes',
         async () => {
-          const files = await renderEndpoint({ name: NAME, module: MODULE, kind, channels, method: route.method });
-          const blocks = renderE2eBlocks(NAME, MODULE, route, channels);
-          if (blocks.http !== undefined) {
-            files.push({
-              path: `src/interfaces/http/endpoints/${MODULE}/${NAME}.harness.test.ts`,
-              content: harness(blocks.http, 'ZzController over HTTP'),
-            });
-          }
-          if (blocks.mcp !== undefined) {
-            files.push({
-              path: `src/interfaces/mcp/tools/${MODULE}/${NAME}.harness.test.ts`,
-              content: harness(blocks.mcp, 'ZzTool over MCP'),
-            });
-          }
+          const files = (await Promise.all(CASES.map(renderCase))).flat();
           const paths = files.map((file) => join(API, file.path));
 
           try {
@@ -105,7 +133,9 @@ describe('The endpoint templates', () => {
             paths.forEach((path) => {
               rmSync(path, { force: true });
             });
-            rmSync(join(API, 'src', 'modules', MODULE, 'application', NAME), { recursive: true, force: true });
+            CASES.forEach(({ name }) => {
+              rmSync(join(API, 'src', 'modules', MODULE, 'application', name), { recursive: true, force: true });
+            });
           }
         },
         CHECK_TIMEOUT,
