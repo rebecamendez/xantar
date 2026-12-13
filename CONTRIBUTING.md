@@ -104,7 +104,7 @@ Two commands tell you everything is right:
 1. `pnpm lint`: pinned versions, the words of the glossary, formatting, the architecture diagrams, and in each app ESLint, architecture rules, types and the OpenAPI file. If it fails on formatting, `pnpm format` fixes it.
 2. `pnpm test`: every test level of every app. The API's need Docker, and the web's component and e2e tests need Chromium, which `pnpm install` downloads.
 
-Run both at the root: it is what the pre-commit hook (`pnpm lint`) and CI run. While you work on one app you can run the same two from its folder, which is faster but skips what is repo-wide: the formatting of the root docs, pinned versions and the diagrams. The hook comes with `pnpm install`.
+Run both at the root: it is what the pre-commit hook (`pnpm lint`) and CI run. CI splits them by app (`Quality / web`, `Tests / api / e2e`...) and runs an app's jobs only when the change touches it: its folder, or anything at the root that is not docs or rules. The web also runs when the API's `openapi.yaml` changes. The rule is in the `changes` job of [ci.yml](.github/workflows/ci.yml). While you work on one app you can run the same two from its folder, which is faster but skips what is repo-wide: the formatting of the root docs, pinned versions and the diagrams. The hook comes with `pnpm install`.
 
 ### 🗂️ Where things go
 

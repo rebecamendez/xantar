@@ -35,36 +35,88 @@ jobs:
       - name: No high or critical advisories
         run: pnpm audit --audit-level=high
 
-  quality:
-    name: Quality / Lint, architecture, types, build
+  # Which apps this change touches. A change outside apps/ (the lockfile, the root config, CI) touches both,
+  # unless it is only docs or rules. The web also follows the API's contract, apps/api/openapi.yaml.
+  changes:
+    name: Changes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.apps.outputs.api }}
+      web: ${{ steps.apps.outputs.web }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
-      - name: Lint (versions, formatting, ESLint, architecture, types, OpenAPI, diagrams)
-        run: pnpm lint
-      - name: Build the web and its Storybook
-        run: pnpm --filter @xantar/web build
+        with:
+          fetch-depth: 0
+      - id: apps
+        name: Find the apps that changed
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: |
+          if [ -z "$BASE" ]; then
+            printf 'api=true\nweb=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only "$BASE...HEAD")
+          root=$(grep -vE '^apps/|^docs/|^\.claude/|\.md$' <<< "$files" || true)
+          touched() { [ -n "$root" ] || grep -qE "$1" <<< "$files"; }
+          echo "api=$(touched '^apps/api/' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "web=$(touched '^apps/web/|^apps/api/openapi\.yaml$' && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-  tests:
-    name: Tests / ${{ matrix.level }}
+  quality:
+    name: Quality / ${{ matrix.app }}
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        level: [unit, integration, component, e2e]
+        include:
+          - { app: repo, run: pnpm lint:repo }
+          - { app: api, run: pnpm --filter @xantar/api lint }
+          - { app: web, run: pnpm --filter @xantar/web lint && pnpm --filter @xantar/web build }
+    # A job of an app that did not change passes with its steps skipped.
+    env:
+      CHANGED: ${{ matrix.app == 'repo' || needs.changes.outputs[matrix.app] == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.CHANGED == 'true'
       - uses: ./.github/actions/setup
-      - name: Install the browser the web component and e2e tests drive
-        if: matrix.level == 'component' || matrix.level == 'e2e'
+        if: env.CHANGED == 'true'
+      - name: Lint (and build, for the web)
+        if: env.CHANGED == 'true'
+        run: ${{ matrix.run }}
+
+  tests:
+    name: Tests / ${{ matrix.app }} / ${{ matrix.level }}
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: api, level: unit }
+          - { app: api, level: integration }
+          - { app: api, level: e2e }
+          - { app: web, level: unit }
+          - { app: web, level: component }
+          - { app: web, level: e2e }
+    env:
+      CHANGED: ${{ needs.changes.outputs[matrix.app] == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.CHANGED == 'true'
+      - uses: ./.github/actions/setup
+        if: env.CHANGED == 'true'
+      - name: Install the browser the web tests drive
+        if: env.CHANGED == 'true' && matrix.app == 'web' && matrix.level != 'unit'
         run: pnpm --filter @xantar/web exec playwright install --with-deps chromium
-      - name: Run ${{ matrix.level }} tests
-        run: pnpm -r --if-present test:${{ matrix.level }}
+      - name: Run the tests
+        if: env.CHANGED == 'true'
+        run: pnpm --filter @xantar/${{ matrix.app }} test:${{ matrix.level }}
       - name: Keep the evidence of a failed e2e test
-        if: failure() && matrix.level == 'e2e'
+        if: failure() && matrix.app == 'web' && matrix.level == 'e2e'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-evidence
