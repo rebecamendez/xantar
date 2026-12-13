@@ -11,6 +11,8 @@ const button = cva(
         primary:
           'border-primary bg-primary text-primary-foreground hover:border-primary-strong hover:bg-primary-strong',
         outline: 'border-input bg-transparent hover:bg-muted',
+        ghost:
+          'border-transparent bg-transparent hover:bg-muted aria-pressed:bg-accent aria-pressed:text-accent-foreground',
       },
       size: {
         default: 'min-h-13 px-8 text-base',
