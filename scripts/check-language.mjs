@@ -2,7 +2,7 @@
 // Fails when a file git would track, even before it is staged, uses a word the glossary says not to: the "Not" column of docs/context/domain.md.
 // It checks words, not meaning: "to book" is fine, "a booking" is not. It reads identifiers too, splitting camelCase and kebab-case first.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const GLOSSARY = 'docs/context/domain.md';
 // Files that must name the banned words: the glossary, the rule, this script, and migrations already applied.
@@ -42,9 +42,13 @@ const splitIdentifiers = (line) =>
   line.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 
 // --others brings the files not staged yet: otherwise `pnpm lint` passes before `git add` and fails in CI.
+// A deletion not staged yet stays in the index but is gone from disk: skip it instead of failing to read it.
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
   .split('\n')
-  .filter((file) => file && !SKIP.some((skip) => (typeof skip === 'string' ? file === skip : skip.test(file))));
+  .filter(
+    (file) =>
+      file && existsSync(file) && !SKIP.some((skip) => (typeof skip === 'string' ? file === skip : skip.test(file))),
+  );
 
 const offenders = files.flatMap((file) =>
   readFileSync(file, 'utf8')
