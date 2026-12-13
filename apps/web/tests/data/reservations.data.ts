@@ -7,12 +7,15 @@ import type { CreateReservationResponse, ProblemDetailsResponse } from '../../sr
 
 // Complete answers, typed with the generated models: a field the API adds and requires fails the type check here.
 
+/** The day the customer picks in the form, a Saturday. */
+export const SATURDAY = '2030-06-15';
+
 /** Saturday dinner at table T3 of Casa Xantar (Europe/Madrid, UTC+2 in June). */
 export const SATURDAY_DINNER_AT_T3: CreateReservationResponse = {
   id: '01900000-0000-7000-8000-000000000201',
   status: 'confirmed',
   tableCode: 'T3',
-  date: '2030-06-15',
+  date: SATURDAY,
   time: '21:00',
   timeZone: 'Europe/Madrid',
   startsAt: '2030-06-15T19:00:00Z',

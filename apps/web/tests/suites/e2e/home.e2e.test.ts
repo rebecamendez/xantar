@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 
-import { RESERVATION_CONFIRMED } from '../../data/reservations.data';
+import { RESERVATION_CONFIRMED, SATURDAY } from '../../data/reservations.data';
 import { expect, test } from '../../fixtures/e2e';
 
 test.describe('Home page', () => {
@@ -17,7 +17,7 @@ test.describe('Home page', () => {
       test('should book a free table from the form under the cover', async ({ homePage, network }) => {
         network.use(RESERVATION_CONFIRMED);
 
-        await homePage.book('2030-06-15');
+        await homePage.book(SATURDAY);
 
         await expect(homePage.status).toHaveText('Booked: table T3 on June 15, 2030 at 21:00');
       });

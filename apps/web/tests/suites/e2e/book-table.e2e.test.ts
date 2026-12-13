@@ -1,10 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 
-import { RESERVATION_CONFIRMED } from '../../data/reservations.data';
+import { RESERVATION_CONFIRMED, SATURDAY } from '../../data/reservations.data';
 import { expect, test } from '../../fixtures/e2e';
 
 test.beforeEach(async ({ bookTablePage }) => {
-  await bookTablePage.pickDate('2030-06-15');
+  await bookTablePage.pickDate(SATURDAY);
 });
 
 test.describe('Book a table page', () => {
