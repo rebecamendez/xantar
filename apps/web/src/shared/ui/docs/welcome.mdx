@@ -15,13 +15,13 @@ Start with [Colors](?path=/docs/design-system-colors--docs), [Typography](?path=
 | -------------- | ------------------------------------------------------------ | ------------------------- |
 | **Tokens**     | Colors, type scale, radii. Values per theme (light and dark) | `src/shared/ui/theme.css` |
 | **Components** | Small building blocks that use only tokens                   | `src/shared/ui/`          |
-| **Features**   | Real screens that compose components                         | `src/features/`           |
+| **Features**   | Business pieces that pages compose                           | `src/features/`           |
 
 ## Principles
 
 - **Tokens, not values.** A component uses `bg-primary`, never a hex code. Changing the brand is one edit in `theme.css`.
 - **Accessible by default.** Every story is also a test: it runs axe and fails on any violation.
-- **Few and small.** We add a component when a feature needs it twice, not before.
+- **Few and small.** We add a component when a feature needs it twice, not before. Brand pieces (the logo, the drawings) are the exception: they are here so the identity is in one place.
 - **Own data model.** A component takes plain props (`{ value, label }`), never a type from the API.
 
 ## Where does a component go?
