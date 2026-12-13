@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import { BookTableForm } from '@/features/book-table/ui/book-table-form';
 import { readClaims } from '@/shared/auth/claims';
 import { useToken } from '@/shared/auth/token-store';
+import { ErrorText } from '@/shared/ui/atoms/error-text';
 
 export function Component(): React.JSX.Element {
   const { t } = useTranslation();
@@ -17,7 +18,7 @@ export function Component(): React.JSX.Element {
       {restaurantId && claims ? (
         <BookTableForm restaurantId={restaurantId} customerId={claims.customerId} />
       ) : (
-        <p role="alert">{t('error.status.401')}</p>
+        <ErrorText>{t('error.status.401')}</ErrorText>
       )}
     </div>
   );
