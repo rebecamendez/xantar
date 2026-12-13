@@ -59,12 +59,12 @@ stateDiagram-v2
 
 ## Business rules
 
-These are the real logic of the system. Each one lives in a domain policy or entity, never in controllers or adapters. When the rule is a policy, its name links to it.
+These are the business rules. Each implemented rule lives in a domain policy or entity, never in controllers or adapters. When the rule is a policy, its name links to it.
 
 1. **[Open shift](../../apps/api/src/modules/reservations/domain/policies/open-shift.policy.ts)**. A reservation's start time must fall inside an open shift of the restaurant. Only the start counts: a 15:30 reservation in a 13:00–16:00 shift is valid even though it ends at 17:00.
 2. **[Smallest table that fits](../../apps/api/src/modules/reservations/domain/policies/table-assignment.policy.ts)**. The reservation gets the smallest free table whose capacity is at least the party size. Ties are broken by table code, ascending. If the customer asked for a zone, only tables in that zone are considered.
-3. **[Who may act](../../apps/api/src/modules/reservations/domain/policies/reservation-ownership.policy.ts)**. A customer acts only on their own reservations; staff and managers act for any customer.
-4. **Cancellation window.** A customer can cancel up to 2 hours before the start time.
+3. **[Who may act](../../apps/api/src/modules/reservations/domain/policies/reservation-ownership.policy.ts)**. A customer acts only on their own reservations; staff, managers and service accounts act for any customer.
+4. **Cancellation window (planned).** A customer can cancel up to 2 hours before the start time.
 5. **Fixed duration.** Every reservation lasts the restaurant's reservation duration.
 6. **[No-show block](../../apps/api/src/modules/reservations/domain/policies/no-show.policy.ts)**. A customer whose no-show count has reached the threshold cannot book.
 
