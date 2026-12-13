@@ -8,6 +8,7 @@ Repo-wide docs: what Xantar is and how its parts fit together. Each part of the 
 | [context/domain.md](context/domain.md)           | Why it exists, actors, glossary, business rules. **Start here.**      |
 | [architecture-system.md](architecture-system.md) | The big picture (C4 with LikeC4)                                      |
 | [architecture-diagrams/](architecture-diagrams/) | Diagram sources (LikeC4)                                              |
+| [assets/](assets/)                               | Images for the README: the web's hearth scene, from its story         |
 | [adrs/index.md](adrs/index.md)                   | Repo-wide decision records                                            |
 
 ## Parts of the system
