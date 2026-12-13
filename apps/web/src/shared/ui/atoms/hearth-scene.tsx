@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 import { cn } from '../cn';
 
-interface HearthProps {
+interface HearthSceneProps {
   /** Give it a size with classes: the scene fills the box, with the pot centered on the hearth stone. */
   readonly className?: string;
 }
@@ -104,7 +104,7 @@ const FLOOR_SPECKS = [
 ] as const;
 
 /** The cover scene: the pot on the fire over the lareira, on Melado, with the fire breathing and the steam rising. Decorative. */
-export function Hearth({ className }: HearthProps): React.JSX.Element {
+export function HearthScene({ className }: HearthSceneProps): React.JSX.Element {
   return (
     <div aria-hidden="true" className={cn('relative overflow-hidden bg-highlight', className)}>
       <svg className="absolute inset-x-0 bottom-0 h-[30%] w-full">

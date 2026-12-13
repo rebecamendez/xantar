@@ -6,7 +6,7 @@ import { readClaims } from '@/shared/auth/claims';
 import { useToken } from '@/shared/auth/token-store';
 import { env } from '@/shared/config/env';
 import { Button } from '@/shared/ui/atoms/button';
-import { Hearth } from '@/shared/ui/atoms/hearth';
+import { HearthScene } from '@/shared/ui/atoms/hearth-scene';
 import { Picadillo } from '@/shared/ui/atoms/picadillo';
 import { Pottery } from '@/shared/ui/atoms/pottery';
 import { TypedTitle } from '@/shared/ui/atoms/typed-title';
@@ -37,7 +37,7 @@ export function Component(): React.JSX.Element {
             </Button>
           )}
         </div>
-        <Hearth className="min-h-80" />
+        <HearthScene className="min-h-80" />
       </section>
       {claims && (
         <div className="relative -mt-16 px-6 md:px-12">
