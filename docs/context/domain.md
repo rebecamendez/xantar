@@ -17,22 +17,30 @@ Roles are per restaurant: the same person can be a manager in one restaurant and
 
 ## Glossary
 
-The ubiquitous language. Code uses these exact words, never the ones in "Not": `pnpm lint` fails on them. The verb stays: a customer books a table, and the result is a reservation.
+The ubiquitous language. Code uses these exact words, never the ones in "Not": `pnpm lint` fails on them. The verb stays, and so its adjective: a customer books a table at a bookable restaurant, and the result is a reservation.
 
-| Term                     | Meaning                                                                                                        | Not                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| **Restaurant**           | A venue with its own IANA time zone (e.g. `Europe/Madrid`), shifts, tables and settings.                       |                            |
-| **Shift**                | A weekly opening window on a given weekday, in the restaurant's local time (e.g. Tuesday lunch 13:00–16:00).   | `opening hours`            |
-| **Table**                | Anything a party sits at, with a code (`T1`), a capacity and a zone. A bar seat is a table of 1 or 2.          |                            |
-| **Zone**                 | Where a table is: `dining_room`, `terrace` or `bar`.                                                           |                            |
-| **Party size**           | How many people the reservation is for.                                                                        |                            |
-| **Reservation**          | A party booked at one table for a time slot.                                                                   | `booking`, `bookings`      |
-| **Time slot**            | `[start, end)`: a half-open interval. `end = start + reservation duration`.                                    |                            |
-| **Reservation duration** | Fixed time a table is held. 90 minutes by default, configurable per restaurant.                                |                            |
-| **Slot interval**        | Start times are aligned to it. 15 minutes by default, configurable per restaurant.                             |                            |
-| **No-show**              | A confirmed reservation whose party never arrived. Counts against the customer.                                |                            |
-| **No-show threshold**    | How many no-shows block a customer from booking. 3 by default, configurable per restaurant.                    |                            |
-| **Customer**             | The person a reservation belongs to, with their phone and no-show history. May or may not have a user account. | `guest`, `guests`, `diner` |
+| Term                     | Meaning                                                                                                        | Not                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **Restaurant**           | A venue with its own IANA time zone (e.g. `Europe/Madrid`), shifts, tables and settings.                       |                                      |
+| **Shift**                | A weekly opening window on a given weekday, in the restaurant's local time (e.g. Tuesday lunch 13:00–16:00).   | `opening hours`                      |
+| **Table**                | Anything a party sits at, with a code (`T1`), a capacity and a zone. A bar seat is a table of 1 or 2.          |                                      |
+| **Zone**                 | Where a table is: `dining_room`, `terrace` or `bar`.                                                           |                                      |
+| **Party size**           | How many people the reservation is for.                                                                        |                                      |
+| **Reservation**          | A party booked at one table for a time slot.                                                                   | `booking`, `bookings`                |
+| **Time slot**            | `[start, end)`: a half-open interval. `end = start + reservation duration`.                                    |                                      |
+| **Reservation duration** | Fixed time a table is held. 90 minutes by default, configurable per restaurant.                                |                                      |
+| **Slot interval**        | Start times are aligned to it. 15 minutes by default, configurable per restaurant.                             |                                      |
+| **No-show**              | A confirmed reservation whose party never arrived. Counts against the customer.                                |                                      |
+| **No-show threshold**    | How many no-shows block a customer from booking. 3 by default, configurable per restaurant.                    |                                      |
+| **Customer**             | The person a reservation belongs to, with their phone and no-show history. May or may not have a user account. | `guest`, `guests`, `diner`, `diners` |
+
+## Keeping the language
+
+These are the words the restaurant sector uses for these things, not literal translations or invented ones: a restaurant has shifts and tables, a party asks for a reservation, and a customer who never arrives is a no-show. When two words compete, the usual one in the sector wins.
+
+Synonyms still creep in, so `pnpm lint` runs [`check-language.mjs`](../../scripts/check-language.mjs), which fails on every word in the "Not" column. It is not perfect, and it does not try to be: it checks words, not meaning. The verb stays ("to book", "bookable"), while the same word as a noun does not ("a booking"), and it cannot tell a mistake from a legitimate use of that word somewhere else. It reads prose and identifiers alike, splitting camelCase and kebab-case, but it is a net, not a proof.
+
+The list is short on purpose. A word joins it only when a real inconsistency shows up, never just in case: banning costs little when the word means one thing here (reservation, shift) and a lot when it has a technical life of its own (the API client, the MCP client, the Prisma client), which is why "client" is not banned. Each addition is a cost-benefit call, made in the change that fixes the inconsistency.
 
 ## Reservation lifecycle
 
@@ -51,20 +59,21 @@ stateDiagram-v2
 
 ## Business rules
 
-These are the real logic of the system. Each one lives in a domain policy or entity, never in controllers or adapters.
+These are the real logic of the system. Each one lives in a domain policy or entity, never in controllers or adapters. When the rule is a policy, its name links to it.
 
-1. **Open shift.** A reservation's start time must fall inside an open shift of the restaurant. Only the start counts: a 15:30 reservation in a 13:00–16:00 shift is valid even though it ends at 17:00.
-2. **Smallest table that fits.** The reservation gets the smallest free table whose capacity is at least the party size. Ties are broken by table code, ascending. If the customer asked for a zone, only tables in that zone are considered.
-3. **Cancellation window.** A customer can cancel up to 2 hours before the start time.
-4. **Fixed duration.** Every reservation lasts the restaurant's reservation duration.
-5. **No-show block.** A customer whose no-show count has reached the threshold cannot book.
+1. **[Open shift](../../apps/api/src/modules/reservations/domain/policies/open-shift.policy.ts)**. A reservation's start time must fall inside an open shift of the restaurant. Only the start counts: a 15:30 reservation in a 13:00–16:00 shift is valid even though it ends at 17:00.
+2. **[Smallest table that fits](../../apps/api/src/modules/reservations/domain/policies/table-assignment.policy.ts)**. The reservation gets the smallest free table whose capacity is at least the party size. Ties are broken by table code, ascending. If the customer asked for a zone, only tables in that zone are considered.
+3. **[Who may act](../../apps/api/src/modules/reservations/domain/policies/reservation-ownership.policy.ts)**. A customer acts only on their own reservations; staff and managers act for any customer.
+4. **Cancellation window.** A customer can cancel up to 2 hours before the start time.
+5. **Fixed duration.** Every reservation lasts the restaurant's reservation duration.
+6. **[No-show block](../../apps/api/src/modules/reservations/domain/policies/no-show.policy.ts)**. A customer whose no-show count has reached the threshold cannot book.
 
 ## Decisions on the details
 
-Kept deliberately simple for this first iteration. Each one can be revisited.
+Kept deliberately simple for this first iteration. Each one can be revisited. When the decision is a domain policy, its name links to it; the rest live in an entity, a value object, the database, or wait for their use case.
 
 - **Time.** Everything is stored in UTC. Shifts and user input are interpreted in the restaurant's time zone.
-- **Slots.** Start times must be aligned to the slot interval (13:00, 13:15...). Reservations in the past are rejected. No maximum booking horizon yet.
+- **[Slots](../../apps/api/src/modules/reservations/domain/policies/reservation-time.policy.ts)**. Start times must be aligned to the slot interval (13:00, 13:15...). Reservations in the past are rejected. No maximum reservation horizon yet.
 - **Shifts.** Weekly and recurring. A shift cannot cross midnight. No holidays or one-off closures yet.
 - **Tables.** Tables are never combined: a party bigger than every table is rejected. No minimum party size per table. No cleanup buffer: a table freed at 14:30 can be booked at 14:30.
 - **Availability.** Answers for one specific date, time and party size: yes or no, and why not.
