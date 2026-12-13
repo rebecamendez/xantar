@@ -1,2 +1,6 @@
 # Prisma client: regenerated from infrastructure/postgres/schema by `pnpm db:generate` (runs on install).
 src/shared/infrastructure/postgres/generated/
+
+# Throwaway files of the endpoint templates check (scripts/new-endpoint.fitness.e2e.test.ts): it writes them
+# under src/ and removes them, but a killed run leaves them behind.
+zz-template-*
