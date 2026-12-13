@@ -146,7 +146,7 @@ The look of the web has its own living docs: **Storybook**, published at `/story
 
 - **Tokens** are CSS variables in [theme.css](../src/shared/ui/theme.css) (the drawings' own shades in [illustration.css](../src/shared/ui/illustration.css)), next to the components, with a light and a dark value, named like [shadcn/ui](https://ui.shadcn.com) so its components work unedited.
 - **Components** in `shared/ui/` are built on Base UI, most of them starting from shadcn's `base-nova` style ([components.json](../components.json)). Which one and why: [Design system](design-system.md#where-a-new-component-comes-from). Atoms never import molecules.
-- **Everything goes through it.** A screen uses only these components and tokens: a missing one is added here first, with its story. ESLint rejects a raw `<input>` or `<button>` outside the atoms.
+- **Everything goes through it.** A screen uses only these components and tokens: ESLint rejects a raw `<input>` or `<button>` outside the atoms.
 - **Every story is a test:** it runs in a browser, with axe checking accessibility. [Testing](architecture-testing.md) has the detail.
 
 > [!NOTE]
