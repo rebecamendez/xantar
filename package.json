@@ -8,10 +8,10 @@
     "node": ">=26"
   },
   "scripts": {
-    "format": "prettier --write .",
+    "format": "prettier --write . --cache",
     "lint": "pnpm check:node && pnpm check:versions && pnpm format:check && pnpm docs:diagrams:check && pnpm -r --if-present lint",
     "test": "pnpm -r --if-present test",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check . '!apps/**' --cache",
     "check:versions": "node scripts/check-fixed-versions.mjs",
     "check:node": "node scripts/check-node-version.mjs",
     "prepare": "husky",

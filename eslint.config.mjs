@@ -12,6 +12,13 @@ const GETTER_OVER_PROPS =
 const SETTER_OVER_PROPS =
   "MethodDefinition[kind='set'] AssignmentExpression > MemberExpression.left[object.type='MemberExpression'][object.object.type='ThisExpression']";
 
+const JSX_TEXT = 'JSXText[value=/\\S/]';
+const JSX_STRING_CHILD = 'JSXExpressionContainer > Literal[value=/\\S/]';
+const IMPORT_META_ENV = "MemberExpression[object.type='MetaProperty'][property.name='env']";
+const RAW_CONTROL = 'JSXOpeningElement[name.name=/^(button|input|select|textarea)$/]';
+const JSX_RAW_HTML = 'JSXAttribute[name.name="dangerouslySetInnerHTML"]';
+const JSX_TEXT_ATTRIBUTE = 'JSXAttribute[name.name=/^(placeholder|title|alt|aria-label)$/] > Literal';
+
 export default defineConfig(
   globalIgnores(['**/dist/**', '**/coverage/**', '**/generated/**']),
 
@@ -42,6 +49,15 @@ export default defineConfig(
           message: 'Use a `public readonly` field instead of a getter over a props object.',
         },
         { selector: SETTER_OVER_PROPS, message: 'Change state through a method that checks the rules, not a setter.' },
+        { selector: IMPORT_META_ENV, message: 'Read the environment through `env` from shared/config/env.' },
+        {
+          selector: RAW_CONTROL,
+          message: 'Use the component from shared/ui. A control that is missing goes in the design system first.',
+        },
+        { selector: JSX_RAW_HTML, message: 'Never render text as HTML.' },
+        { selector: JSX_TEXT, message: 'Put the text in the locale files and use t().' },
+        { selector: JSX_STRING_CHILD, message: 'Put the text in the locale files and use t().' },
+        { selector: JSX_TEXT_ATTRIBUTE, message: 'Put the text in the locale files and use t().' },
       ],
 
       'no-console': 'error',

@@ -10,7 +10,7 @@ Dates and times are where booking systems break, and Xantar should work in any c
 - **An instant**: one exact moment, the same everywhere. "19:00 UTC."
 - **A local date and time**: what the clock says in one place. "Saturday at 21:00 at Casa Xantar."
 
-A guest books in local time. Asking the client for UTC would make it handle the restaurant's time zone and daylight saving, and it would get them wrong.
+A customer books in local time. Asking the client for UTC would make it handle the restaurant's time zone and daylight saving, and it would get them wrong.
 
 ## Decision
 
@@ -30,7 +30,7 @@ Instants travel in UTC. What people mean locally travels as a local date and tim
 Booking a table, end to end:
 
 ```
-the guest asks for  Saturday 2030-06-15 at 21:00
+the customer asks for  Saturday 2030-06-15 at 21:00
 the client sends    date 2030-06-15, time 21:00
 the API stores      2030-06-15T19:00:00Z        (21:00 in Europe/Madrid, as UTC)
 the API returns     that instant, plus date, time and timeZone

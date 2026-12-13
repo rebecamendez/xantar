@@ -45,8 +45,8 @@ _If this is an architectural decision, write an ADR instead and link it here._
 
 <!-- What must be true for this ticket to be done, each one observable. Prefer Given/When/Then; for tasks with no user-facing behavior, a plain sentence is fine. For a bug, the first one is usually the fix itself. Tests prove most of them; the PR's "How to test manually" covers the ones tests cannot. -->
 
-- **Given** _a time slot with free tables_, **when** _a guest books a table for 2_, **then** _they get a confirmation_.
-- **Given** _a full time slot_, **when** _a guest tries to book_, **then** _they get a clear error_.
+- **Given** _a time slot with free tables_, **when** _a customer books a table for 2_, **then** _they get a confirmation_.
+- **Given** _a full time slot_, **when** _a customer tries to book_, **then** _they get a clear error_.
 
 <!-- Optional: what this ticket does NOT cover, so it stays small. Delete if it is obvious.
 ## 🚧 Out of scope

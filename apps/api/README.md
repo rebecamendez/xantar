@@ -9,6 +9,7 @@ The reservations backend: NestJS, Postgres with Prisma, HTTP and MCP entry point
 Prerequisites are in the [root README](../../README.md#-quick-setup). Two commands from `apps/api` start the API on `localhost:3000`:
 
 ```bash
+nvm use          # in every new terminal: the Node version of .nvmrc (the first time, `nvm install`)
 pnpm dev:setup   # dev:services (Postgres in Docker) + dev:env (.env) + dev:db (migrations and seed)
 pnpm dev
 ```

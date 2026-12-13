@@ -32,7 +32,7 @@ export interface BookableRestaurant {
   readonly tables: readonly BookableTable[];
 }
 
-/** Reads the date and time as the guest means them: in the restaurant's time zone. */
+/** Reads the date and time as the customer means them: in the restaurant's time zone. */
 export function toRestaurantTime(restaurant: BookableRestaurant, date: string, time: string): Temporal.ZonedDateTime {
   try {
     return fromLocal({ date, time }, restaurant.timeZone);

@@ -73,8 +73,8 @@ model {
     description 'Restaurant reservations'
 
     web = container 'Web app' {
-      link ../../apps/web/README.md 'Web app README'
-      description 'Planned: only to try the product end to end'
+      link ../../apps/web/docs/architecture-code.md 'Web code architecture'
+      description 'Lets a customer try the product end to end'
       technology 'React, Vite'
       style {
         shape browser
@@ -128,12 +128,12 @@ model {
     api.reservations -> db 'reads and writes'
     api.restaurants -> db 'reads and writes'
     api.customers -> db 'reads and writes'
-    web -[planned]-> api.http 'HTTP + JWT'
+    web -> api.http 'HTTP + JWT'
   }
 
   customer -> assistant 'asks for a table'
   customer -> serviceAccount 'talks to'
-  customer -[planned]-> xantar.web 'books'
+  customer -> xantar.web 'books'
   staff -[planned]-> xantar.web 'works the floor'
   manager -[planned]-> xantar.web 'manages shifts and tables'
   assistant -> xantar.api.mcp 'MCP + JWT'
@@ -156,7 +156,7 @@ views {
 
   view containers of xantar {
     title '2. Containers'
-    description 'What Xantar is made of: one API for every channel, its database, and a planned web app to try the product.'
+    description 'What Xantar is made of: one API for every channel, its database, and a web app to try the product.'
     group 'People' {
       include customer, staff, manager
     }

@@ -16,20 +16,19 @@ flowchart LR
         sa[Service account]
     end
     subgraph xantar [Xantar]
-        web[Web app<br/>planned]:::planned
+        web[Web app]
         api[API]
         db[(Database)]
     end
     staff -. works the floor .-> web
     manager -. manages shifts and tables .-> web
-    customer -. books .-> web
+    customer -- books --> web
     customer -- asks for a table --> assistant
     customer -- talks to --> sa
-    web -. HTTP + JWT .-> api
+    web -- HTTP + JWT --> api
     assistant -- MCP + JWT --> api
     sa -- HTTP or MCP + API key --> api
     api -- reads and writes --> db
-    classDef planned stroke-dasharray: 5 5
 ```
 
 The source of truth is [architecture-diagrams/xantar.c4](architecture-diagrams/xantar.c4), written in [LikeC4](https://likec4.dev): architecture as code. Each element and relation is defined once, and each view picks what to show, so a rename reaches every view at once. The diagram above copies its containers view, so GitHub shows it without tools.
@@ -37,7 +36,7 @@ The source of truth is [architecture-diagrams/xantar.c4](architecture-diagrams/x
 [C4](https://c4model.com) has four levels, from the outside in, and the model draws the first three:
 
 1. **System context:** who uses Xantar, directly or through third-party clients.
-2. **Containers:** the API, its database and the planned web app.
+2. **Containers:** the API, its database and the web app.
 3. **Components:** inside the API, its channels and modules.
 4. **Code:** not drawn, since it would go stale with every change. [The API code architecture](../apps/api/docs/architecture-code.md) covers it with the layers and the golden sample.
 
@@ -57,10 +56,10 @@ CI runs `pnpm docs:diagrams:check`, so a broken reference in the model fails the
 | --------- | ------------------ | ----------- |
 | API       | NestJS, TypeScript | in progress |
 | Database  | Postgres, Prisma   | in progress |
-| Web app   | React + Vite       | later       |
+| Web app   | React + Vite       | in progress |
 
 ## Runtime
 
-- **Local:** each app starts its own services with Docker Compose (`pnpm dev:setup` in its folder) and runs with `pnpm dev`.
+- **Local:** the API starts its services with Docker Compose (`pnpm dev:setup` in `apps/api`), and each app runs with `pnpm dev`. The web needs the API running.
 - **CI:** GitHub Actions. Tests start their own Postgres with Testcontainers.
 - **Production:** Google Cloud Run (planned, not wired yet).

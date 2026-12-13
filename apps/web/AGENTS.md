@@ -1,5 +1,13 @@
 # AGENTS.md: Web
 
-The React + Vite frontend. Not started yet: do not add code here unless explicitly asked.
+The React + Vite frontend. Also follow the root [AGENTS.md](../../AGENTS.md).
 
-Follow the root [AGENTS.md](../../AGENTS.md). When work starts, this app gets its own `docs/` (with `adrs/`), as described in [root ADR 0002](../../docs/adrs/0002-per-app-rules-docs-and-adrs.md), and `repo-web-*` rules in [../../.claude/rules/](../../.claude/rules/index.md) ([root ADR 0003](../../docs/adrs/0003-rules-in-claude-rules.md)).
+## Read before changing code
+
+The `repo-web-*` rules in [.claude/rules](../../.claude/rules/index.md), and the web docs from [docs/index.md](docs/index.md).
+
+## Working agreements
+
+- New features copy the golden sample in [architecture-code.md](docs/architecture-code.md#golden-sample-book-a-table).
+- Never edit `src/shared/api/generated/`: it is generated from the API's `openapi.yaml` by `pnpm gen:api`.
+- A text a person reads goes in both locale files, never in a component.

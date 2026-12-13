@@ -9,7 +9,7 @@ A table reservations system for restaurants, built as a **golden sample of AI-na
 
 _Xantar_ is Galician for "lunch". Several restaurants share one system:
 
-- **Guests** check availability, book, change or cancel, from a web app or an AI assistant over MCP, the standard that lets an AI call an app's actions as tools.
+- **Customers** check availability, book, change or cancel, from a web app or an AI assistant over MCP, the standard that lets an AI call an app's actions as tools.
 - **Each restaurant** has its own tables, shifts, rules and time zone. Dates and time zones, the classic headaches of going international, are handled from the start.
 - **Staff and managers** mark no-shows. Roles are per restaurant.
 
@@ -26,23 +26,29 @@ _Xantar_ is Galician for "lunch". Several restaurants share one system:
 | Part        | Folder                         | What it is                                    |
 | ----------- | ------------------------------ | --------------------------------------------- |
 | **API**     | [apps/api](apps/api/README.md) | NestJS backend with HTTP and MCP entry points |
-| **Web app** | [apps/web](apps/web/README.md) | React + Vite frontend, not started            |
+| **Web app** | [apps/web](apps/web/README.md) | React + Vite frontend, booking a table        |
 
 ## 🚀 Quick setup
 
 You need **Node 26**, **pnpm 12** and **Docker**. On Windows, use Docker Desktop with WSL integration and work inside WSL.
 
 ```bash
-nvm use          # Node version from .nvmrc
+nvm install      # first time only: installs the Node version of .nvmrc
+nvm use          # every new terminal: switches to it
 pnpm install
 
-# API
+# 1. The API, in its own terminal: the web needs it running
 cd apps/api
 pnpm dev:setup   # Postgres, .env, migrations and seed
 pnpm dev
+
+# 2. The web, in another terminal
+cd apps/web
+pnpm dev:setup   # a dev token in .env.local, minted by the API
+pnpm dev
 ```
 
-`curl localhost:3000/health` answers `{"status":"ok"}`, and the interactive API docs are at `localhost:3000/docs`. Each app runs its own commands from its folder: the API's are in its [README](apps/api/README.md).
+`curl localhost:3000/health` answers `{"status":"ok"}`, and the interactive API docs are at `localhost:3000/docs`. The web app is on `localhost:5173`. Each app runs its own commands from its folder: see the [API](apps/api/README.md) and [web](apps/web/README.md) READMEs.
 
 ## 📖 Read in this order
 
@@ -52,7 +58,7 @@ pnpm dev
 4. [Repo-wide decisions (ADRs)](docs/adrs/index.md): each with its trade-offs.
 5. **The docs of the part you work on.** Each part of the system has its own documentation, inside its folder: what it does, how it is built, how it is tested and why. The docs above cover the whole system; these cover only that part. Start at the README of the part, which leads to the rest:
    - **API:** [apps/api](apps/api/README.md), with its docs index: modules and their use cases, code architecture, testing and its own ADRs.
-   - **Web app:** [apps/web](apps/web/README.md), no docs yet.
+   - **Web app:** [apps/web](apps/web/README.md), with its docs index: code architecture, testing and its own ADRs. The design system lives in Storybook (`pnpm storybook` in `apps/web`), and every screen is built from it.
 
 New to the team? [docs/onboarding.md](docs/onboarding.md) says who to ask. Every doc: [docs/index.md](docs/index.md).
 

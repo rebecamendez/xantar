@@ -2,7 +2,7 @@
 
 ## Why it exists
 
-Restaurants lose money on two things: empty tables nobody could book, and booked tables nobody showed up for. Xantar lets guests book a table on their own, through any channel (web, chat, a voice agent), while the restaurant keeps control of its opening hours and its tables, and stops repeat no-shows from booking again.
+Restaurants lose money on two things: empty tables nobody could book, and booked tables nobody showed up for. Xantar lets customers book a table on their own, through any channel (web, chat, a voice agent), while the restaurant keeps control of its opening hours and its tables, and stops repeat no-shows from booking again.
 
 ## Who is involved
 

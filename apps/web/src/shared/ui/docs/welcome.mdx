@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design System/Welcome" />
+
+# Xantar design system
+
+The look of the Xantar web in one place: **tokens** (colors, type, shape) and **components** built on them.
+Everything here is read from the real code, so this page cannot go out of date.
+
+## How it is organized
+
+| Layer          | What it is                                                   | Where it lives            |
+| -------------- | ------------------------------------------------------------ | ------------------------- |
+| **Tokens**     | Colors, type scale, radii. Values per theme (light and dark) | `src/shared/ui/theme.css` |
+| **Components** | Small building blocks that use only tokens                   | `src/shared/ui/`          |
+| **Features**   | Real screens that compose components                         | `src/features/`           |
+
+## Where does a component go?
+
+Ask in this order and stop at the first yes.
+
+```text
+Does it know the business (reservations, tables, customers)?
+ ├─ yes ─> a feature: src/features/<feature>/ui/          (organism)
+ └─ no
+     Is it a whole route?
+      ├─ yes ─> src/pages/<page>/                         (page)
+      └─ no
+          Is it built from other components?
+           ├─ yes ─> src/shared/ui/molecules/             (molecule)
+           └─ no  ─> src/shared/ui/atoms/                 (atom)
+```
+
+| Atomic Design | Here                                                                     | Example                           |
+| ------------- | ------------------------------------------------------------------------ | --------------------------------- |
+| Atoms         | `src/shared/ui/atoms/`                                                   | Button, Select                    |
+| Molecules     | `src/shared/ui/molecules/`: they import atoms, never the other way round | A form field with label and error |
+| Organisms     | `src/features/<feature>/ui/`                                             | The booking form                  |
+| Pages         | `src/pages/`                                                             | Book a table                      |
+
+In Storybook, components are grouped by what they do (`Components/Actions`, `Components/Forms`), not by size.
+Atoms never import molecules: the architecture check fails if they do.
+
+## Principles
+
+- **Tokens, not values.** A component uses `bg-primary`, never a hex code. Changing the brand is one edit in `theme.css`.
+- **Accessible by default.** Every story is also a test: it runs axe and fails on any violation.
+- **Few and small.** We add a component when a feature needs it twice, not before.
+- **Own data model.** A component takes plain props (`{ value, label }`), never a type from the API.
+
+## Adding a component
+
+1. Look for it in shadcn first: `pnpm dlx shadcn@latest add <name>` writes `src/shared/ui/atoms/<name>.tsx` on Base UI. If it is built from other components, move it to `molecules/`.
+2. Fit it to the repo: explicit return types and our own `cn`. Tokens only, no raw values.
+3. Write `<name>.stories.tsx` titled `Components/<Group>/<Name>`: one story per variant, plus a `play` function for its behavior.
+4. Run `pnpm test:component`: the stories are the tests.
+
+Start with [Colors](?path=/docs/design-system-colors--docs), [Typography](?path=/docs/design-system-typography--docs) and [Shape](?path=/docs/design-system-shape--docs).
