@@ -53,7 +53,9 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-destructive: var(--destructive);
   --radius-control: var(--radius-control);
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  /* Work Sans for everything people read and fill in; Fraunces for the voice: titles, the headline and the motto. */
+  --font-sans: 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
 }
 
 @layer base {

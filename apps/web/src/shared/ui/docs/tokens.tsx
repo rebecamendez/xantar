@@ -100,6 +100,25 @@ export function TypeScale(): React.JSX.Element {
   );
 }
 
+export function TypeFamilies(): React.JSX.Element {
+  // sb-unstyled keeps the docs page's own paragraph styles off these samples.
+  return (
+    <div className="sb-unstyled flex flex-col gap-6">
+      <div className="border-b border-border pb-4">
+        <code className="text-xs text-muted-foreground">font-display · Fraunces</code>
+        <p className="font-display text-5xl leading-none">
+          A pota xa está no <em className="text-primary">lume.</em>
+        </p>
+      </div>
+      <div className="border-b border-border pb-4">
+        <code className="text-xs text-muted-foreground">font-sans · Work Sans</code>
+        <p className="font-sans text-base">Regular, 400: body text and form fields.</p>
+        <p className="font-sans text-sm font-semibold">Semibold, 600: labels and buttons.</p>
+      </div>
+    </div>
+  );
+}
+
 export function RadiusTokens(): React.JSX.Element {
   return (
     <div className="flex gap-6">

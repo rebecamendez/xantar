@@ -1,11 +1,18 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-import { TypeScale } from './tokens';
+import { TypeFamilies, TypeScale } from './tokens';
 
 <Meta title="Design System/Typography" />
 
 # Typography
 
-One family, the system font stack: no download, no layout shift. Sizes come from Tailwind's scale; we use these five.
+Two families, free and served by the web itself, so there is no call to another site:
+
+- **Fraunces** (`font-display`) is the voice: titles, the headline and the motto. Regular for big titles, and italic only for the word that matters.
+- **Work Sans** (`font-sans`, the default) is everything people read and fill in: 400 for text, 600 for labels and buttons. Never italic.
+
+<TypeFamilies />
+
+Sizes come from Tailwind's scale; we use these five.
 
 <TypeScale />

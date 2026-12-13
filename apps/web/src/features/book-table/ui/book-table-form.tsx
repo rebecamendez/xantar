@@ -33,7 +33,7 @@ export function BookTableForm({ restaurantId, customerId }: Props): React.JSX.El
 
   return (
     <form onSubmit={(event) => void submit(event)} className="flex max-w-sm flex-col gap-4" noValidate>
-      <h1 className="text-2xl font-semibold">{t('book.title')}</h1>
+      <h1 className="font-display text-3xl">{t('book.title')}</h1>
       <label className="flex flex-col gap-1 text-sm">
         {t('book.date')}
         <Input type="date" {...register('date')} />
