@@ -19,6 +19,7 @@
     "arch:fitness": "pnpm lint:arch && vitest run fitness",
     "storybook": "storybook dev -p 6006",
     "ds": "pnpm storybook",
+    "readme:illustration": "node scripts/readme-illustration.mjs",
     "test": "pnpm test:unit && pnpm test:component && pnpm test:e2e",
     "test:unit": "vitest run --project unit --passWithNoTests",
     "test:component": "vitest run --project component",

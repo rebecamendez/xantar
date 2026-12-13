@@ -2,6 +2,13 @@
 
 A table reservations system for restaurants, built as a **golden sample of AI-native development**: high quality, in a pragmatic way.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/hearth-scene.png" />
+    <img src="docs/assets/hearth-scene.gif" alt="A clay pot from Buño on the fire, with steam rising from it" width="360" />
+  </picture>
+</p>
+
 > [!NOTE]
 > **A learning side project, not a product.**
 
@@ -23,10 +30,10 @@ _Xantar_ is Galician for "lunch". Several restaurants share one system:
 
 ## 🧩 Parts of the system
 
-| Part        | Folder                         | What it is                                    |
-| ----------- | ------------------------------ | --------------------------------------------- |
-| **API**     | [apps/api](apps/api/README.md) | NestJS backend with HTTP and MCP entry points |
-| **Web app** | [apps/web](apps/web/README.md) | React + Vite frontend, to book a table        |
+| Part        | Folder                         | What it is                                                                                                           |
+| ----------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **API**     | [apps/api](apps/api/README.md) | NestJS backend with HTTP and MCP entry points                                                                        |
+| **Web app** | [apps/web](apps/web/README.md) | React + Vite frontend, to book a table, with its [visual identity and design system](apps/web/docs/design-system.md) |
 
 ## 🚀 Quick setup
 
