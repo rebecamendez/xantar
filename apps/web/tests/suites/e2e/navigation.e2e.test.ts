@@ -6,9 +6,9 @@ test.describe('Navigation', () => {
       await appPage.goHome();
     });
 
-    test.describe('when they follow the link to book', () => {
-      test('should reach the book a table page', async ({ bookTablePage, homePage }) => {
-        await homePage.bookATable();
+    test.describe('when they follow the link to book in the header', () => {
+      test('should reach the book a table page', async ({ appPage, bookTablePage }) => {
+        await appPage.bookATable();
 
         await expect(bookTablePage.title).toHaveText('Book a table');
       });

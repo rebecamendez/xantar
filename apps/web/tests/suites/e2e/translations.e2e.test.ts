@@ -9,7 +9,7 @@ const LANGUAGES = [
     locale: 'es-ES',
     title: 'Reservar mesa',
     bookButton: 'Reservar',
-    homeTitle: 'Bienvenido a Xantar',
+    homeTitle: 'A pota xa está no lume.',
   },
 ];
 
@@ -29,7 +29,7 @@ test.describe('Translations', () => {
         test('should show its texts in that language', async ({ appPage, homePage }) => {
           await appPage.open();
 
-          await expect(homePage.title).toHaveText(homeTitle);
+          await expect(homePage.title).toHaveAccessibleName(homeTitle);
         });
       });
 
@@ -40,7 +40,7 @@ test.describe('Translations', () => {
           await appPage.open();
           await appPage.chooseLanguage(code);
 
-          await expect(homePage.title).toHaveText(homeTitle);
+          await expect(homePage.title).toHaveAccessibleName(homeTitle);
         });
       });
     });
