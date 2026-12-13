@@ -32,7 +32,8 @@ export function TypedTitle({ lines, className }: TypedTitleProps): React.JSX.Ele
           const typing = `caret-while-typing ${seconds(secondsToType(line))} linear ${seconds(start)}`;
           const accentFrom = index === lastLine ? letters(line).lastIndexOf(' ') + 1 : Infinity;
           return (
-            <span key={line} className="block w-fit">
+            // The lines never move, so their place is their key, and two equal lines still differ.
+            <span key={index} className="block w-fit">
               {letters(line).map((letter, at) => (
                 <span
                   key={`${String(at)}-${letter}`}
