@@ -23,6 +23,13 @@
   --popover-foreground: var(--foreground);
   --destructive: var(--primary-strong);
   --radius-control: 0.5rem;
+
+  /* The logo's pot: brand colors and the illustration's shades, only for it. In dark, the version of the design document. */
+  --logo-rim: light-dark(oklch(36% 0.09 36), oklch(94% 0.02 80));
+  --logo-handle: light-dark(oklch(41% 0.1 38), oklch(68% 0.12 45));
+  --logo-body: light-dark(oklch(52% 0.12 42), oklch(68% 0.12 45));
+  --logo-band: light-dark(oklch(95% 0.025 80), oklch(94% 0.02 80));
+  --logo-inner: light-dark(oklch(70% 0.13 74), oklch(80% 0.13 78));
 }
 
 [data-theme='light'] {
