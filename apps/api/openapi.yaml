@@ -138,7 +138,7 @@ openapi: 3.0.0
 paths:
   /health:
     get:
-      operationId: HealthController_check
+      operationId: checkHealth
       parameters: []
       responses:
         "200":
@@ -152,7 +152,7 @@ paths:
         - health
   /restaurants/{restaurantId}/reservations:
     post:
-      operationId: ReservationsController_create
+      operationId: createReservation
       parameters:
         - in: path
           name: restaurantId

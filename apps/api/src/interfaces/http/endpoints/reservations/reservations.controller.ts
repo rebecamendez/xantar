@@ -56,7 +56,7 @@ export class ReservationsController {
     },
     response: (response: CreateReservationResponse) => ({ reservationId: response.id }),
   })
-  @ApiOperation({ summary: 'Book a table' })
+  @ApiOperation({ operationId: 'createReservation', summary: 'Book a table' })
   @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
   @ApiSuccessResponse(HttpStatus.CREATED, createReservationResponse, 'The table is booked.')
   @ApiProblemResponses(400, 401, 403, 404, 409, 422)

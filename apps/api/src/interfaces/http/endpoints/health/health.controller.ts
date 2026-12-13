@@ -11,7 +11,7 @@ import { type HealthResponse, healthResponse } from './dtos/health.response.js';
 @Controller('health')
 export class HealthController {
   @Get()
-  @ApiOperation({ summary: 'Health check' })
+  @ApiOperation({ operationId: 'checkHealth', summary: 'Health check' })
   @ApiSuccessResponse(HttpStatus.OK, healthResponse, 'The API is up.')
   public check(): HealthResponse {
     return { status: 'ok' };

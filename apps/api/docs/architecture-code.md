@@ -203,6 +203,7 @@ A channel is one way into the same use cases. Every channel does the same five t
 **OpenAPI:**
 
 - The spec, [openapi.yaml](../openapi.yaml), is generated from the controllers and DTOs and committed.
+- Each operation has an explicit `operationId` named after its use case (`createReservation`). It is part of the contract: generated clients name their functions after it, so renaming a controller never renames them. [operation-id.fitness.e2e.test.ts](../src/interfaces/http/openapi/operation-id.fitness.e2e.test.ts) fails on a handler without one, or on two with the same one.
 - After changing the API, run `pnpm openapi:export` and commit the result; CI fails if it is out of date.
 - Import it into Bruno or Postman to try the API (see the [API README](../README.md)).
 - Interactive docs live at `/docs`, only when `API_DOCS_ENABLED=true`. It is off by default, so a deployed environment never exposes them.
