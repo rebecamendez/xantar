@@ -44,6 +44,7 @@ pnpm storybook            # the design system, on localhost:6006 (alias: pnpm ds
 pnpm build                # production build and Storybook, in dist/
 pnpm gen:api              # regenerates the API client from the OpenAPI file
 pnpm arch:fitness         # architecture rules and fitness functions, in one go
+pnpm readme:illustration  # redraws the README's hearth scene from its story (Storybook running, ffmpeg)
 ```
 
 > [!NOTE]
