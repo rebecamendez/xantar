@@ -13,8 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  # No secret in the history: the repo is public.
-  secrets:
+  secrets: # no secret in the history, the repo is public
     name: Security / Secret scan
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -26,8 +25,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # No dependency with a high or critical advisory.
-  audit:
+  audit: # no dependency with a high or critical advisory
     name: Security / Dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -37,8 +35,7 @@ jobs:
       - name: No high or critical advisories
         run: pnpm audit --audit-level=high
 
-  # Which apps changed: their folder, or the root (not docs). The web also follows the API's openapi.yaml.
-  changes:
+  changes: # the apps that changed: their folder or the root (docs aside); the web also follows openapi.yaml
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -64,8 +61,7 @@ jobs:
           echo "api=$(touched '^apps/api/' && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "web=$(touched '^apps/web/|^apps/api/openapi\.yaml$' && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-  # Always runs: what belongs to no app.
-  repo:
+  repo: # always runs: what belongs to no app
     name: repo / lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -75,8 +71,7 @@ jobs:
       - name: Versions, glossary, formatting and diagrams
         run: pnpm lint:repo
 
-  # One job per app and script. An app that did not change passes with its steps skipped.
-  app:
+  app: # one job per app and script; an app that did not change passes with its steps skipped
     name: ${{ matrix.app }} / ${{ matrix.script }}
     needs: changes
     runs-on: ubuntu-latest
