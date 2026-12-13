@@ -152,7 +152,7 @@ The look of the web has its own living docs: **Storybook**, published at `/story
 > [!NOTE]
 > **The design system is not a package of its own.** It lives in `shared/ui` inside the web, for convenience: there is one frontend, and a separate package would add a build and a version to maintain for nobody. What keeps the door open is that it imports only packages and itself, which dependency-cruiser checks (`design-system-knows-nothing-of-the-app`), and that its tokens sit in the same folder. Another frontend would need it moved out whole.
 
-The rules are in [repo-web-ui](../../../.claude/rules/repo-web-ui.md).
+How we design, from a sketch to a component, is in [Design system](design-system.md). The rules are in [repo-web-ui](../../../.claude/rules/repo-web-ui.md).
 
 ## Keeping the architecture true
 
