@@ -9,11 +9,12 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { chromium } from 'playwright';
 
 const STORY = 'http://localhost:6006/iframe.html?id=components-brand-hearthscene--default&viewMode=story';
-const ASSETS = new URL('../../../docs/assets/', import.meta.url).pathname;
+const ASSETS = fileURLToPath(new URL('../../../docs/assets/', import.meta.url));
 const FPS = 15;
 const WIDTH = 640;
 
@@ -34,15 +35,17 @@ const frames = mkdtempSync(join(tmpdir(), 'hearth-'));
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 480 }, deviceScaleFactor: 2 });
-  await page.goto(STORY).catch(() => {
-    throw new Error('Storybook is not running: start it with `pnpm storybook`.');
+  await page.goto(STORY).catch((cause) => {
+    throw new Error('Could not open the story: is Storybook running (`pnpm storybook`)?', { cause });
   });
-  const scene = page.locator('.relative[aria-hidden="true"]').first();
+  // The scene is decorative, so it is the first element hidden from screen readers in the story.
+  const scene = page.locator('#storybook-root [aria-hidden="true"]').first();
   await scene.waitFor();
   // Square corners: a rounded one would show the page behind it.
   await scene.evaluate((element) => (element.style.borderRadius = '0'));
 
   const periods = await page.evaluate(() => document.getAnimations().map((a) => a.effect.getTiming().duration / 1000));
+  if (periods.length === 0) throw new Error('The scene has no animations to loop.');
   const loop = bestLoop(periods);
   const stretches = periods.map((p) => (p * repeats(loop.seconds, p)) / loop.seconds);
   console.log(
@@ -63,18 +66,18 @@ try {
     );
     await scene.screenshot({ path: join(frames, `${String(i).padStart(4, '0')}.png`) });
   }
+
+  const scale = `scale=${String(WIDTH)}:-1:flags=lanczos`;
+  const ffmpeg = (...args) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
+  // One palette for the whole loop, so the colors do not flicker from frame to frame.
+  ffmpeg(
+    ...['-framerate', String(FPS), '-i', join(frames, '%04d.png')],
+    ...['-vf', `${scale},split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a`],
+    ...['-loop', '0', join(ASSETS, 'hearth-scene.gif')],
+  );
+  ffmpeg('-i', join(frames, '0000.png'), '-vf', scale, join(ASSETS, 'hearth-scene.png'));
 } finally {
   await browser.close();
+  rmSync(frames, { recursive: true, force: true });
 }
-
-const scale = `scale=${String(WIDTH)}:-1:flags=lanczos`;
-const ffmpeg = (...args) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
-// One palette for the whole loop, so the colors do not flicker from frame to frame.
-ffmpeg(
-  ...['-framerate', String(FPS), '-i', join(frames, '%04d.png')],
-  ...['-vf', `${scale},split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a`],
-  ...['-loop', '0', join(ASSETS, 'hearth-scene.gif')],
-);
-ffmpeg('-i', join(frames, '0000.png'), '-vf', scale, join(ASSETS, 'hearth-scene.png'));
-rmSync(frames, { recursive: true });
 console.log(`Written to ${ASSETS}`);
