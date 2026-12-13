@@ -66,6 +66,10 @@ New to the team? [docs/onboarding.md](docs/onboarding.md) says who to ask. Every
 
 Planned: Google Cloud Run, from `main`. Not wired yet: CI only checks and tests.
 
+## 🔒 Security
+
+Found a vulnerability? Report it privately, as [SECURITY.md](SECURITY.md) says, never in an issue.
+
 ## 📄 License
 
 [MIT](LICENSE)
