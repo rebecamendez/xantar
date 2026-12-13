@@ -30,7 +30,7 @@ export function Pottery({ piece, className }: PotteryProps): React.JSX.Element {
               <path d="M52 44H148Q176 76 164 112Q154 134 100 136Q46 134 36 112Q24 76 52 44Z" />
             </clipPath>
           </defs>
-          <ellipse cx="100" cy="152" rx="66" ry="6" fill="var(--foreground)" opacity="0.14" />
+          <ellipse cx="100" cy="152" rx="66" ry="6" fill="var(--hearth-ground-shadow)" opacity="0.14" />
           <path
             d="M64 128L58 152M100 134V154M136 128L142 152"
             stroke="var(--hearth-clay-shade)"
@@ -68,7 +68,7 @@ export function Pottery({ piece, className }: PotteryProps): React.JSX.Element {
               <path d="M74 18H126L122 32Q152 58 144 104Q138 142 100 144Q62 142 56 104Q48 58 78 32Z" />
             </clipPath>
           </defs>
-          <ellipse cx="100" cy="150" rx="52" ry="6" fill="var(--foreground)" opacity="0.14" />
+          <ellipse cx="100" cy="150" rx="52" ry="6" fill="var(--hearth-ground-shadow)" opacity="0.14" />
           <path
             d="M128 46Q166 52 150 104"
             fill="none"
@@ -82,7 +82,7 @@ export function Pottery({ piece, className }: PotteryProps): React.JSX.Element {
           />
           <g clipPath={`url(#${clip})`}>
             <path d="M126 30H160V150H100Q132 128 126 30Z" fill="var(--hearth-clay-shade)" />
-            <rect x="40" y="16" width="120" height="22" fill="var(--brand-melado)" />
+            <rect x="40" y="16" width="120" height="22" fill="var(--hearth-glaze)" />
             <path d="M40 60H160M40 66H160" stroke="var(--hearth-incision)" strokeWidth="1.6" />
             <path
               d={`${waves(40, 160, 92, 16, 4)}${waves(40, 160, 102, 16, 4)}`}
@@ -92,7 +92,7 @@ export function Pottery({ piece, className }: PotteryProps): React.JSX.Element {
               strokeLinecap="round"
             />
           </g>
-          <path d="M74 18L58 12L72 30Z" fill="var(--brand-melado)" />
+          <path d="M74 18L58 12L72 30Z" fill="var(--hearth-glaze)" />
         </>
       )}
       {piece === 'bowl' && (

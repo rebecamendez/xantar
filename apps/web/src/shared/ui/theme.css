@@ -63,6 +63,8 @@
   --hearth-floor: light-dark(oklch(70% 0.014 70), oklch(70% 0.014 70));
   --hearth-floor-speck: light-dark(oklch(56% 0.015 62), oklch(56% 0.015 62));
   --hearth-bowl-broth: light-dark(oklch(66% 0.13 70), oklch(66% 0.13 70));
+  --hearth-glaze: light-dark(oklch(76% 0.13 75), oklch(76% 0.13 75));
+  --hearth-ground-shadow: light-dark(oklch(22% 0.02 40), oklch(22% 0.02 40));
 
   /* The picadillo: Buño's decoration, slip on dark clay in both themes. */
   --picadillo-ground: light-dark(oklch(41% 0.1 38), oklch(41% 0.1 38));
