@@ -3,8 +3,9 @@ import { defineConfig } from 'vitest/config';
 import type { Reporter, Vitest } from 'vitest/node';
 
 // SWC replaces esbuild so Nest's decorator metadata is emitted, as tsc does.
-// Starting Postgres in Testcontainers (and pulling the image on a cold machine) takes longer than Vitest's 10 s.
+// Starting Postgres in Testcontainers can take longer than Vitest's 10 s. The image is pulled once before, by PULL_IMAGES.
 const DATABASE_HOOK_TIMEOUT = 120_000;
+const PULL_IMAGES = 'test/support/pull-images.global-setup.ts';
 const INTERFACES_UNIT = 'src/interfaces/**/*.unit.test.ts';
 const APPLICATION_UNIT = 'src/modules/*/application/**/*.unit.test.ts';
 
@@ -57,6 +58,7 @@ export default defineConfig({
           name: 'integration',
           include: ['src/**/*.integration.test.ts'],
           hookTimeout: DATABASE_HOOK_TIMEOUT,
+          globalSetup: [PULL_IMAGES],
         },
       },
       {
@@ -65,6 +67,7 @@ export default defineConfig({
           name: 'e2e',
           include: ['src/**/*.e2e.test.ts', 'scripts/**/*.e2e.test.ts'],
           hookTimeout: DATABASE_HOOK_TIMEOUT,
+          globalSetup: [PULL_IMAGES],
         },
       },
     ],

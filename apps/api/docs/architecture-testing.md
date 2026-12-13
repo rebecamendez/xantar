@@ -111,6 +111,6 @@ pnpm test:e2e           # the whole API, in-process
 ```
 
 - **Vitest** has one project per level in `vitest.config.ts`, with `unit` split by layer (`unit:domain`, `unit:application`, `unit:interfaces`) so the output says which one a test checks, plus the `acceptance` tag. `pnpm test:unit` runs all three. SWC compiles the tests so Nest's decorators work as in the real build.
-- **Testcontainers** starts one throwaway Postgres 18 per integration or e2e file, with every migration applied. Each file has its own database, so files run in parallel with no resets.
+- **Testcontainers** starts one throwaway Postgres 18 per integration or e2e file, with every migration applied. Each file has its own database, so files run in parallel with no resets. The image is pulled once before the files start, so they do not pull it at the same time on a cold machine.
 - **Coverage** comes from any command with `--coverage`: `pnpm test --coverage` for every level together, since an e2e test covers what no unit test reaches, such as controllers and adapters. It prints a summary and the path to the HTML report, `coverage/index.html`, with every file line by line. There is no threshold and CI does not run it: it is there to find untested branches, not to chase a number.
 - **Docker** is needed for integration and e2e. On Windows, use Docker Desktop with WSL integration for your distro. GitHub's Ubuntu runners already have it.

@@ -5,6 +5,8 @@ import { PostgreSqlContainer } from '@testcontainers/postgresql';
 
 import { createTestPrisma } from './database.js';
 
+export const DATABASE_IMAGE = 'postgres:18';
+
 export interface TestDatabase {
   readonly databaseUrl: string;
   readonly prisma: ReturnType<typeof createTestPrisma>;
@@ -14,7 +16,7 @@ export interface TestDatabase {
 export async function startDatabaseContainer(namePrefix: string): Promise<TestDatabase> {
   // Random suffix: a container left behind by a failed run must not block the next one.
   const containerName = `${namePrefix}-${randomUUID().slice(0, 8)}`;
-  const container = await new PostgreSqlContainer('postgres:18').withName(containerName).start();
+  const container = await new PostgreSqlContainer(DATABASE_IMAGE).withName(containerName).start();
   const databaseUrl = container.getConnectionUri();
 
   try {
