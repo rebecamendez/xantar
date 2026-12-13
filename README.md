@@ -56,9 +56,7 @@ pnpm dev
 2. [The system](docs/architecture-system.md): how the parts fit together, as a C4 diagram.
 3. [The rules](.claude/rules/index.md) and [how to contribute](CONTRIBUTING.md): what Claude and you must follow, the checks before pushing, and how the work is tracked on the public board.
 4. [Repo-wide decisions (ADRs)](docs/adrs/index.md): each with its trade-offs.
-5. **The docs of the part you work on.** Each part of the system has its own documentation, inside its folder: what it does, how it is built, how it is tested and why. The docs above cover the whole system; these cover only that part. Start at the README of the part, which leads to the rest:
-   - **API:** [apps/api](apps/api/README.md), with its docs index: modules and their use cases, code architecture, testing and its own ADRs.
-   - **Web app:** [apps/web](apps/web/README.md), with its docs index: code architecture, testing and its own ADRs. The design system lives in Storybook (`pnpm storybook` in `apps/web`), and every screen is built from it.
+5. **The docs of the part you work on**, inside its folder. Start at its README, which leads to the rest: [API](apps/api/README.md) or [Web app](apps/web/README.md).
 
 New to the team? [docs/onboarding.md](docs/onboarding.md) says who to ask. Every doc: [docs/index.md](docs/index.md).
 
