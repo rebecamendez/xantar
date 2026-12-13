@@ -38,9 +38,9 @@ export class InvalidPartySizeError extends DomainError {
   }
 }
 
-export class InvalidBookingTimeError extends DomainError {
+export class InvalidReservationTimeError extends DomainError {
   public readonly kind = 'rule_violation';
-  public readonly code = 'reservation.invalid_booking_time';
+  public readonly code = 'reservation.invalid_time';
 
   constructor(date: string, time: string) {
     super(`"${date} ${time}" is not a valid local date (YYYY-MM-DD) and time (HH:mm).`);
@@ -101,7 +101,7 @@ export class NoTableAvailableError extends DomainError {
   }
 }
 
-/** Raised by the repository when a concurrent booking took the slot first. */
+/** Raised by the repository when a concurrent reservation took the slot first. */
 export class SlotAlreadyTakenError extends DomainError {
   public readonly kind = 'conflict';
   public readonly code = 'reservation.slot_already_taken';

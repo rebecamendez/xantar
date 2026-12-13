@@ -4,7 +4,7 @@ import { madrid } from '#test/fixtures/bookable-restaurant.fixture.js';
 import { SATURDAY_DINNER } from '#test/fixtures/casa-xantar.js';
 
 import { BookingInThePastError, MisalignedStartTimeError } from '../reservation.errors.js';
-import { assertBookableTime } from './booking-time.policy.js';
+import { assertBookableTime } from './reservation-time.policy.js';
 
 const { date } = SATURDAY_DINNER;
 const now = madrid(`${date}T12:00`).toInstant();

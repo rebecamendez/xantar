@@ -17,7 +17,7 @@ const props = {
 };
 
 describe('Reservation', () => {
-  describe('given valid booking data', () => {
+  describe('given valid reservation data', () => {
     describe('when it is created', () => {
       it('should be confirmed and hold its table', () => {
         const reservation = Reservation.create(props);

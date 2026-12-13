@@ -34,16 +34,16 @@ Any refusal is a domain error. Over HTTP it becomes `application/problem+json` w
 
 ## What it checks, in order
 
-The first check that fails stops the booking. The request body (or tool input) is validated before any of these (400).
+The first check that fails stops the reservation. The request body (or tool input) is validated before any of these (400).
 
 | Check                                             | If it fails                         | Status | Checked in                                                                                                 |
 | ------------------------------------------------- | ----------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
-| A customer books only for themselves              | `reservation.not_yours`             | 403    | [assertMayActFor](../../domain/policies/booking-ownership.policy.ts)                                       |
+| A customer books only for themselves              | `reservation.not_yours`             | 403    | [assertMayActFor](../../domain/policies/reservation-ownership.policy.ts)                                   |
 | The party size is a whole number of at least 1    | `reservation.invalid_party_size`    | 422    | [PartySize](../../domain/value-objects/party-size.ts)                                                      |
 | The restaurant exists                             | `reservation.restaurant_not_found`  | 404    | [the use case](create-reservation.use-case.ts)                                                             |
-| The date and time exist in the restaurant's zone  | `reservation.invalid_booking_time`  | 422    | [toRestaurantTime](../../domain/bookable-restaurant.ts)                                                    |
-| It starts in the future                           | `reservation.in_the_past`           | 422    | [assertBookableTime](../../domain/policies/booking-time.policy.ts)                                         |
-| It starts on the restaurant's slot interval       | `reservation.misaligned_start_time` | 422    | [assertBookableTime](../../domain/policies/booking-time.policy.ts)                                         |
+| The date and time exist in the restaurant's zone  | `reservation.invalid_time`          | 422    | [toRestaurantTime](../../domain/bookable-restaurant.ts)                                                    |
+| It starts in the future                           | `reservation.in_the_past`           | 422    | [assertBookableTime](../../domain/policies/reservation-time.policy.ts)                                     |
+| It starts on the restaurant's slot interval       | `reservation.misaligned_start_time` | 422    | [assertBookableTime](../../domain/policies/reservation-time.policy.ts)                                     |
 | It starts inside an open shift                    | `reservation.outside_open_shift`    | 422    | [assertWithinOpenShift](../../domain/policies/open-shift.policy.ts)                                        |
 | The customer exists                               | `reservation.customer_not_found`    | 404    | [the use case](create-reservation.use-case.ts)                                                             |
 | The customer is not blocked by no-shows           | `reservation.customer_blocked`      | 403    | [assertCustomerCanBook](../../domain/policies/no-show.policy.ts)                                           |

@@ -1,5 +1,5 @@
 import { fromLocal } from '../../../shared/domain/local-date-time.js';
-import { InvalidBookingTimeError } from './reservation.errors.js';
+import { InvalidReservationTimeError } from './reservation.errors.js';
 
 // The reservations module's view of a restaurant. The restaurants module owns the data.
 
@@ -37,6 +37,6 @@ export function toRestaurantTime(restaurant: BookableRestaurant, date: string, t
   try {
     return fromLocal({ date, time }, restaurant.timeZone);
   } catch {
-    throw new InvalidBookingTimeError(date, time);
+    throw new InvalidReservationTimeError(date, time);
   }
 }

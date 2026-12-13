@@ -25,7 +25,7 @@ export const en = {
   'error.code.reservation.customer_not_found': 'We could not find your customer record.',
   'error.code.reservation.not_yours': 'That reservation belongs to someone else.',
   'error.code.reservation.invalid_party_size': 'That party size is not valid.',
-  'error.code.reservation.invalid_booking_time': 'That date or time is not valid.',
+  'error.code.reservation.invalid_time': 'That date or time is not valid.',
   'error.code.reservation.in_the_past': 'That time has already passed.',
   'error.code.reservation.misaligned_start_time': 'Pick a start time on the quarter hour.',
   'error.code.reservation.outside_open_shift': 'The restaurant is closed at that time.',

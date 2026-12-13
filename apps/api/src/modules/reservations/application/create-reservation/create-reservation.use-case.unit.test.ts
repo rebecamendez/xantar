@@ -15,7 +15,7 @@ import {
   BookingInThePastError,
   CustomerBlockedError,
   CustomerNotFoundError,
-  InvalidBookingTimeError,
+  InvalidReservationTimeError,
   MisalignedStartTimeError,
   NoTableAvailableError,
   NotYourReservationError,
@@ -92,8 +92,8 @@ describe('create-reservation', { tags: ['acceptance'] }, () => {
     return call[0];
   }
 
-  async function expectRefused(booking: Promise<unknown>, error: new (...args: never[]) => Error): Promise<void> {
-    await expect(booking).rejects.toThrow(error);
+  async function expectRefused(attempt: Promise<unknown>, error: new (...args: never[]) => Error): Promise<void> {
+    await expect(attempt).rejects.toThrow(error);
     expect(reservations.save.mock.calls).toHaveLength(0);
   }
 
@@ -168,7 +168,7 @@ describe('create-reservation', { tags: ['acceptance'] }, () => {
 
     describe('when the requested date does not exist', () => {
       it('should refuse it', async () => {
-        await expectRefused(book({ date: '2026-02-30' }), InvalidBookingTimeError);
+        await expectRefused(book({ date: '2026-02-30' }), InvalidReservationTimeError);
       });
     });
 

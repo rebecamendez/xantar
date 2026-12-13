@@ -13,7 +13,7 @@ Use a relational database. For this application, use Postgres with Prisma. Postg
 
 ## Consequences
 
-- The database itself rejects double bookings, whatever the application does. The domain still checks availability first; the constraint is the safety net.
+- The database itself rejects two reservations for one table at once, whatever the application does. The domain still checks availability first; the constraint is the safety net.
 - Relational data and integrity constraints fit the domain.
 - We run and pay for a database server (Cloud SQL in production).
 - Some schema lives outside Prisma's model, so the manual migration must be kept in mind.

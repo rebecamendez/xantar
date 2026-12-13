@@ -5,7 +5,7 @@
 
 ## Context
 
-Dates and times are where booking systems break, and Xantar should work in any country and language. The trap is mixing two kinds of value:
+Dates and times are where reservation systems break, and Xantar should work in any country and language. The trap is mixing two kinds of value:
 
 - **An instant**: one exact moment, the same everywhere. "19:00 UTC."
 - **A local date and time**: what the clock says in one place. "Saturday at 21:00 at Casa Xantar."
@@ -27,7 +27,7 @@ Instants travel in UTC. What people mean locally travels as a local date and tim
 | Phone              | E.164                        | `"phone": "+34600000101"`                  |
 | Message for people | A stable `code` to translate | `"code": "reservation.outside_open_shift"` |
 
-Booking a table, end to end:
+A reservation, end to end:
 
 ```
 the customer asks for  Saturday 2030-06-15 at 21:00

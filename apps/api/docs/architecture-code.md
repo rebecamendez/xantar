@@ -93,7 +93,7 @@ flowchart LR
     adapter --> other["GetRestaurantUseCase<br/>(restaurants module)"]
 ```
 
-- The port lives in the module that needs the data and speaks its language: `BookableRestaurant`, only what booking uses.
+- The port lives in the module that needs the data and speaks its language: `BookableRestaurant`, only what a reservation needs.
 - The adapter calls the other module's public use case and translates its result: an anti-corruption layer, so a change in `restaurants` stops there.
 - Each module's Nest module exports only its use cases, and dependency-cruiser fails the lint if a module imports another's `domain` or `infrastructure`.
 
@@ -101,7 +101,7 @@ flowchart LR
 
 To add a use case, copy the file of the same kind and change only names and business logic. The templates in `scripts/templates/endpoint` copy these shapes: change them in the same PR as a golden sample. The layers go from the entry point inward, in the order a request goes through them. Each file's test sits next to it; which level proves what is in [architecture-testing.md](architecture-testing.md).
 
-The reference slice is booking a table. Every use case goes through the layers the same way:
+The reference slice is creating a reservation. Every use case goes through the layers the same way:
 
 ```mermaid
 sequenceDiagram
@@ -118,7 +118,7 @@ sequenceDiagram
     C->>C: toResponse(result)
 ```
 
-What each step does for booking a table, and the checks in order, are in [create-reservation.use-case.md](../src/modules/reservations/application/create-reservation/create-reservation.use-case.md).
+What each step does for creating a reservation, and the checks in order, are in [create-reservation.use-case.md](../src/modules/reservations/application/create-reservation/create-reservation.use-case.md).
 
 If a policy refuses, it throws a domain error and the channel turns it into a response (see [Errors](#errors)).
 
@@ -328,7 +328,7 @@ sequenceDiagram
 - **HTTP**: a [middleware](../src/interfaces/http/logging/request-context.middleware.ts) opens the context and writes the event when the response closes. A [guard](../src/interfaces/http/logging/action-name.guard.ts) names it after the endpoint's `summary`, so a refused request is named too.
 - **MCP**: a [guard](../src/interfaces/mcp/logging/tool-call-name.guard.ts) opens the event and names it after the tool's `title`. An [interceptor](../src/interfaces/mcp/logging/tool-call-event.interceptor.ts) writes it when the tool answers, and `ToolErrorFilter` when it fails. `/mcp` itself writes an event only when it refuses a request, as `MCP request`: each tool call writes its own.
 
-The golden sample is the entry point of booking a table. It declares what goes into the event, and its body does not log ([controller](../src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)):
+The golden sample is the entry point of creating a reservation. It declares what goes into the event, and its body does not log ([controller](../src/interfaces/http/endpoints/reservations/reservations.controller.ts), [tool](../src/interfaces/mcp/tools/reservations/reservations.tool.ts)):
 
 ```ts
 @WideEventFields({
@@ -372,9 +372,9 @@ erDiagram
 
 Solid lines are foreign keys inside one module, `restaurants`. Dashed lines are ids from another module: plain columns, never relations, so a module can move to its own database without untangling the others. A module never queries another module's tables: it asks through a port, as in [How modules talk](#how-modules-talk).
 
-- **What Prisma cannot model** is hand-written SQL at the end of a migration: the `reservations_no_overlap` exclusion constraint in the [first migration](../infrastructure/postgres/migrations/20261205000000_init/migration.sql), which keeps two bookings off one table under concurrent requests, and a `CHECK` for each invariant a column type cannot hold (`party_size > 0`, `closes_at > opens_at`), most of them in [strict_columns](../infrastructure/postgres/migrations/20261206000000_strict_columns/migration.sql).
+- **What Prisma cannot model** is hand-written SQL at the end of a migration: the `reservations_no_overlap` exclusion constraint in the [first migration](../infrastructure/postgres/migrations/20261205000000_init/migration.sql), which keeps two reservations off one table under concurrent requests, and a `CHECK` for each invariant a column type cannot hold (`party_size > 0`, `closes_at > opens_at`), most of them in [strict_columns](../infrastructure/postgres/migrations/20261206000000_strict_columns/migration.sql).
 - **Not checked yet:** `time_zone` is free text; an invalid zone fails only when it is used.
-- **From a row to the domain:** `toDomain` rebuilds the aggregate with `restore`, which checks invariants but not the rules for new bookings, so a row stored under an older rule still loads. `toPersistence` writes every column, as a value or `null`.
+- **From a row to the domain:** `toDomain` rebuilds the aggregate with `restore`, which checks invariants but not the rules for new reservations, so a row stored under an older rule still loads. `toPersistence` writes every column, as a value or `null`.
 
 ### How Prisma works here
 
