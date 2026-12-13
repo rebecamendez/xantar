@@ -1,20 +1,23 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 const COLOR_TOKENS = [
-  ['background', 'Page background'],
-  ['foreground', 'Text on the page'],
-  ['muted', 'Quiet surfaces'],
-  ['muted-foreground', 'Secondary text'],
-  ['border', 'Lines and dividers'],
-  ['input', 'Form control borders'],
-  ['ring', 'Focus outline'],
-  ['primary', 'Main actions and brand'],
+  ['background', 'Page background · Crema'],
+  ['foreground', 'Text · from Barro cocido'],
+  ['card', 'Cards and forms · from Crema'],
+  ['muted', 'Quiet blocks · Pan'],
+  ['muted-foreground', 'Secondary text · from Barro cocido'],
+  ['border', 'Cards and dividers, decorative · from Pan'],
+  ['input', 'Form field borders, 3:1 · from Pan'],
+  ['ring', 'Focus outline · Barro'],
+  ['primary', 'Main actions, links · Barro'],
   ['primary-foreground', 'Text on primary'],
-  ['accent', 'Hovered and selected items'],
+  ['primary-strong', 'Hover on primary · Barro cocido'],
+  ['highlight', 'Accents · Amarillo melado'],
+  ['accent', 'Hovered and selected items · from Melado'],
   ['accent-foreground', 'Text on accent'],
-  ['popover', 'Floating panels'],
+  ['popover', 'Floating panels, as card'],
   ['popover-foreground', 'Text on floating panels'],
-  ['destructive', 'Errors and destructive actions'],
+  ['destructive', 'Errors, with an icon and text · Barro cocido'],
 ] as const;
 
 const TEXT_SIZES = [
@@ -27,20 +30,20 @@ const TEXT_SIZES = [
 
 const RADII = [['control', 'Buttons and inputs']] as const;
 
-function useResolvedVariable(name: string): readonly [React.RefObject<HTMLDivElement | null>, string] {
+function Swatch({ token, usage }: { readonly token: string; readonly usage: string }): React.JSX.Element {
+  // Read the color the browser resolved for this theme: the variable itself holds both, as light-dark().
   const ref = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState('');
   useEffect(() => {
-    if (ref.current) setValue(getComputedStyle(ref.current).getPropertyValue(`--${name}`).trim());
-  }, [name]);
-  return [ref, value];
-}
-
-function Swatch({ token, usage }: { readonly token: string; readonly usage: string }): React.JSX.Element {
-  const [ref, value] = useResolvedVariable(token);
+    if (ref.current) setValue(getComputedStyle(ref.current).backgroundColor);
+  }, []);
   return (
-    <div ref={ref} className="flex items-center gap-3 py-2">
-      <div className="h-10 w-16 rounded-control border border-border" style={{ backgroundColor: `var(--${token})` }} />
+    <div className="flex items-center gap-3 py-2">
+      <div
+        ref={ref}
+        className="h-10 w-16 rounded-control border border-border"
+        style={{ backgroundColor: `var(--${token})` }}
+      />
       <div className="text-sm">
         <div className="font-medium">
           bg-{token} <span className="text-muted-foreground">/ --{token}</span>
@@ -93,6 +96,25 @@ export function TypeScale(): React.JSX.Element {
           <span className="ml-auto text-xs text-muted-foreground">{usage}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+export function TypeFamilies(): React.JSX.Element {
+  // sb-unstyled keeps the docs page's own paragraph styles off these samples.
+  return (
+    <div className="sb-unstyled flex flex-col gap-6">
+      <div className="border-b border-border pb-4">
+        <code className="text-xs text-muted-foreground">font-display · Fraunces</code>
+        <p className="font-display text-5xl leading-none">
+          A pota xa está no <em className="text-primary">lume.</em>
+        </p>
+      </div>
+      <div className="border-b border-border pb-4">
+        <code className="text-xs text-muted-foreground">font-sans · Work Sans</code>
+        <p className="font-sans text-base">Regular, 400: body text and form fields.</p>
+        <p className="font-sans text-sm font-semibold">Semibold, 600: labels and buttons.</p>
+      </div>
     </div>
   );
 }

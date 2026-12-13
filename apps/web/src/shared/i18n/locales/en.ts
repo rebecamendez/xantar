@@ -3,6 +3,8 @@ export const en = {
   'nav.label': 'Main',
   'nav.home': 'Home',
   'nav.book': 'Book a table',
+  'theme.toDark': 'Dark mode',
+  'theme.toLight': 'Light mode',
   'home.title': 'Welcome to Xantar',
   'home.intro': 'Book a table at your restaurant in a few clicks.',
   'home.cta': 'Book a table',

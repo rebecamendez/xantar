@@ -7,7 +7,7 @@ export function Component(): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t('home.title')}</h1>
+      <h1 className="font-display text-3xl">{t('home.title')}</h1>
       <p>{t('home.intro')}</p>
       <Link className="text-primary underline" to={`/restaurants/${env.defaultRestaurantId}/book`}>
         {t('home.cta')}

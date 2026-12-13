@@ -5,6 +5,8 @@ export const es = {
   'nav.label': 'Principal',
   'nav.home': 'Inicio',
   'nav.book': 'Reservar mesa',
+  'theme.toDark': 'Modo oscuro',
+  'theme.toLight': 'Modo claro',
   'home.title': 'Bienvenido a Xantar',
   'home.intro': 'Reserva mesa en tu restaurante en unos clics.',
   'home.cta': 'Reservar mesa',

@@ -45,7 +45,12 @@ const preview: Preview = {
   decorators: [
     (Story, { globals }) => {
       document.documentElement.dataset['theme'] = String(globals['theme']);
-      return <Story />;
+      // The story sits on the theme's own background, so a docs page (white, Storybook's) never shows dark tokens on it.
+      return (
+        <div className="bg-background p-4 text-foreground">
+          <Story />
+        </div>
+      );
     },
     // A client of its own per story, so what one story fetched never reaches the next.
     (Story) => {
