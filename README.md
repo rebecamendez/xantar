@@ -18,7 +18,7 @@ _Xantar_ is Galician for "lunch". Several restaurants share one system:
 - **Think a little first, then apply it every time.** The author's philosophy: rushing piles up technical debt, and later only new features look like progress, so improving the architecture or how we work is hard to justify. So, pragmatically, lay solid foundations at the start and apply them the same way afterwards.
 - **Built for AI.** Rules, docs and automated checks an agent can trust, and [skills](.claude/skills) that take a ticket from idea to merged PR. The AI works and you decide at fixed points: [how we work](CONTRIBUTING.md#-how-we-work).
 - **Cheap to write, costly to keep.** AI makes code, tests, ADRs and docs much cheaper to write, not to maintain: each is complexity the team carries and must earn its place. The costly part is keeping the product coherent as it grows, so each fact lives in one place.
-- **Solid foundations, one shape.** The practical principles of DDD (a ubiquitous language, a domain kept apart), a hexagonal architecture enforced by checks, tests at every level and an ADR for every decision. Every use case has the same shape, so reviews only look at business logic and boilerplate can be generated from templates. That makes this repo a reference to reuse.
+- **Solid foundations, one shape.** The practical principles of DDD (a ubiquitous language, a domain kept apart), a hexagonal architecture enforced by checks, tests at every level and an ADR for every architecture decision. Every use case has the same shape, so reviews only look at business logic and boilerplate can be generated from templates. That makes this repo a reference to reuse.
 - **Step by step.** The goal is a whole product, end to end, built piece by piece. The focus now is the backend: quality, deployment and observability. The web app follows good practices but gets less attention.
 
 ## 🧩 Parts of the system
@@ -56,9 +56,7 @@ pnpm dev
 2. [The system](docs/architecture-system.md): how the parts fit together, as a C4 diagram.
 3. [The rules](.claude/rules/index.md) and [how to contribute](CONTRIBUTING.md): what Claude and you must follow, the checks before pushing, and how the work is tracked on the public board.
 4. [Repo-wide decisions (ADRs)](docs/adrs/index.md): each with its trade-offs.
-5. **The docs of the part you work on.** Each part of the system has its own documentation, inside its folder: what it does, how it is built, how it is tested and why. The docs above cover the whole system; these cover only that part. Start at the README of the part, which leads to the rest:
-   - **API:** [apps/api](apps/api/README.md), with its docs index: modules and their use cases, code architecture, testing and its own ADRs.
-   - **Web app:** [apps/web](apps/web/README.md), with its docs index: code architecture, testing and its own ADRs. The design system lives in Storybook (`pnpm storybook` in `apps/web`), and every screen is built from it.
+5. **The docs of the part you work on**, inside its folder. Start at its README, which leads to the rest: [API](apps/api/README.md) or [Web app](apps/web/README.md).
 
 New to the team? [docs/onboarding.md](docs/onboarding.md) says who to ask. Every doc: [docs/index.md](docs/index.md).
 

@@ -16,6 +16,7 @@ Builds on the global documentation rules, which set the skeleton and the writing
 
 - Tightens [aip-global-documentation.concise](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.issue-pr-concise`
 - Tightens [aip-global-documentation.diagrams](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.issue-pr-visual`
+- Relaxes [aip-global-documentation.adr](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.adr-for-architecture`
 
 ## Rules
 
@@ -24,6 +25,22 @@ Builds on the global documentation rules, which set the skeleton and the writing
 - [MUST] keep each fact in one place and link to it from the others: the API's reading order in its docs index, versions in `package.json`, an app's commands in its README, the business in `docs/context/domain.md`. { repo-docs.single-source }
 - [MUST] document only what exists or an ADR decided. Something still to decide stays out until it is decided. { repo-docs.no-speculation }
 - [MUST] update the docs in the same change as the code they describe: a new doc in its folder's `index.md`, a new part of the system in the README's parts table. New use cases follow `repo-api-architecture.use-case-folder`. { repo-docs.same-change }
+
+### What goes where
+
+Each kind of doc holds one kind of fact, and is touched only when that fact changes.
+
+| Kind              | Holds                            | Touch it when                                         | Not for                                |
+| ----------------- | -------------------------------- | ----------------------------------------------------- | -------------------------------------- |
+| ADR               | An architecture decision and why | A layer, channel, key tool or module boundary changes | Conventions, wording, a doc's language |
+| Rule              | What to follow when writing      | Something must always be done the same way            | A one-off, or what a linter says alone |
+| Architecture docs | How it is built today            | The structure they describe changes                   | Changes inside a module                |
+| README            | Setup, commands, where to go     | A command, the setup or a part changes                | Explaining: link instead               |
+| `domain.md`       | Actors, business rules, glossary | A business rule, actor or term changes                | Technical details                      |
+
+- [MUST] write an ADR only for an architecture decision, as the table says. When in doubt, it is not one: it goes in the architecture docs, or in the PR if it is a one-off. { repo-docs.adr-for-architecture }
+- [MUST] touch each kind of doc only for what the table says it holds. { repo-docs.what-goes-where }
+- [MUST] update `domain.md` in the same change that changes a business rule or an actor. A new term follows `repo-language.define-new`. { repo-docs.domain-follows-the-business }
 
 ### Architecture diagrams
 

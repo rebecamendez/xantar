@@ -17,7 +17,7 @@ The workflow has skills in [.claude/skills/](.claude/skills), all named `xan-*`:
 
 ## Read before changing anything
 
-1. [README.md](README.md), in its reading order. Docs maps: [docs/index.md](docs/index.md) and [apps/api/docs/index.md](apps/api/docs/index.md).
+1. [README.md](README.md), in its reading order.
 2. [.claude/rules/index.md](.claude/rules/index.md) and the rules that apply to what you are changing.
 
 ## Working agreements

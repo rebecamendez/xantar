@@ -10,4 +10,3 @@ The `repo-web-*` rules in [.claude/rules](../../.claude/rules/index.md), and the
 
 - New features copy the golden sample in [architecture-code.md](docs/architecture-code.md#golden-sample-book-a-table).
 - Never edit `src/shared/api/generated/`: it is generated from the API's `openapi.yaml` by `pnpm gen:api`.
-- A text a person reads goes in both locale files, never in a component.

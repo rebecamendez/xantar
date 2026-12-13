@@ -58,4 +58,3 @@ The Postgres/Prisma schema, migrations, seed and CLI config live in `infrastruct
 
 - API docs: architecture, ADRs and more, from [docs/index.md](docs/index.md).
 - API AI rules: the `repo-api-*` files in [.claude/rules](../../.claude/rules/index.md).
-- The business, shared by every app, at the monorepo root: [domain.md](../../docs/context/domain.md).

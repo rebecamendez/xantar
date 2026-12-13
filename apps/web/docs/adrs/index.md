@@ -1,6 +1,6 @@
 # Web ADRs
 
-Decisions specific to the web, numbered independently from the [repo-wide ADRs](../../../../docs/adrs/index.md). Everything else about how the web is built is in [Architecture: Code](../architecture-code.md): an ADR is only for a decision that was hard to take or would be costly to undo.
+Architecture decisions specific to the web ([which decisions](../../../../.claude/rules/repo-docs.md#what-goes-where)), numbered independently from the [repo-wide ADRs](../../../../docs/adrs/index.md). Everything else about how the web is built is in [Architecture: Code](../architecture-code.md).
 
 | #                                                 | Decision                                   | Status   |
 | ------------------------------------------------- | ------------------------------------------ | -------- |

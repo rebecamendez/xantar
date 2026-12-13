@@ -15,16 +15,18 @@ Here the design system already lives in the code: tokens in `theme.css`, compone
 
 We explore and sketch in Claude Design artifacts, and the code is the only source of truth:
 
-1. A new look or a new screen is explored in an artifact: directions, mockups, prototypes. It is private until someone else needs to give their opinion.
-2. A sketch starts from the real tokens and the components that already exist, so it looks like the web from the first draft.
-3. The chosen design goes to the code: tokens, then components with their stories, then the screen.
-4. After that the artifact is a sketchbook: linked from the ADR or PR that used it, never kept up to date.
+1. One public design document holds the visual identity, with the why behind it, and the sketches of the screens, each marked with its state. New looks and screens are tried there too; a separate artifact only when an exploration needs room of its own, and that one is never kept up to date.
+2. Components are never copied into the document: they live in Storybook.
+3. A sketch starts from the real tokens and the components that already exist, so it looks like the web from the first draft.
+4. The approved design goes to the code: tokens, then components with their stories, then the screen. From then on the sketch is frozen, and the code wins.
+
+How to work with the document, and its link: [Design system](../design-system.md).
 
 We do not use Figma.
 
 ## Consequences
 
-- One tool less: nothing to set up or sync, and the design and the web cannot disagree, because only the code is maintained.
+- One tool less: nothing to set up or sync. Only the code and the document's unbuilt part are maintained, so the design and the web cannot disagree.
 - The sketch already uses the values the code will use, so there is no handoff.
 - Fine visual tweaks are made by asking Claude, not by dragging with the mouse: slower for pixel work.
 - Artifacts belong to a Claude account and are shared from Claude, not from the repo.

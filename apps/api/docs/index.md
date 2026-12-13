@@ -1,6 +1,6 @@
 # API docs index
 
-Read them in this order, after the [repo-wide docs](../../../README.md#-read-in-this-order). The repo-wide docs (domain, system view, repo-wide decisions) live in [the root docs](../../../docs/index.md).
+Read them in this order, after the [repo-wide docs](../../../README.md#-read-in-this-order).
 
 1. [Architecture: Code](architecture-code.md): how the code is organized and how to write more of it.
 2. [Architecture: Testing](architecture-testing.md): what each test level proves and where those tests live.

@@ -4,7 +4,7 @@ Repo-wide docs: what Xantar is and how its parts fit together. Each part of the 
 
 | Doc                                              | What it is for                                                        |
 | ------------------------------------------------ | --------------------------------------------------------------------- |
-| [onboarding.md](onboarding.md)                   | First week and who to ask (setup and reading order are in the README) |
+| [onboarding.md](onboarding.md)                   | First week, which file is for what, and who to ask. Setup: the README |
 | [context/domain.md](context/domain.md)           | Why it exists, actors, glossary, business rules. **Start here.**      |
 | [architecture-system.md](architecture-system.md) | The big picture (C4 with LikeC4)                                      |
 | [architecture-diagrams/](architecture-diagrams/) | Diagram sources (LikeC4)                                              |
