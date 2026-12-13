@@ -41,6 +41,7 @@ flowchart LR
 
 - **A brand piece** (the logo, a drawing, a pattern) exists in no library: it is drawn from the design document.
 - **shadcn ready to use** means it has the piece and the piece works on its own, without each screen adding the wiring, such as `aria-invalid` or the link to an error.
+- **A piece with no behavior**, only an element and its look, needs neither library: `ErrorText` is a paragraph with an icon, written as it is.
 
 The two libraries are layers of the same piece:
 
