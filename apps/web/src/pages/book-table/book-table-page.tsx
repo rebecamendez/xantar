@@ -11,6 +11,14 @@ export function Component(): React.JSX.Element {
   const token = useToken();
   const claims = token ? readClaims(token) : null;
 
-  if (!restaurantId || !claims) return <p role="alert">{t('error.status.401')}</p>;
-  return <BookTableForm restaurantId={restaurantId} customerId={claims.customerId} />;
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-6 pb-22">
+      <h1 className="font-display text-3xl">{t('book.title')}</h1>
+      {restaurantId && claims ? (
+        <BookTableForm restaurantId={restaurantId} customerId={claims.customerId} />
+      ) : (
+        <p role="alert">{t('error.status.401')}</p>
+      )}
+    </div>
+  );
 }

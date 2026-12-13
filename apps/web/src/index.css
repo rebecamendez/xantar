@@ -5,3 +5,4 @@
 @import '@fontsource-variable/fraunces/opsz-italic.css';
 @import '@fontsource-variable/work-sans/wght.css';
 @import './shared/ui/theme.css';
+@import './shared/ui/motion.css';

@@ -16,6 +16,10 @@ export class AppPage {
     await this.header.getByRole('link', { name: 'Xantar' }).click();
   }
 
+  public async bookATable(): Promise<void> {
+    await this.header.getByRole('button', { name: 'Book a table' }).click();
+  }
+
   public async chooseLanguage(name: 'ES' | 'EN'): Promise<void> {
     await this.header.getByRole('button', { name }).click();
   }

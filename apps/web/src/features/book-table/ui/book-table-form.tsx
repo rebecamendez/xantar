@@ -7,6 +7,7 @@ import { errorMessage } from '@/shared/i18n/error-message';
 import { formatDate, formatTime } from '@/shared/i18n/format';
 import { Button } from '@/shared/ui/atoms/button';
 import { Input } from '@/shared/ui/atoms/input';
+import { cn } from '@/shared/ui/cn';
 
 import { reservationSchema } from '../api/reservation-schema';
 import { useBookTable } from '../api/use-book-table';
@@ -16,9 +17,11 @@ type FormValues = z.infer<typeof reservationSchema>;
 interface Props {
   readonly restaurantId: string;
   readonly customerId: string;
+  /** In a column by default; a row fits it under the home's cover. */
+  readonly className?: string;
 }
 
-export function BookTableForm({ restaurantId, customerId }: Props): React.JSX.Element {
+export function BookTableForm({ restaurantId, customerId, className }: Props): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const bookTable = useBookTable({ restaurantId, customerId });
   const {
@@ -32,19 +35,23 @@ export function BookTableForm({ restaurantId, customerId }: Props): React.JSX.El
   });
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="flex max-w-sm flex-col gap-4" noValidate>
-      <h1 className="font-display text-3xl">{t('book.title')}</h1>
-      <label className="flex flex-col gap-1 text-sm">
+    <form
+      aria-label={t('book.title')}
+      onSubmit={(event) => void submit(event)}
+      className={cn('flex max-w-sm flex-col gap-4', className)}
+      noValidate
+    >
+      <label className="flex flex-1 flex-col gap-1 text-sm">
         {t('book.date')}
         <Input type="date" {...register('date')} />
         {errors.date && <span className="text-destructive">{t('book.invalid')}</span>}
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-1 flex-col gap-1 text-sm">
         {t('book.time')}
         <Input type="time" {...register('time')} />
         {errors.time && <span className="text-destructive">{t('book.invalid')}</span>}
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-1 flex-col gap-1 text-sm">
         {t('book.partySize')}
         <Input type="number" {...register('partySize', { valueAsNumber: true })} />
         {errors.partySize && <span className="text-destructive">{t('book.invalid')}</span>}
@@ -53,12 +60,12 @@ export function BookTableForm({ restaurantId, customerId }: Props): React.JSX.El
         {t('book.submit')}
       </Button>
       {bookTable.error && (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className="basis-full text-destructive">
           {errorMessage(bookTable.error, t)}
         </p>
       )}
       {bookTable.confirmation && (
-        <p role="status">
+        <p role="status" className="basis-full">
           {t('book.confirmed', {
             tableCode: bookTable.confirmation.tableCode,
             date: formatDate(bookTable.confirmation.date, i18n.language),

@@ -51,7 +51,19 @@ const TEXT_SIZES = [
   ['text-xs', 'font-sans', 'Group labels in a list'],
   ['text-sm', 'font-sans', 'Form labels, small buttons, notices'],
   ['text-base', 'font-sans', 'Body, buttons and fields'],
+  ['text-lg', 'font-sans', 'The intro under the headline'],
   ['text-3xl', 'font-display', 'Page titles and the logo in the header'],
+  ['text-6xl', 'font-display', 'The headline and the motto (text-7xl on wide screens)'],
+] as const;
+
+const TYPE_DETAILS = [
+  ['leading-headline', 'font-display text-5xl leading-headline', 'Tight lines for the headline', 'The pot\nis already'],
+  [
+    'tracking-eyebrow',
+    'text-sm font-semibold uppercase tracking-eyebrow text-primary',
+    'Wide caps for the small text above it',
+    'Xantar: eating, in Galician',
+  ],
 ] as const;
 
 const RADII = [
@@ -123,6 +135,20 @@ export function TypeScale(): React.JSX.Element {
         <div key={cls} className="flex items-baseline gap-4 border-b border-border pb-2">
           <code className="w-24 shrink-0 text-xs text-muted-foreground">{cls}</code>
           <span className={`${family} ${cls}`}>Book a table for two</span>
+          <span className="ml-auto text-xs text-muted-foreground">{usage}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TypeDetails(): React.JSX.Element {
+  return (
+    <div className="sb-unstyled flex flex-col gap-3">
+      {TYPE_DETAILS.map(([token, classes, usage, sample]) => (
+        <div key={token} className="flex items-center gap-4 border-b border-border pb-2">
+          <code className="w-36 shrink-0 text-xs text-muted-foreground">{token}</code>
+          <span className={`whitespace-pre-line ${classes}`}>{sample}</span>
           <span className="ml-auto text-xs text-muted-foreground">{usage}</span>
         </div>
       ))}

@@ -40,6 +40,35 @@
   --logo-body: light-dark(oklch(52% 0.12 42), oklch(68% 0.12 45));
   --logo-band: light-dark(oklch(95% 0.025 80), oklch(94% 0.02 80));
   --logo-inner: light-dark(oklch(70% 0.13 74), oklch(80% 0.13 78));
+
+  /* The illustration's shades, only for it. A drawing keeps its colors in both themes, so the dark value is the light one. */
+  --hearth-shadow: light-dark(oklch(50% 0.02 60), oklch(50% 0.02 60));
+  --hearth-ember: light-dark(oklch(50% 0.15 35), oklch(50% 0.15 35));
+  --hearth-flame: light-dark(oklch(64% 0.17 45), oklch(64% 0.17 45));
+  --hearth-flame-core: light-dark(oklch(78% 0.15 72), oklch(78% 0.15 72));
+  --hearth-clay-shade: light-dark(oklch(41% 0.1 38), oklch(41% 0.1 38));
+  --hearth-clay: light-dark(oklch(52% 0.12 42), oklch(52% 0.12 42));
+  --hearth-slip: light-dark(oklch(95% 0.025 80), oklch(95% 0.025 80));
+  --hearth-incision: light-dark(oklch(32% 0.08 38), oklch(32% 0.08 38));
+  --hearth-rim: light-dark(oklch(36% 0.09 36), oklch(36% 0.09 36));
+  --hearth-broth: light-dark(oklch(70% 0.13 74), oklch(70% 0.13 74));
+  --hearth-stone-shade: light-dark(oklch(40% 0.05 55), oklch(40% 0.05 55));
+  --hearth-stone: light-dark(oklch(74% 0.075 68), oklch(74% 0.075 68));
+  --hearth-stone-ring: light-dark(oklch(66% 0.07 65), oklch(66% 0.07 65));
+  --hearth-stone-crack: light-dark(oklch(30% 0.04 50), oklch(30% 0.04 50));
+  --hearth-steam: light-dark(oklch(98% 0.01 85), oklch(98% 0.01 85));
+  --hearth-wall: light-dark(oklch(80% 0.012 78), oklch(80% 0.012 78));
+  --hearth-wall-edge: light-dark(oklch(86% 0.01 80), oklch(86% 0.01 80));
+  --hearth-wall-speck: light-dark(oklch(60% 0.015 66), oklch(60% 0.015 66));
+  --hearth-floor: light-dark(oklch(70% 0.014 70), oklch(70% 0.014 70));
+  --hearth-floor-speck: light-dark(oklch(56% 0.015 62), oklch(56% 0.015 62));
+  --hearth-bowl-broth: light-dark(oklch(66% 0.13 70), oklch(66% 0.13 70));
+  --hearth-glaze: light-dark(oklch(76% 0.13 75), oklch(76% 0.13 75));
+  --hearth-ground-shadow: light-dark(oklch(22% 0.02 40), oklch(22% 0.02 40));
+
+  /* The picadillo: Buño's decoration, slip on dark clay in both themes. */
+  --picadillo-ground: light-dark(oklch(41% 0.1 38), oklch(41% 0.1 38));
+  --picadillo-line: light-dark(oklch(95% 0.025 80), oklch(95% 0.025 80));
 }
 
 [data-theme='light'] {
@@ -75,6 +104,9 @@
   /* Work Sans for everything people read and fill in; Fraunces for the voice: titles, the headline and the motto. */
   --font-sans: 'Work Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;
+  /* The headline's tight lines and the wide caps of the small text above it. */
+  --leading-headline: 0.92;
+  --tracking-eyebrow: 0.16em;
 }
 
 @layer base {

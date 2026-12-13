@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-import { TypeFamilies, TypeScale } from './tokens';
+import { TypeDetails, TypeFamilies, TypeScale } from './tokens';
 
 <Meta title="Design System/Typography" />
 
@@ -13,6 +13,10 @@ Two families, free and served by the web itself, so there is no call to another 
 
 <TypeFamilies />
 
-Sizes come from Tailwind's scale; these four are the ones the screens use. The name large in the footer (`text-8xl`) is decoration, not a size to reuse.
+Sizes come from Tailwind's scale; these are the ones the screens use. The name large in the footer (`text-8xl`) is decoration, not a size to reuse.
 
 <TypeScale />
+
+Two tokens of our own shape the headline of the home and the small text above it:
+
+<TypeDetails />

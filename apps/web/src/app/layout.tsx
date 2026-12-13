@@ -9,7 +9,7 @@ export function Layout(): React.JSX.Element {
     <div className="flex min-h-screen flex-col">
       <SiteNotice />
       <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 p-6">
+      <main className="w-full flex-1">
         <Outlet />
       </main>
       <SiteFooter />
