@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fails when a file git would track, even before it is staged, uses a word the glossary says not to: the "Not" column of docs/context/domain.md.
-// It checks words, not meaning: "to book" is fine, "a booking" is not.
+// It checks words, not meaning: "to book" is fine, "a booking" is not. It reads identifiers too, splitting camelCase and kebab-case first.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -26,6 +26,21 @@ const banned = rows.flatMap((row) => {
 });
 if (banned.length === 0) throw new Error(`No banned words found in the "Not" column of ${GLOSSARY}.`);
 
+const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const patternFor = (word) => {
+  // "opening hours" also bans "opening-hours" and "opening_hours".
+  const parts = word
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map(escape);
+  return new RegExp(`\\b${parts.join('[\\s_-]+')}\\b`, 'i');
+};
+const patterns = banned.map(({ word, term }) => ({ term, word, pattern: patternFor(word) }));
+
+// A word glued to the next one in an identifier has no word boundary of its own: BookingInThePastError, bookingSchema.
+const splitIdentifiers = (line) =>
+  line.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+
 // --others brings the files not staged yet: otherwise `pnpm lint` passes before `git add` and fails in CI.
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
   .split('\n')
@@ -34,13 +49,14 @@ const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclud
 const offenders = files.flatMap((file) =>
   readFileSync(file, 'utf8')
     .split('\n')
-    .flatMap((line, index) =>
-      banned
-        .filter(({ word }) => new RegExp(`\\b${word}\\b`, 'i').test(line))
+    .flatMap((line, index) => {
+      const text = splitIdentifiers(line);
+      return patterns
+        .filter(({ pattern }) => pattern.test(text))
         .map(
           ({ word, term }) => `${file}:${String(index + 1)}: "${word}" is not a word of the glossary, say "${term}"`,
-        ),
-    ),
+        );
+    }),
 );
 
 if (offenders.length > 0) {
