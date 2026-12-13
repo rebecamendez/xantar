@@ -1,6 +1,6 @@
 # API ADRs
 
-Decisions specific to the API, numbered independently from the [repo-wide ADRs](../../../../docs/adrs/index.md).
+Architecture decisions specific to the API ([which decisions](../../../../.claude/rules/repo-docs.md#what-goes-where)), numbered independently from the [repo-wide ADRs](../../../../docs/adrs/index.md).
 
 | #                                                | Decision                                               | Status             |
 | ------------------------------------------------ | ------------------------------------------------------ | ------------------ |
