@@ -14,7 +14,7 @@ export function SiteHeader(): React.JSX.Element {
     <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
       <Link
         to="/"
-        className="rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="rounded-control no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Logo name={t('app.title')} className="text-3xl" />
       </Link>

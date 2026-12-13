@@ -44,7 +44,7 @@ export function Component(): React.JSX.Element {
           <BookTableForm
             restaurantId={env.defaultRestaurantId}
             customerId={claims.customerId}
-            className="max-w-none flex-row flex-wrap items-end rounded-control bg-card p-6 shadow-xl"
+            className="max-w-none flex-row flex-wrap items-end rounded-control bg-card p-6 shadow-raised"
           />
         </div>
       )}

@@ -29,7 +29,10 @@ export const WithoutDate: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Book' }));
-    await expect(await canvas.findByText('Check this field')).toBeVisible();
+    const date = canvas.getByLabelText('Date');
+    await expect(await canvas.findByRole('alert')).toHaveTextContent('Check this field');
+    await expect(date).toHaveAttribute('aria-invalid', 'true');
+    await expect(date).toHaveAccessibleDescription('Check this field');
   },
 };
 

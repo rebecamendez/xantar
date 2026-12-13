@@ -6,8 +6,10 @@ import type { z } from 'zod';
 import { errorMessage } from '@/shared/i18n/error-message';
 import { formatDate, formatTime } from '@/shared/i18n/format';
 import { Button } from '@/shared/ui/atoms/button';
+import { ErrorText } from '@/shared/ui/atoms/error-text';
 import { Input } from '@/shared/ui/atoms/input';
 import { cn } from '@/shared/ui/cn';
+import { Field } from '@/shared/ui/molecules/field';
 
 import { reservationSchema } from '../api/reservation-schema';
 import { useBookTable } from '../api/use-book-table';
@@ -41,29 +43,19 @@ export function BookTableForm({ restaurantId, customerId, className }: Props): R
       className={cn('flex max-w-sm flex-col gap-4', className)}
       noValidate
     >
-      <label className="flex flex-1 flex-col gap-1 text-sm">
-        {t('book.date')}
+      <Field label={t('book.date')} error={errors.date && t('book.invalid')} className="flex-1">
         <Input type="date" {...register('date')} />
-        {errors.date && <span className="text-destructive">{t('book.invalid')}</span>}
-      </label>
-      <label className="flex flex-1 flex-col gap-1 text-sm">
-        {t('book.time')}
+      </Field>
+      <Field label={t('book.time')} error={errors.time && t('book.invalid')} className="flex-1">
         <Input type="time" {...register('time')} />
-        {errors.time && <span className="text-destructive">{t('book.invalid')}</span>}
-      </label>
-      <label className="flex flex-1 flex-col gap-1 text-sm">
-        {t('book.partySize')}
+      </Field>
+      <Field label={t('book.partySize')} error={errors.partySize && t('book.invalid')} className="flex-1">
         <Input type="number" {...register('partySize', { valueAsNumber: true })} />
-        {errors.partySize && <span className="text-destructive">{t('book.invalid')}</span>}
-      </label>
+      </Field>
       <Button type="submit" disabled={bookTable.isPending}>
         {t('book.submit')}
       </Button>
-      {bookTable.error && (
-        <p role="alert" className="basis-full text-destructive">
-          {errorMessage(bookTable.error, t)}
-        </p>
-      )}
+      {bookTable.error && <ErrorText className="basis-full">{errorMessage(bookTable.error, t)}</ErrorText>}
       {bookTable.confirmation && (
         <p role="status" className="basis-full">
           {t('book.confirmed', {
