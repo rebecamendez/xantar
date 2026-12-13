@@ -41,32 +41,32 @@
   --logo-band: light-dark(oklch(95% 0.025 80), oklch(94% 0.02 80));
   --logo-inner: light-dark(oklch(70% 0.13 74), oklch(80% 0.13 78));
 
-  /* The hearth scene's shades, only for it. It sits on Melado in both themes, so each shade is the same in both. */
-  --hearth-shadow: oklch(50% 0.02 60);
-  --hearth-ember: oklch(50% 0.15 35);
-  --hearth-flame: oklch(64% 0.17 45);
-  --hearth-flame-core: oklch(78% 0.15 72);
-  --hearth-clay-shade: oklch(41% 0.1 38);
-  --hearth-clay: oklch(52% 0.12 42);
-  --hearth-slip: oklch(95% 0.025 80);
-  --hearth-incision: oklch(32% 0.08 38);
-  --hearth-rim: oklch(36% 0.09 36);
-  --hearth-broth: oklch(70% 0.13 74);
-  --hearth-stone-shade: oklch(40% 0.05 55);
-  --hearth-stone: oklch(74% 0.075 68);
-  --hearth-stone-ring: oklch(66% 0.07 65);
-  --hearth-stone-crack: oklch(30% 0.04 50);
-  --hearth-steam: oklch(98% 0.01 85);
-  --hearth-wall: oklch(80% 0.012 78);
-  --hearth-wall-edge: oklch(86% 0.01 80);
-  --hearth-wall-speck: oklch(60% 0.015 66);
-  --hearth-floor: oklch(70% 0.014 70);
-  --hearth-floor-speck: oklch(56% 0.015 62);
-  --hearth-bowl-broth: oklch(66% 0.13 70);
+  /* The illustration's shades, only for it. A drawing keeps its colors in both themes, so the dark value is the light one. */
+  --hearth-shadow: light-dark(oklch(50% 0.02 60), oklch(50% 0.02 60));
+  --hearth-ember: light-dark(oklch(50% 0.15 35), oklch(50% 0.15 35));
+  --hearth-flame: light-dark(oklch(64% 0.17 45), oklch(64% 0.17 45));
+  --hearth-flame-core: light-dark(oklch(78% 0.15 72), oklch(78% 0.15 72));
+  --hearth-clay-shade: light-dark(oklch(41% 0.1 38), oklch(41% 0.1 38));
+  --hearth-clay: light-dark(oklch(52% 0.12 42), oklch(52% 0.12 42));
+  --hearth-slip: light-dark(oklch(95% 0.025 80), oklch(95% 0.025 80));
+  --hearth-incision: light-dark(oklch(32% 0.08 38), oklch(32% 0.08 38));
+  --hearth-rim: light-dark(oklch(36% 0.09 36), oklch(36% 0.09 36));
+  --hearth-broth: light-dark(oklch(70% 0.13 74), oklch(70% 0.13 74));
+  --hearth-stone-shade: light-dark(oklch(40% 0.05 55), oklch(40% 0.05 55));
+  --hearth-stone: light-dark(oklch(74% 0.075 68), oklch(74% 0.075 68));
+  --hearth-stone-ring: light-dark(oklch(66% 0.07 65), oklch(66% 0.07 65));
+  --hearth-stone-crack: light-dark(oklch(30% 0.04 50), oklch(30% 0.04 50));
+  --hearth-steam: light-dark(oklch(98% 0.01 85), oklch(98% 0.01 85));
+  --hearth-wall: light-dark(oklch(80% 0.012 78), oklch(80% 0.012 78));
+  --hearth-wall-edge: light-dark(oklch(86% 0.01 80), oklch(86% 0.01 80));
+  --hearth-wall-speck: light-dark(oklch(60% 0.015 66), oklch(60% 0.015 66));
+  --hearth-floor: light-dark(oklch(70% 0.014 70), oklch(70% 0.014 70));
+  --hearth-floor-speck: light-dark(oklch(56% 0.015 62), oklch(56% 0.015 62));
+  --hearth-bowl-broth: light-dark(oklch(66% 0.13 70), oklch(66% 0.13 70));
 
   /* The picadillo: Buño's decoration, slip on dark clay in both themes. */
-  --picadillo-ground: oklch(41% 0.1 38);
-  --picadillo-line: oklch(95% 0.025 80);
+  --picadillo-ground: light-dark(oklch(41% 0.1 38), oklch(41% 0.1 38));
+  --picadillo-line: light-dark(oklch(95% 0.025 80), oklch(95% 0.025 80));
 }
 
 [data-theme='light'] {
