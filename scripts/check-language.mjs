@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fails when a tracked file uses a word the glossary says not to: the "Not" column of docs/context/domain.md.
+// Fails when a file git would track, even before it is staged, uses a word the glossary says not to: the "Not" column of docs/context/domain.md.
 // It checks words, not meaning: "to book" is fine, "a booking" is not.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -26,7 +26,8 @@ const banned = rows.flatMap((row) => {
 });
 if (banned.length === 0) throw new Error(`No banned words found in the "Not" column of ${GLOSSARY}.`);
 
-const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
+// --others brings the files not staged yet: otherwise `pnpm lint` passes before `git add` and fails in CI.
+const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
   .split('\n')
   .filter((file) => file && !SKIP.some((skip) => (typeof skip === 'string' ? file === skip : skip.test(file))));
 
