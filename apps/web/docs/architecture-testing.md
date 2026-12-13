@@ -131,7 +131,7 @@ Rules: [repo-web-testing](../../../.claude/rules/repo-web-testing.md#page-object
 
 ## Languages
 
-Every e2e and system test runs in English, the base language, so a scenario is written once however many languages the web has. A language is proven apart, in [translations.e2e.test.ts](../tests/suites/e2e/translations.e2e.test.ts): one row per language, with the browser set to it, checking that the page shows its texts. Adding a language adds a row, never a scenario.
+Every e2e and system test runs in English, the base language, so a scenario is written once however many languages the web has. So does every story: the Storybook preview sets English, whatever the browser's language is. A language is proven apart, in [translations.e2e.test.ts](../tests/suites/e2e/translations.e2e.test.ts): one row per language, with the browser set to it, checking that the page shows its texts. Adding a language adds a row, never a scenario.
 
 Three cheaper checks cover the rest:
 
