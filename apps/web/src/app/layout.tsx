@@ -4,6 +4,8 @@ import { NavLink, Outlet } from 'react-router';
 import { env } from '@/shared/config/env';
 import { Logo } from '@/shared/ui/atoms/logo';
 
+import { ThemeToggle } from './theme-toggle';
+
 export function Layout(): React.JSX.Element {
   const { t } = useTranslation();
   return (
@@ -20,6 +22,7 @@ export function Layout(): React.JSX.Element {
             </NavLink>
           </nav>
         </div>
+        <ThemeToggle />
       </header>
       <main>
         <Outlet />
