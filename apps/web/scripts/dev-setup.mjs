@@ -1,3 +1,10 @@
+/**
+ * Puts a dev token, minted by the API, in .env.local, so the web can call the API as the seed's customer.
+ *
+ *   pnpm dev:setup
+ *
+ * Needs the API set up first (`pnpm dev:setup` in apps/api). Run it again when the token expires, after 7 days.
+ */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
