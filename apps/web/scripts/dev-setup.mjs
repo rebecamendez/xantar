@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const ENV_FILE = new URL('../.env.local', import.meta.url);
 
@@ -22,10 +22,21 @@ if (!token) throw new Error('The API printed no token.');
 const EXAMPLE_FILE = new URL('../.env.example', import.meta.url);
 const TOKEN_LINE = /^#?\s*VITE_DEV_TOKEN=.*$/m;
 
-// The first time, .env.local is a copy of .env.example; after that, only the token line changes.
-const base = readFileSync(existsSync(ENV_FILE) ? ENV_FILE : EXAMPLE_FILE, 'utf8');
+/** The first time, .env.local is a copy of .env.example; after that, only the token line changes. */
+function readBase() {
+  // Read and handle "not there", rather than check first: the file could change between the check and the read.
+  try {
+    return readFileSync(ENV_FILE, 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return readFileSync(EXAMPLE_FILE, 'utf8');
+  }
+}
+
+const base = readBase();
 const line = `VITE_DEV_TOKEN=${token}`;
 const next = TOKEN_LINE.test(base) ? base.replace(TOKEN_LINE, () => line) : `${base.trimEnd()}\n${line}\n`;
 
-writeFileSync(ENV_FILE, next);
+// Only its owner can read it when it is created: it holds a token.
+writeFileSync(ENV_FILE, next, { mode: 0o600 });
 console.log('Wrote apps/web/.env.local with a dev token (valid for 7 days, only `pnpm dev` reads it).');
