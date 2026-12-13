@@ -54,7 +54,7 @@ src/features/book-table/
 
 ```
 apps/web/src/
-├── app/        router.tsx, providers.tsx, layout.tsx
+├── app/        router.tsx, providers.tsx, layout.tsx and the shell around the pages (notice, header, footer)
 ├── pages/      <route>/<route>-page.tsx
 ├── features/   <feature>/{api,model,ui}
 └── shared/     api/ (client, Problem Details), auth/, i18n/, ui/ (atoms, molecules, docs)

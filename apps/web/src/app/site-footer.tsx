@@ -15,7 +15,7 @@ export function SiteFooter(): React.JSX.Element {
       {/* The name, large and cropped at the edge: decoration, so it is hidden from screen readers. */}
       <p
         aria-hidden="true"
-        className="-mb-4 mt-4 font-display text-8xl leading-none font-semibold whitespace-nowrap text-primary-foreground/60 italic md:text-9xl"
+        className="-mb-4 mt-4 font-display text-8xl leading-none font-semibold whitespace-nowrap text-wordmark italic md:text-9xl"
       >
         {t('app.title')}
       </p>
