@@ -5,7 +5,7 @@ Every screen of the web is built from one set of tokens and components, so Xanta
 Xantar's design lives in two places:
 
 - **Storybook is the source of truth** for what is built: the tokens and the components, read from the real code. Run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
-- **[Xantar: design](https://claude.ai/artifact/Xbrp77LfvAkNEkzeUWdEc8) is where design is decided.** It is a public Claude Design document with the visual identity and its why (values, voice, color, type, illustration) and the sketches of the screens, each marked with its state. New ideas are tried there too. A separate artifact only when an exploration needs room of its own.
+- **[Xantar: design](https://claude.ai/artifact/4Cjkn9J4J1tRemZz7medNG) is where design is decided.** It is a public Claude Design document with the visual identity and its why (values, voice, color, type, illustration) and the sketches of the screens, each marked with its state. New ideas are tried there too. A separate artifact only when an exploration needs room of its own.
 
 This is the only link to the design document in the repo: link to this page instead. Where the tokens and components live in the code: [Architecture: Code](architecture-code.md#design-system). The rules: [repo-web-ui](../../../.claude/rules/repo-web-ui.md).
 
