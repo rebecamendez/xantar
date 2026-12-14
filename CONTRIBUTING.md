@@ -10,14 +10,13 @@ Each piece of work goes through the phases below. The AI does the work and you d
 
 ```mermaid
 flowchart LR
-    idea([Idea or problem]) --> ticket
-    ticket --> build --> pr --> done([Merged])
-    ticket -.-> plan[plan: optional] -.-> build
-    idea -.-> discover[discover: optional research] -.-> ticket
-    parked[Ideas card] -. when it becomes work .-> ticket
+    idea([idea]) --> draft([draft]) --> discover --> ticket --> plan --> build --> pr --> done([merged])
+    parked([Ideas card]) -. when it becomes work .-> ticket
+    classDef optional stroke-dasharray: 4 4
+    class discover,plan optional
 ```
 
-The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which. By default the AI stops at the manual steps. With `auto` it runs them unattended up to opening the PR: [what it covers](.claude/skills/xan-workflow/SKILL.md#3-auto-the-unattended-mode).
+The dashed phases are optional: `discover` is research before the ticket, and `plan` is how to build it, after. The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which. By default the AI stops at the manual steps. With `auto` it runs them unattended up to opening the PR: [what it covers](.claude/skills/xan-workflow/SKILL.md#3-auto-the-unattended-mode).
 
 The `review` stage of `build` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
 
