@@ -22,6 +22,8 @@ Turn finished work into a pull request that follows this repo's conventions, whi
 
 Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and fix what fails.
 
+Then check that the branch has a review of its current commit: a report in `.tmp/reviews/<branch>-<round>.md` whose `Reviewed commit` is `git rev-parse --short HEAD`. If there is none, run [xan-review](../xan-review/SKILL.md) first. Never push a branch without one.
+
 ## 4. The pull request
 
 1. Read `.github/pull_request_template.md` now and fill every section. It is the source of truth for the structure: never copy it into this skill.
@@ -33,9 +35,10 @@ Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and f
    - **Warning:** look at the diff for env vars, migrations, breaking changes or an architecture change. Enable the `[!WARNING]` block only if there is something to do or know when it ships, and link the ADR when the architecture changed: it is what to read. Use a full URL on the PR branch, because the ADR may be new in this PR.
    - Keep the optional diagram or screenshot only when it helps.
    - **How to test manually:** only what tests and CI do not cover. Run those checks with the user when you can, and record each with its evidence. Delete the section if everything is automated.
+   - **AI review** (above the AI assistance line): read the log in `.tmp/builds/<branch>.md` and pick the sentence of the template that says what happened. Without a log, `none` if there was no review, or the result of the one report there is.
    - **AI assistance** (the last line, after a `---` separator): the model running this session and its version.
    - Delete the comments that are left.
-2. Labels: the ticket's, plus the area of each app the diff touches, from the table in [CONTRIBUTING](../../../CONTRIBUTING.md).
+2. Labels: the ticket's, plus the area of each app the diff touches, from the table in [CONTRIBUTING](../../../CONTRIBUTING.md). Add `needs-attention` if the two rounds were used up with findings open.
 3. Title: a Conventional Commit with its scope, ending in the ticket: `(refs #N)` while the ticket has more work left, `(closes #N)` when this PR finishes it. If unsure which one, ask. See [CONTRIBUTING](../../../CONTRIBUTING.md#-tickets).
 4. Write the title and the body in English, whatever language the user speaks, following the issue and PR rules in [repo-docs](../../rules/repo-docs.md): extremely concise, business language, bullets, a Mermaid diagram over a long explanation.
 5. Save the draft to `.tmp/prs/<branch>.md`, with every `/` of the branch name replaced by `-` (git-ignored, so create the folder if it is not there): the title as `# <title>` on the first line, `Labels: <labels>` on the second, a blank line, then the body. If the file already exists, ask before overwriting it. Tell the user the path so they can preview it as Markdown, and stop.
@@ -45,6 +48,7 @@ Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and f
 The repo is public, so pushing and opening a PR are visible to everyone. Do both only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create the PR" means write the draft. `auto` ([xan-workflow](../xan-workflow/SKILL.md#3-auto-the-unattended-mode)) counts as saying so.
 
 1. Push the branch: `git push -u origin <branch>`.
-2. Open it from the draft: `sed '1,/^$/d' .tmp/prs/<branch>.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it or the work is still in progress. There is no argument for it: the user just says so.
-3. Do not add the PR to the Project: it shows on its ticket's card through `Closes #N`, and adding it would duplicate the card.
-4. Report the PR URL. The user squashes and merges once CI is green.
+2. Open it from the draft: `sed '1,/^$/d' .tmp/prs/<branch>.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it, the work is still in progress, or the two rounds of the review were used up with findings open. There is no argument for it: the user just says so.
+3. If the two rounds were used up, publish the final review on the PR as [xan-review](../xan-review/SKILL.md#9-publish-it-only-when-asked-pull-request-mode) says, with the reason `two cycles completed`: threads for the findings that remain, or a plain comment if it is clean, in which case the PR is not a draft and has no `needs-attention`. Record `result` in the log.
+4. Do not add the PR to the Project: it shows on its ticket's card through `Closes #N`, and adding it would duplicate the card.
+5. Report the PR URL. The user squashes and merges once CI is green.
