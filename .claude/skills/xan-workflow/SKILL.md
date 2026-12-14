@@ -22,6 +22,21 @@ A task goes through these phases in order, except `discover` and `plan`, which a
 
 The `plan` phase is Claude's own plan mode, with nothing of ours on top. For `build` to run with `auto`, the plan says: how the ticket is cut into PRs (each with its title and its `(refs #N)` or `(closes #N)`), the steps of each PR, what proves each acceptance criterion, and every doubt, all at once. If your agent has no plan mode, write the plan in the reply, change nothing and wait for the approval.
 
+### What passes from one phase to the next
+
+Each thing below has one owner skill, and no other skill creates or removes it. How each one does it is in its own skill. If two skills seem to disagree about one, this table wins.
+
+| Thing             | Where                              | Owner                                                                        |
+| ----------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| Ticket            | GitHub issue                       | `xan-create-ticket` creates it, and the PR that says `(closes #N)` closes it |
+| Ticket draft      | `.tmp/issues/<title>.md`           | `xan-create-ticket` creates it, `xan-follow-pr` removes it                   |
+| Branch            | Git                                | `build` creates it, `xan-follow-pr` removes it                               |
+| Review report     | `.tmp/reviews/<branch>-<round>.md` | `xan-review` creates it, the person removes it                               |
+| Build log         | `.tmp/builds/<branch>.md`          | `xan-review` creates it, `xan-create-pr` completes it, the person removes it |
+| PR draft          | `.tmp/prs/<branch>.md`             | `xan-create-pr` creates it, `xan-follow-pr` removes it                       |
+| PR                | GitHub                             | `xan-create-pr` opens it, the person merges it                               |
+| `needs-attention` | Label on the PR                    | `xan-create-pr` or `xan-follow-pr` adds it, and the same one removes it      |
+
 A skill marked "to be done" does not exist yet. When a phase needs one, say so and do the phase by hand, following its row and [CONTRIBUTING](../../../CONTRIBUTING.md).
 
 ## 2. The stages of `build` and the pace
