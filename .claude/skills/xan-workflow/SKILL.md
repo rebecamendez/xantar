@@ -29,7 +29,7 @@ A skill marked "to be done" does not exist yet. When a phase needs one, say so a
 `build` is done once for each PR of the plan, and has two stages:
 
 1. `code`: implement the agreed approach, with the atomic Conventional Commits it needs ([repo-git](../../rules/repo-git.md)).
-2. `review`: [xan-review](../xan-review/SKILL.md) on the whole change. It starts with `pnpm lint` and `pnpm test`, as [CONTRIBUTING](../../../CONTRIBUTING.md#-checks) says, and then reviews with AI. If it finds blocking findings or warnings, go back to `code`, fix them, commit each fix and review the whole change again, at most twice. After the second round, stop and tell the person what is left. Suggestions are not part of the loop: ask about them once at the end.
+2. `review`: [xan-review](../xan-review/SKILL.md) on the whole change. It starts with `pnpm lint` and `pnpm test`, as [CONTRIBUTING](../../../CONTRIBUTING.md#-checks) says, and then reviews with AI. If it finds blocking findings or warnings, go back to `code`, fix them, commit each fix and review the whole change again, at most twice. Each round is logged ([the build log](../xan-review/SKILL.md#11-the-build-log)). After the second round, if findings remain, stop and tell the person what is left. With `auto`, the PR is opened as a draft instead, as the next section says. Suggestions are not part of the loop: ask about them once at the end.
 
 By default the AI stops after each stage and asks for confirmation before the next one. If the user says `auto`, e.g. `/xan-workflow build auto`, it runs the stages and the loop without stopping and reports at the end.
 
@@ -37,15 +37,15 @@ By default the AI stops after each stage and asks for confirmation before the ne
 
 By default the manual steps stay manual. With `auto`, e.g. `/xan-workflow auto`, the AI runs them without asking, so the person can leave and come back to review. It starts from an approved plan, or from a ticket that is clear: doubts are settled before leaving, never guessed.
 
-| Phase                | By default                                    | With `auto`                                      |
-| -------------------- | --------------------------------------------- | ------------------------------------------------ |
-| `ticket`, `discover` | The person approves                           | The same: always manual                          |
-| `plan`               | The person approves it                        | The same: it is the last decision before leaving |
-| `build`              | Stops after each stage                        | `code` and `review`, with the two rounds         |
-| `pr`                 | Asks before pushing and before opening the PR | Pushes and opens the PR                          |
-| After                | The person reviews and merges                 | The same: never the merge, never auto-merge      |
+| Phase                | By default                                    | With `auto`                                            |
+| -------------------- | --------------------------------------------- | ------------------------------------------------------ |
+| `ticket`, `discover` | The person approves                           | The same: always manual                                |
+| `plan`               | The person approves it                        | The same: it is the last decision before leaving       |
+| `build`              | Stops after each stage                        | `code` and `review`, with the two rounds               |
+| `pr`                 | Asks before pushing and before opening the PR | Pushes and opens the PR, as a draft if findings remain |
+| After                | The person reviews and merges                 | The same: never the merge, never auto-merge            |
 
-`auto` is the person's explicit permission to push and open the PR, which are otherwise asked each time ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)). It stops and does not guess when findings remain after the second round of the review (it does not push), the ticket or the plan is unclear, a doubt needs a decision, something is missing (Docker, a tool), there is a conflict or CI is red. When it stops or finishes it leaves a short summary for the person: what was done, and what stopped and why.
+`auto` is the person's explicit permission to push and open the PR, and, if findings remain after the second round, to open it as a draft, publish the final review on it and add `needs-attention`, as [xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked) says. These are otherwise asked each time. It stops and does not guess when the ticket or the plan is unclear, a doubt needs a decision, something is missing (Docker, a tool), there is a conflict or CI is red. When it stops or finishes it leaves a short summary for the person: what was done, what stopped and why, and the log in `.tmp/builds/<branch>.md`.
 
 ## 4. The phase, if the user names one
 
