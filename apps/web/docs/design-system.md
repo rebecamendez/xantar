@@ -56,4 +56,6 @@ A sketch has to look like the web from the first draft. Before drawing it:
 1. Read the identity in the design document and the tokens in [theme.css](../src/shared/ui/theme.css), so the sketch uses the real colors, type and shapes.
 2. Read the components in `shared/ui` and their stories, and build the sketch with them.
 3. Mark anything the design system lacks as a new component. It is added to Storybook first, before the screen uses it.
-4. Draw it in the design document, and mark it approved once it is agreed.
+4. Draw it once in the design document: a single mobile-first, responsive sketch, shown at desktop width, with no separate mobile version.
+5. Render each change locally before publishing it, and show an illustration or an animation first.
+6. Mark it approved once it is agreed.
