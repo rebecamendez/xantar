@@ -71,7 +71,7 @@ git status --short
 gh pr view --json number,state,url 2>/dev/null
 ```
 
-Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill, and the approved plan, if there is one, to know which PR is next. A PR that is already open means `pr`. `discover` is never picked on its own: offer it only if the user is unsure of the approach. Offer `plan` when the ticket needs more than one PR.
+Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill, and the approved plan, if there is one, to know which PR is next. A PR that is already open means `pr`. A branch with no PR is in `build` until it has a review report of its current commit in `.tmp/reviews`, and in `pr` once it has one. `discover` is never picked on its own: offer it only if the user is unsure of the approach. Offer `plan` when the ticket needs more than one PR.
 
 ## 6. Outside the phases
 
