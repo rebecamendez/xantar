@@ -6,7 +6,7 @@ description: 'Use when a Xantar change is built and not pushed, or when given a 
 
 # xan-review
 
-The `review` phase of [xan-workflow](../xan-workflow/SKILL.md). It is the last step before the human review. The idea: whatever can be proved deterministically, a linter or a test should prove, so that is checked first and trusted. What is left goes to two AI reviews inside this one: Claude Code's own (code and security) and ours (the principles and the docs). Then a person reviews. It reads and answers. It never pushes or posts on a pull request unless the user says so.
+The `review` stage of the `build` phase of [xan-workflow](../xan-workflow/SKILL.md). It is the last step before the human review. The idea: whatever can be proved deterministically, a linter or a test should prove, so that is checked first and trusted. What is left goes to two AI reviews inside this one: Claude Code's own (code and security) and ours (the principles and the docs). Then a person reviews. It reads and answers. It never pushes or posts on a pull request unless the user says so.
 
 ```mermaid
 flowchart TD
@@ -246,4 +246,4 @@ The title carries the status as named in section 8 (ðŸŸ¡ Review and resolve, ðŸ”
 
 ## 10. Hand off
 
-The user decides which findings to fix. Fix only those, each as its own Conventional Commit. When the user is happy, the next phase is `ship`: [xan-create-pr](../xan-create-pr/SKILL.md).
+The user decides which findings to fix. Fix only those, each as its own Conventional Commit. When the user is happy, the next phase is `pr`: [xan-create-pr](../xan-create-pr/SKILL.md).

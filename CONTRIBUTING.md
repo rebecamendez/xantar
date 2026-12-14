@@ -11,14 +11,15 @@ Each piece of work goes through the phases below. The AI does the work and you d
 ```mermaid
 flowchart LR
     idea([Idea or problem]) --> ticket
-    ticket --> build --> review --> ship --> done([Merged])
-    ticket -.-> discover[discover: optional research] -.-> build
+    ticket --> build --> pr --> done([Merged])
+    ticket -.-> plan[plan: optional] -.-> build
+    idea -.-> discover[discover: optional research] -.-> ticket
     parked[Ideas card] -. when it becomes work .-> ticket
 ```
 
 The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which.
 
-`review` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
+The `review` stage of `build` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
 
 ### 📖 Words
 
