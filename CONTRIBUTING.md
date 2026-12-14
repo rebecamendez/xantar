@@ -83,14 +83,15 @@ A ticket that takes several PRs gets `(refs #12)` on every PR but the last one, 
 Each says one thing, so nothing is said twice:
 
 - **Type**, on a ticket: the kind of work. `Feature`, `Bug`, or `Task` for the rest. A PR has no type: its Conventional Commit type says it.
-- **Labels**, on tickets and PRs: the topic or the area. Add the ones that fit; a PR takes its ticket's.
+- **Labels**, on tickets and PRs: the topic, the area or a state. Add the ones that fit; a PR takes its ticket's topic and area.
 
-| Label  | Means                                       |
-| ------ | ------------------------------------------- |
-| `docs` | Documentation                               |
-| `dx`   | Developer experience: tooling, workflow, CI |
-| `api`  | Area: the API (`apps/api`)                  |
-| `web`  | Area: the web (`apps/web`)                  |
+| Label             | Means                                                             |
+| ----------------- | ----------------------------------------------------------------- |
+| `docs`            | Documentation                                                     |
+| `dx`              | Developer experience: tooling, workflow, CI                       |
+| `api`             | Area: the API (`apps/api`)                                        |
+| `web`             | Area: the web (`apps/web`)                                        |
+| `needs-attention` | State: the AI could not clear its review, so a person looks first |
 
 GitHub's triage labels (`duplicate`, `question`, `wontfix`...) stay as they are.
 
