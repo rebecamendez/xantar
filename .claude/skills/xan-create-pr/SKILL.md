@@ -34,7 +34,7 @@ Then check that the branch has a review of its current commit: a report in `.tmp
    - **On merge:** what changes at the functional level once it is live, as users or the system will notice it; "nothing visible" if there is no change.
    - **Warning:** look at the diff for env vars, migrations, breaking changes or an architecture change. Enable the `[!WARNING]` block only if there is something to do or know when it ships, and link the ADR when the architecture changed: it is what to read. Use a full URL on the PR branch, because the ADR may be new in this PR.
    - Keep the optional diagram or screenshot only when it helps.
-   - **How to test manually:** only what tests and CI do not cover. Run those checks with the user when you can, and record each with its evidence. Delete the section if everything is automated.
+   - **Evidence:** one line per check that tests and CI do not cover, with who does it, 🤖 Claude or 🧑 a person. [xan-follow-pr](../xan-follow-pr/SKILL.md) fills in the proofs. Delete the section if everything is automated.
    - **AI review** (above the AI assistance line): read the log in `.tmp/builds/<branch>.md` and pick the sentence of the template that says what happened. Without a log, `none` if there was no review, or the result of the one report there is.
    - **AI assistance** (the last line, after a `---` separator): the model running this session and its version.
    - Delete the comments that are left.
