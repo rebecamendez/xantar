@@ -15,19 +15,19 @@ flowchart LR
     class discover,plan optional
 ```
 
-A **draft** is work that is not ready yet, a note on the board with no issue behind it. It is either work already proposed and waiting in the Backlog, or the `💡 Ideas to look into` card, whose lines are ideas parked to look into. A draft, or an idea, that becomes work is opened as a ticket ([Tickets](#-tickets), [Words](#-words)).
+A **draft** is work that is not ready yet, a note on the board with no issue behind it. When it becomes work, it is opened as a ticket: [Tickets](#-tickets) explains how, and how ideas are parked.
 
 The phases, in order. The dashed ones are optional:
 
 - **discover:** research when it is not clear yet what to do or which option is best. Nothing is written unless you ask.
 - **ticket:** the work is written down as an issue, with its context, why it matters and its acceptance criteria.
 - **plan:** how to build it: how the ticket is cut into PRs, the steps of each and what proves each criterion. You approve it once.
-- **build:** done for each PR of the plan. The AI writes the code and then reviews it, fixing what the review finds, up to two rounds.
-- **pr:** the PR is opened, proved with its evidence and marked ready. You review it and merge.
+- **build:** done for each PR of the plan. The AI writes the code and then reviews it, fixing what the review finds, up to two rounds: [how the loop works](.claude/skills/xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace).
+- **pr:** the PR is opened, proved in its [Evidence](.github/pull_request_template.md) section (with a video if the web changes) and marked ready. You review it and merge.
 
-When each phase starts and ends, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which. By default the AI stops at the manual steps. With `auto` it runs them unattended up to opening the PR: [what it covers](.claude/skills/xan-workflow/SKILL.md#3-auto-the-unattended-mode).
+When each phase starts and ends, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which. By default the AI stops at the manual steps. With `auto` it runs them unattended, up to a PR that is open and ready, and never the merge: [what it covers](.claude/skills/xan-workflow/SKILL.md#3-auto-the-unattended-mode).
 
-How `build` runs, with its loop of at most two rounds, is in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace). The `review` stage of `build` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
+The `review` stage of `build` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
 
 ### 📖 Words
 
