@@ -28,7 +28,7 @@ Uploading is publishing on a public PR: do it when the person asks, or in `auto`
 
 ## 3. Criteria check, only on the PR that closes the ticket
 
-Only if the title ends in `(closes #N)`. Read the criteria (`gh issue view <N> --json body`) and add one last item to the Evidence: each criterion marked ✅ met (with where its proof is), ❌ not met, or ⚠️ changed on the way.
+Only if the title ends in `(closes #N)`. Read the criteria (`gh issue view <N> --json body`) and add one last item to the Evidence, restoring the section from the template if it was deleted: each criterion marked ✅ met (with where its proof is), ❌ not met, or ⚠️ changed on the way.
 
 If any is ❌ or ⚠️, warn the person, add the label `needs-attention` and do not mark the PR ready. The person decides: fix the code, or change the criterion in the ticket. Never edit the ticket from here.
 
