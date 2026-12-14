@@ -250,7 +250,7 @@ The title carries the status as named in section 8 (ðŸŸ¡ Review and resolve, ðŸ”
 
 ## 10. Hand off
 
-The user decides which findings to fix. Fix only those, each as its own Conventional Commit. When the user is happy, the next phase is `pr`: [xan-create-pr](../xan-create-pr/SKILL.md).
+In the `build` loop, fix every blocking finding and warning, each as its own Conventional Commit, as [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace) says. Outside the loop, and for suggestions, the user decides which to fix. When the user is happy, the next phase is `pr`: [xan-create-pr](../xan-create-pr/SKILL.md).
 
 ## 11. The build log
 
