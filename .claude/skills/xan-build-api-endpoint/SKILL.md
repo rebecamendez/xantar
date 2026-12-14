@@ -79,7 +79,7 @@ Say what you tried and what came back, and what you could not run (for example, 
 
 ## 3. Stage `review`
 
-Run [xan-review](../xan-review/SKILL.md) on the whole change: it starts with `pnpm lint` and `pnpm test` at the root (the tests need Docker), then reviews the code, the rules, the ADRs and the docs. If it finds blocking findings or warnings, go back to `code`, fix them, commit each fix and review the whole change again, at most twice. If something is still open after the second round, stop and tell the person what is left. Suggestions are not part of the loop: ask about them once at the end.
+Run [xan-review](../xan-review/SKILL.md) on the whole change and follow the loop in [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace). The tests need Docker: say so if you cannot run them.
 
 Done when the review has no blocking findings or warnings, or the two rounds are used up.
 
