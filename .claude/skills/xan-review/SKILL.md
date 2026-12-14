@@ -1,7 +1,7 @@
 ---
 name: xan-review
 argument-hint: '[local|<pull request link>]'
-description: 'Use when a Xantar change is built and not pushed, or when given a pull request link: reviews it against the rules and ADRs of this repo and of ai-principles and checks that the docs stay true, and answers like a colleague, with a report file and a checklist of what was checked. Posts nothing. Trigger words: "review", "review this branch", "review this PR", "code review".'
+description: 'Use when a Xantar change is built and not pushed, or when given a pull request link: reviews it against the rules and ADRs of this repo and of ai-principles and checks that the docs stay true, and answers like a colleague, with a report file and a checklist of what was checked. Posts only when asked, or the final review of an unattended run. Trigger words: "review", "review this branch", "review this PR", "code review".'
 ---
 
 # xan-review
