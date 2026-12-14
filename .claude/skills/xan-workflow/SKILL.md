@@ -31,13 +31,27 @@ A skill marked "to be done" does not exist yet. When a phase needs one, say so a
 
 By default the AI stops after each stage and asks for confirmation before the next one. If the user says `auto`, e.g. `/xan-workflow build auto`, it runs the stages and the loop without stopping and reports at the end.
 
-## 3. The phase, if the user names one
+## 3. Auto, the unattended mode
+
+By default the manual steps stay manual. With `auto`, e.g. `/xan-workflow auto`, the AI runs them without asking, so the person can leave and come back to review. It starts from an approved plan, or from a ticket that is clear: doubts are settled before leaving, never guessed.
+
+| Phase                | By default                                    | With `auto`                                                   |
+| -------------------- | --------------------------------------------- | ------------------------------------------------------------- |
+| `ticket`, `discover` | The person approves                           | The same: always manual                                       |
+| `plan`               | The person approves it                        | The same: it is the last decision before leaving              |
+| `build`              | Stops after each stage                        | `code` and `review`, with the two rounds                      |
+| `pr`                 | Asks before pushing and before opening the PR | Pushes and opens the PR, as a draft if the rounds are used up |
+| After                | The person reviews and merges                 | The same: never the merge, never auto-merge                   |
+
+`auto` is the person's explicit permission to push and open the PR, which are otherwise asked each time ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)). It stops and does not guess when the ticket or the plan is unclear, a doubt needs a decision, something is missing (Docker, a tool), there is a conflict or CI is red. When it stops or finishes it leaves a short summary for the person: what was done, what stopped and why, and where the records are.
+
+## 4. The phase, if the user names one
 
 The phase is optional, e.g. `/xan-workflow build`. If the user names one, skip the look at the repo and go straight to its row.
 
 Without a phase, do the next section.
 
-## 4. Where are we
+## 5. Where are we
 
 Look at the state before asking anything:
 
@@ -50,11 +64,11 @@ ls .tmp/plans 2>/dev/null
 
 Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill, and the plan in `.tmp/plans/<ticket>.md`, if there is one, to know which PR is next. A PR that is already open means `pr`. `discover` is never picked on its own: offer it only if the user is unsure of the approach. Offer `plan` when the ticket needs more than one PR.
 
-## 5. Outside the phases
+## 6. Outside the phases
 
 - Park something to look into later, without a ticket: `xan-add-idea`. It is not a phase, because an idea is not work yet.
 
-## 6. Growing it
+## 7. Growing it
 
 - When a skill marked "to be done" is created, replace that mark with its name in the same change.
 - When a phase is added, add its row to the table and to the `argument-hint` in the frontmatter.

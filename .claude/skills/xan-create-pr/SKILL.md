@@ -42,7 +42,7 @@ Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and f
 
 ## 5. Send it, only when asked
 
-The repo is public, so pushing and opening a PR are visible to everyone. Do both only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create the PR" means write the draft.
+The repo is public, so pushing and opening a PR are visible to everyone. Do both only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create the PR" means write the draft. `auto` ([xan-workflow](../xan-workflow/SKILL.md#3-auto-the-unattended-mode)) counts as saying so.
 
 1. Push the branch: `git push -u origin <branch>`.
 2. Open it from the draft: `sed '1,/^$/d' .tmp/prs/<branch>.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it or the work is still in progress. There is no argument for it: the user just says so.
