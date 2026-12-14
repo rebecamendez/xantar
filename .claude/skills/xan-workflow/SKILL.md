@@ -1,7 +1,7 @@
 ---
 name: xan-workflow
-argument-hint: '[ticket|discover|build|review|ship] [auto]'
-description: 'Use when starting or continuing work on Xantar and it is unclear which step comes next: from a problem to a merged PR. Looks at the state of the repo and points to the skill for that step, or goes straight to a phase if the user names one (ticket, discover, build, review, ship). Trigger words: "workflow", "what''s next", "next step", "start a task".'
+argument-hint: '[ticket|discover|plan|build|pr] [auto]'
+description: 'Use when starting or continuing work on Xantar and it is unclear which step comes next: from a problem to a merged PR. Looks at the state of the repo and points to the skill for that step, or goes straight to a phase if the user names one (ticket, discover, plan, build, pr). Trigger words: "workflow", "what''s next", "next step", "start a task".'
 ---
 
 # xan-workflow
@@ -10,35 +10,50 @@ The launcher of the repo's AI-driven workflow. The AI does the work and the user
 
 ## 1. The phases
 
-A task goes through these phases in order, except `discover`, which is optional and can be repeated. Each phase starts and ends at something you can check, so it is always clear where the work is. The workflow ends at the merge for now.
+A task goes through these phases in order, except `discover` and `plan`, which are optional. Each phase starts and ends at something you can check, so it is always clear where the work is. The workflow ends at the merge for now. A plan with several PRs repeats `build` and `pr` for each one.
 
-| Phase      | Starts when                                                                                    | Done when                                                                           | You decide                                                                | Skill                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `ticket`   | There is a problem or an idea and no ticket yet                                                | The ticket exists, with its context, why it matters and its acceptance criteria     | The draft                                                                 | `xan-create-ticket`                                                   |
-| `discover` | Optional. You want to research or try approaches first; it can come before or after the ticket | You say you have an approach worth building                                         | Everything: nothing is written unless you ask, and you see the text first | To be done                                                            |
-| `build`    | The approach is agreed and there is no branch yet                                              | A short-lived branch off `main` has the change committed and the checks passing     | Each stage, by default (see below)                                        | • `api` ticket: `xan-build-api-endpoint`<br>• Other areas: to be done |
-| `review`   | The build is done and nothing is pushed yet                                                    | You and the AI have reviewed the changes, and the findings are fixed or accepted    | The report comes first, then which findings to fix                        | `xan-review`                                                          |
-| `ship`     | The changes are reviewed                                                                       | The PR is squashed into `main` with CI green and every reviewer's comments resolved | The merge                                                                 | `xan-create-pr` opens the PR if there is none. The rest: to be done   |
+| Phase      | Starts when                                                                                                   | Done when                                                                                       | You decide                                                                | Skill                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `ticket`   | There is a problem or an idea and no ticket yet                                                               | The ticket exists, with its context, why it matters and its acceptance criteria                 | The draft                                                                 | `xan-create-ticket`                                                   |
+| `discover` | Optional. An idea or a draft is not clear yet: what to do and which option                                    | You say you have an approach worth a ticket                                                     | Everything: nothing is written unless you ask, and you see the text first | To be done                                                            |
+| `plan`     | Optional. The ticket needs more than one PR, changes how the web looks, or touches docs and rules             | You approve the plan: how it is cut into PRs, the steps and the proof of each criterion         | The plan                                                                  | Claude's plan mode, no skill                                          |
+| `build`    | The plan is approved (or the ticket is clear, if there is no plan) and there is no branch for the next PR yet | The branch has the PR's change committed, and its review is clean or the two rounds are used up | Each stage, by default (see below)                                        | • `api` ticket: `xan-build-api-endpoint`<br>• Other areas: to be done |
+| `pr`       | The build is done                                                                                             | The PR is squashed into `main` with CI green and every reviewer's comments resolved             | The merge                                                                 | `xan-create-pr` opens the PR if there is none. The rest: to be done   |
+
+The `plan` phase is Claude's own plan mode, with nothing of ours on top. For `build` to run with `auto`, the plan says: how the ticket is cut into PRs (each with its title and its `(refs #N)` or `(closes #N)`), the steps of each PR, what proves each acceptance criterion, and every doubt, all at once. If your agent has no plan mode, write the plan in the reply, change nothing and wait for the approval.
 
 A skill marked "to be done" does not exist yet. When a phase needs one, say so and do the phase by hand, following its row and [CONTRIBUTING](../../../CONTRIBUTING.md).
 
 ## 2. The stages of `build` and the pace
 
-`build` has three stages:
+`build` is done once for each PR of the plan, and has two stages:
 
-1. `code`: implement the agreed approach.
-2. `commit`: atomic Conventional Commits.
-3. `check`: `pnpm lint` and `pnpm test`, as [CONTRIBUTING](../../../CONTRIBUTING.md#-checks) says.
+1. `code`: implement the agreed approach, with the atomic Conventional Commits it needs ([repo-git](../../rules/repo-git.md)).
+2. `review`: [xan-review](../xan-review/SKILL.md) on the whole change. It starts with `pnpm lint` and `pnpm test`, as [CONTRIBUTING](../../../CONTRIBUTING.md#-checks) says, and then reviews with AI. If it finds blocking findings or warnings, go back to `code`, fix them, commit each fix and review the whole change again, at most twice. After the second round, stop and tell the person what is left. Suggestions are not part of the loop: ask about them once at the end.
 
-By default the AI stops after each stage and asks for confirmation before the next one. If the user says `auto`, e.g. `/xan-workflow build auto`, it runs the three stages without stopping and reports at the end.
+By default the AI stops after each stage and asks for confirmation before the next one. If the user says `auto`, e.g. `/xan-workflow build auto`, it runs the stages and the loop without stopping and reports at the end.
 
-## 3. The phase, if the user names one
+## 3. Auto, the unattended mode
 
-The phase is optional, e.g. `/xan-workflow review`. If the user names one, skip the look at the repo and go straight to its row.
+By default the manual steps stay manual. With `auto`, e.g. `/xan-workflow auto`, the AI runs them without asking, so the person can leave and come back to review. It starts from an approved plan, or from a ticket that is clear: doubts are settled before leaving, never guessed.
+
+| Phase                | By default                                    | With `auto`                                      |
+| -------------------- | --------------------------------------------- | ------------------------------------------------ |
+| `ticket`, `discover` | The person approves                           | The same: always manual                          |
+| `plan`               | The person approves it                        | The same: it is the last decision before leaving |
+| `build`              | Stops after each stage                        | `code` and `review`, with the two rounds         |
+| `pr`                 | Asks before pushing and before opening the PR | Pushes and opens the PR                          |
+| After                | The person reviews and merges                 | The same: never the merge, never auto-merge      |
+
+`auto` is the person's explicit permission to push and open the PR, which are otherwise asked each time ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)). It stops and does not guess when findings remain after the second round of the review (it does not push), the ticket or the plan is unclear, a doubt needs a decision, something is missing (Docker, a tool), there is a conflict or CI is red. When it stops or finishes it leaves a short summary for the person: what was done, and what stopped and why.
+
+## 4. The phase, if the user names one
+
+The phase is optional, e.g. `/xan-workflow build`. If the user names one, skip the look at the repo and go straight to its row.
 
 Without a phase, do the next section.
 
-## 4. Where are we
+## 5. Where are we
 
 Look at the state before asking anything:
 
@@ -48,13 +63,13 @@ git status --short
 gh pr view --json number,state,url 2>/dev/null
 ```
 
-Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill. A PR that is already open means `ship`. `discover` is never picked on its own: offer it only if the user is unsure of the approach.
+Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill, and the approved plan, if there is one, to know which PR is next. A PR that is already open means `pr`. `discover` is never picked on its own: offer it only if the user is unsure of the approach. Offer `plan` when the ticket needs more than one PR.
 
-## 5. Outside the phases
+## 6. Outside the phases
 
 - Park something to look into later, without a ticket: `xan-add-idea`. It is not a phase, because an idea is not work yet.
 
-## 6. Growing it
+## 7. Growing it
 
 - When a skill marked "to be done" is created, replace that mark with its name in the same change.
 - When a phase is added, add its row to the table and to the `argument-hint` in the frontmatter.

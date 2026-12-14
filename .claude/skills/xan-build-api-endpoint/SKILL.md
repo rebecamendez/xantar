@@ -5,7 +5,7 @@ description: 'Use when building or changing an API endpoint for a Xantar ticket 
 
 # xan-build-api-endpoint
 
-The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It takes the ticket's acceptance criteria and leaves a branch with the change committed and the checks passing, ready for the `review` phase. It has three stages, `code`, `commit` and `check`: the pace is the one in [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace), so stop after each stage and ask before the next, unless the user said `auto`.
+The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It takes the ticket's acceptance criteria and leaves a branch with the PR's change committed and reviewed, ready for the `pr` phase. It has two stages, `code` and `review`: the pace is the one in [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace), so stop after each stage and ask before the next, unless the user said `auto`.
 
 ## 1. Before you start
 
@@ -61,15 +61,13 @@ The entities, policies, ports and errors the use case needs, as in [Domain](../.
 
 The adapters for the new ports, as in [Infrastructure](../../../apps/api/docs/architecture-code.md#infrastructure-how-the-ports-are-met), with an integration test each, and bind them in the module. If the schema changes, follow [Changing the schema](../../../apps/api/docs/architecture-code.md#changing-the-schema) and [repo-api-persistence](../../rules/repo-api-persistence.md).
 
-## 3. Stage `commit`
+### 2.7 Commits
 
-Atomic Conventional Commits scoped `api` ([repo-git](../../rules/repo-git.md)), on a short-lived branch off `main`. Group by responsibility, for example the docs, the interfaces and the use case with its domain.
+Atomic Conventional Commits scoped `api` ([repo-git](../../rules/repo-git.md)), on a short-lived branch off `main`, as many as the change needs. Group by responsibility, for example the docs, the interfaces and the use case with its domain. Each commit says one thing, and the working tree is clean at the end.
 
-Done when the working tree is clean and each commit says one thing.
+### 2.8 Try it
 
-## 4. Stage `check`
-
-Run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) at the root (`pnpm lint` and `pnpm test`, which needs Docker), and fix what fails. Run `pnpm openapi:export` and commit `openapi.yaml` with the interfaces. Run `pnpm arch:fitness` from `apps/api` if you touched the structure. If a fix changes code, commit it with the commit it belongs to.
+Run `pnpm openapi:export` and commit `openapi.yaml` with the interfaces. Run `pnpm arch:fitness` from `apps/api` if you touched the structure.
 
 Then try the endpoint for real, as in the [API README](../../../apps/api/README.md), because tests do not cover everything:
 
@@ -77,8 +75,14 @@ Then try the endpoint for real, as in the [API README](../../../apps/api/README.
 - Call the MCP tool the same way, and check that the same `code` comes back in both channels.
 - Look at the wide event the request logged: it should carry the fields the controller declares.
 
-Done when all the commands pass and the endpoint answers as the ticket says. The rules and ADRs are the `review` phase. Say what you tried and what came back, and what you could not run (for example, no Docker).
+Say what you tried and what came back, and what you could not run (for example, no Docker).
 
-## 5. Hand off
+## 3. Stage `review`
 
-The skill is done when the branch has the change committed and the checks pass. Do not push: the next phase is `review` in [xan-workflow](../xan-workflow/SKILL.md#1-the-phases), then `ship`. The launcher says which skill each one uses.
+Run [xan-review](../xan-review/SKILL.md) on the whole change and follow the loop in [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace). The tests need Docker: say so if you cannot run them.
+
+Done when the review has no blocking findings or warnings, or the two rounds are used up.
+
+## 4. Hand off
+
+The skill is done when the branch has the PR's change committed and reviewed. Do not push: the next phase is `pr` in [xan-workflow](../xan-workflow/SKILL.md#1-the-phases). The launcher says which skill each phase uses.
