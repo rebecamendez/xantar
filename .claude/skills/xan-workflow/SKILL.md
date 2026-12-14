@@ -37,15 +37,15 @@ By default the AI stops after each stage and asks for confirmation before the ne
 
 By default the manual steps stay manual. With `auto`, e.g. `/xan-workflow auto`, the AI runs them without asking, so the person can leave and come back to review. It starts from an approved plan, or from a ticket that is clear: doubts are settled before leaving, never guessed.
 
-| Phase                | By default                                    | With `auto`                                                   |
-| -------------------- | --------------------------------------------- | ------------------------------------------------------------- |
-| `ticket`, `discover` | The person approves                           | The same: always manual                                       |
-| `plan`               | The person approves it                        | The same: it is the last decision before leaving              |
-| `build`              | Stops after each stage                        | `code` and `review`, with the two rounds                      |
-| `pr`                 | Asks before pushing and before opening the PR | Pushes and opens the PR, as a draft if the rounds are used up |
-| After                | The person reviews and merges                 | The same: never the merge, never auto-merge                   |
+| Phase                | By default                                    | With `auto`                                      |
+| -------------------- | --------------------------------------------- | ------------------------------------------------ |
+| `ticket`, `discover` | The person approves                           | The same: always manual                          |
+| `plan`               | The person approves it                        | The same: it is the last decision before leaving |
+| `build`              | Stops after each stage                        | `code` and `review`, with the two rounds         |
+| `pr`                 | Asks before pushing and before opening the PR | Pushes and opens the PR                          |
+| After                | The person reviews and merges                 | The same: never the merge, never auto-merge      |
 
-`auto` is the person's explicit permission to push and open the PR, which are otherwise asked each time ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)). It stops and does not guess when the ticket or the plan is unclear, a doubt needs a decision, something is missing (Docker, a tool), there is a conflict or CI is red. When it stops or finishes it leaves a short summary for the person: what was done, what stopped and why, and where the records are.
+`auto` is the person's explicit permission to push and open the PR, which are otherwise asked each time ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)). It stops and does not guess when the ticket or the plan is unclear, a doubt needs a decision, something is missing (Docker, a tool), there is a conflict or CI is red. When it stops or finishes it leaves a short summary for the person: what was done, and what stopped and why.
 
 ## 4. The phase, if the user names one
 
