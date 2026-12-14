@@ -31,6 +31,14 @@ A skill marked "to be done" does not exist yet. When a phase needs one, say so a
 1. `code`: implement the agreed approach, with the atomic Conventional Commits it needs ([repo-git](../../rules/repo-git.md)).
 2. `review`: [xan-review](../xan-review/SKILL.md) on the whole change. It starts with `pnpm lint` and `pnpm test`, as [CONTRIBUTING](../../../CONTRIBUTING.md#-checks) says, and then reviews with AI. If it finds blocking findings or warnings, go back to `code`, fix them, commit each fix and review the whole change again, at most twice. Each round is logged ([the build log](../xan-review/SKILL.md#11-the-build-log)). After the second round, if findings remain, stop and tell the person what is left. With `auto`, the PR is opened as a draft instead, as the next section says. Suggestions are not part of the loop: ask about them once at the end.
 
+```mermaid
+flowchart LR
+    plan([plan]) --> code --> review --> pr --> merge([merge])
+    review -. "fails, at most 2 rounds" .-> code
+    review -- "still fails after 2" --> pr
+    merge -. "another PR of the plan" .-> code
+```
+
 By default the AI stops after each stage and asks for confirmation before the next one. If the user says `auto`, e.g. `/xan-workflow build auto`, it runs the stages and the loop without stopping and reports at the end. If the user has said neither, ask once when `build` starts, manual or auto, and do not ask again.
 
 ## 3. Auto, the unattended mode

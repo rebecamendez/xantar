@@ -18,7 +18,7 @@ flowchart LR
 
 The dashed phases are optional: `discover` is research before the ticket, and `plan` is how to build it, after. The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which. By default the AI stops at the manual steps. With `auto` it runs them unattended up to opening the PR: [what it covers](.claude/skills/xan-workflow/SKILL.md#3-auto-the-unattended-mode).
 
-The `review` stage of `build` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
+How `build` runs, with its loop of at most two rounds, is in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace). The `review` stage of `build` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
 
 ### 📖 Words
 
