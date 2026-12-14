@@ -20,7 +20,7 @@ A task goes through these phases in order, except `discover` and `plan`, which a
 | `build`    | The plan is approved (or the ticket is clear, if there is no plan) and there is no branch for the next PR yet | The branch has the PR's change committed, and its review is clean or the two rounds are used up | Each stage, by default (see below)                                        | • `api` ticket: `xan-build-api-endpoint`<br>• Other areas: to be done |
 | `pr`       | The build is done                                                                                             | The PR is squashed into `main` with CI green and every reviewer's comments resolved             | The merge                                                                 | `xan-create-pr` opens the PR if there is none. The rest: to be done   |
 
-The `plan` phase is Claude's own plan mode, with nothing of ours on top. For `build` to run with `auto`, the plan says: how the ticket is cut into PRs (each with its title and its `(refs #N)` or `(closes #N)`), the steps of each PR, what proves each acceptance criterion, and every doubt, all at once.
+The `plan` phase is Claude's own plan mode, with nothing of ours on top. For `build` to run with `auto`, the plan says: how the ticket is cut into PRs (each with its title and its `(refs #N)` or `(closes #N)`), the steps of each PR, what proves each acceptance criterion, and every doubt, all at once. If your agent has no plan mode, write the plan in the reply, change nothing and wait for the approval.
 
 A skill marked "to be done" does not exist yet. When a phase needs one, say so and do the phase by hand, following its row and [CONTRIBUTING](../../../CONTRIBUTING.md).
 
