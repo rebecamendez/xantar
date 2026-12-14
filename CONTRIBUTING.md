@@ -17,11 +17,11 @@ flowchart LR
 
 A **draft** is work that is not ready yet, a note on the board with no issue behind it. When it becomes work, it is opened as a ticket: [Tickets](#-tickets) explains how, and how ideas are parked.
 
-The phases, in order. The dashed ones are optional:
+The phases, in order:
 
-- **discover:** research when it is not clear yet what to do or which option is best. Nothing is written unless you ask.
+- **discover** (optional): research when it is not clear yet what to do or which option is best. Nothing is written unless you ask.
 - **ticket:** the work is written down as an issue, with its context, why it matters and its acceptance criteria.
-- **plan:** how to build it: how the ticket is cut into PRs, the steps of each and what proves each criterion. You approve it once.
+- **plan** (optional): how to build it: how the ticket is cut into PRs, the steps of each and what proves each criterion. You approve it once.
 - **build:** done for each PR of the plan. The AI writes the code and then reviews it, fixing what the review finds, up to two rounds: [how the loop works](.claude/skills/xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace).
 - **pr:** the PR is opened, proved in its [Evidence](.github/pull_request_template.md) section (with a video if the web changes) and marked ready. You review it and merge.
 
