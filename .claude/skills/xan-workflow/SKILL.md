@@ -16,9 +16,11 @@ A task goes through these phases in order, except `discover` and `plan`, which a
 | ---------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `ticket`   | There is a problem or an idea and no ticket yet                                                               | The ticket exists, with its context, why it matters and its acceptance criteria                 | The draft                                                                 | `xan-create-ticket`                                                   |
 | `discover` | Optional. An idea or a draft is not clear yet: what to do and which option                                    | You say you have an approach worth a ticket                                                     | Everything: nothing is written unless you ask, and you see the text first | To be done                                                            |
-| `plan`     | Optional. The ticket needs more than one PR, changes how the web looks, or touches docs and rules             | You approve the plan: how it is cut into PRs, the steps and the proof of each criterion         | The plan                                                                  | `xan-plan-work`                                                       |
+| `plan`     | Optional. The ticket needs more than one PR, changes how the web looks, or touches docs and rules             | You approve the plan: how it is cut into PRs, the steps and the proof of each criterion         | The plan                                                                  | Claude's plan mode, no skill                                          |
 | `build`    | The plan is approved (or the ticket is clear, if there is no plan) and there is no branch for the next PR yet | The branch has the PR's change committed, and its review is clean or the two rounds are used up | Each stage, by default (see below)                                        | • `api` ticket: `xan-build-api-endpoint`<br>• Other areas: to be done |
 | `pr`       | The build is done                                                                                             | The PR is squashed into `main` with CI green and every reviewer's comments resolved             | The merge                                                                 | `xan-create-pr` opens the PR if there is none. The rest: to be done   |
+
+The `plan` phase is Claude's own plan mode, with nothing of ours on top. For `build` to run with `auto`, the plan says: how the ticket is cut into PRs (each with its title and its `(refs #N)` or `(closes #N)`), the steps of each PR, what proves each acceptance criterion, and every doubt, all at once.
 
 A skill marked "to be done" does not exist yet. When a phase needs one, say so and do the phase by hand, following its row and [CONTRIBUTING](../../../CONTRIBUTING.md).
 
@@ -59,10 +61,9 @@ Look at the state before asking anything:
 git branch --show-current
 git status --short
 gh pr view --json number,state,url 2>/dev/null
-ls .tmp/plans 2>/dev/null
 ```
 
-Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill, and the plan in `.tmp/plans/<ticket>.md`, if there is one, to know which PR is next. A PR that is already open means `pr`. `discover` is never picked on its own: offer it only if the user is unsure of the approach. Offer `plan` when the ticket needs more than one PR.
+Then pick the phase whose "Starts when" matches, and go to its skill. For `build`, read the ticket's area label (`gh issue view <N> --json labels`) to choose the skill, and the approved plan, if there is one, to know which PR is next. A PR that is already open means `pr`. `discover` is never picked on its own: offer it only if the user is unsure of the approach. Offer `plan` when the ticket needs more than one PR.
 
 ## 6. Outside the phases
 
