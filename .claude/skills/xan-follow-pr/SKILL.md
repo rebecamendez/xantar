@@ -21,7 +21,8 @@ If the PR changes how the web looks or behaves ([repo-web-ui.video-evidence](../
 
 1. Open the PR as a draft first: the description editor needs the PR to exist.
 2. Record it: `EVIDENCE=1` records the test run ([Evidence](../../../apps/web/docs/architecture-testing.md#evidence)), or record the screen by hand if no test shows the change.
-3. `gh` cannot upload attachments. Upload the file through the description editor of the PR in the browser, take the link GitHub gives it, and put it in the Evidence.
+3. Check that the recording shows no token or personal data: the repo is public.
+4. `gh` cannot upload attachments. Upload the file through the description editor of the PR in the browser, take the link GitHub gives it, and put it in the Evidence.
 
 Uploading is publishing on a public PR: do it when the person asks, or in `auto`.
 
