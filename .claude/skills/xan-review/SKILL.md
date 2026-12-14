@@ -144,7 +144,7 @@ The file has these parts, in this order:
 
 2. **Reviewed commit:** the short hash of the commit that was reviewed (`git rev-parse --short HEAD`, or `headRefOid` of the pull request), right under the status line, and under it the **why** from section 1. A report says which code it is about and why it exists, and anyone can see if newer commits came after.
 3. **Summary:** a short paragraph on what you understood the change does.
-4. **Findings:** one list, most important first, with a one-line legend above it (❌ blocking · ⚠️ warning · 💡 suggestion). Each finding starts with its icon, then the id of the rule (`repo-git.squash-only`) or the ADR number, `file:line`, and a concrete fix. A finding from layer 3 without an id is not a rule finding: find the id, or make it a suggestion. A finding from layer 2 has no id, and says it comes from the code review or the security review. Do not invent: if you are not sure, say so.
+4. **Findings:** one list, most important first, with a one-line legend above it (❌ blocking · ⚠️ warning · 💡 suggestion). Each finding starts with its icon and says where it comes from, so the person can tell ours from Claude's. A finding of ours carries the id of the rule (`repo-git.squash-only`) or the number and title of the ADR, linked to the file that holds it. A finding from Claude's reviews says `Claude code review` or `Claude security review`, with no link. Then come `file:line` and a concrete fix. A finding of layer 3 without an id is not a rule finding: find the id, or make it a suggestion. Do not invent: if you are not sure, say so.
 5. **Not checked, only if there is something:** a line saying what the review itself could not run or read, such as no Docker or a pull request from a fork. If everything ran, leave it out.
 6. **Checklist and run details,** folded in a `<details>` block, because it is evidence for debugging and not for the day to day. It has the **run** (the model and its effort, the mode and the commit, and the result and time of each layer), the **checklist**, **merged and discarded** (the findings left out, each with its reason) and what this run did **not exercise** of the change itself. The checklist forces the review to cover every rule and ADR of the three sources, and every doc that applies: one row for each, applicable or not, with ✅ ok, ⚠️ warning, ❌ blocking, 🤖 enforced by lint or tests, or ➖ does not apply, and a short reason. A rule or an ADR with no row was not reviewed.
 
@@ -155,7 +155,7 @@ On screen it looks like this (the ids and paths are examples):
 
 1. ❌ repo-api-architecture.no-leaks-in-errors · src/x/x.controller.ts:42 · the refusal tells who owns it
 2. ⚠️ aip-global-git.atomic-commits · a1b2c3d · one commit changes the API and the docs
-3. 💡 src/x/x.dto.ts:7 · the name could say what it holds
+3. 💡 Claude code review · src/x/x.dto.ts:7 · the name could say what it holds
 
 Not checked: integration tests, no Docker.
 Full report: .tmp/reviews/feat-add-x-1.md
@@ -180,9 +180,9 @@ What the change does, in two sentences.
 
 ❌ blocking · ⚠️ warning · 💡 suggestion
 
-1. ❌ `repo-api-architecture.no-leaks-in-errors` `src/x/x.controller.ts:42`: the refusal tells who owns the resource. Fix: answer with the same error as "not found".
-2. ⚠️ `aip-global-git.atomic-commits` `a1b2c3d`: one commit changes the API and the docs. Fix: split it.
-3. 💡 `src/x/x.dto.ts:7`: the name could say what it holds.
+1. ❌ [`repo-api-architecture.no-leaks-in-errors`](../../.claude/rules/repo-api-architecture.md) `src/x/x.controller.ts:42`: the refusal tells who owns the resource. Fix: answer with the same error as "not found".
+2. ⚠️ [`aip-global-git.atomic-commits`](link to its file in ai-principles) `a1b2c3d`: one commit changes the API and the docs. Fix: split it.
+3. 💡 Claude code review `src/x/x.dto.ts:7`: the name could say what it holds.
 
 Not checked: integration tests, no Docker.
 
@@ -246,7 +246,7 @@ The run, the checklist, merged and discarded, and not exercised, as in the repor
 </details>
 ```
 
-The title carries the status as named in section 8 (🟡 Review and resolve, 🔴 Not ready), then the reason it ran. Both links point to the exact commit, so they stay true after the skill changes. The findings take the place of the suggestion, one line each, and the "Not checked" line goes above the details only if there is one.
+The title carries the status as named in section 8 (🟡 Review and resolve, 🔴 Not ready), then the reason it ran. Both links point to the exact commit, so they stay true after the skill changes. The findings take the place of the suggestion, one line each, and the "Not checked" line goes above the details only if there is one. Each finding keeps its origin, and the link of a rule or an ADR goes to its file at that commit.
 
 ## 10. Hand off
 
