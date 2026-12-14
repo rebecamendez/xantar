@@ -51,4 +51,8 @@ sequenceDiagram
 
 ---
 
+<!-- What the AI review said, in these words, one of: "clean on the first round", "clean after 2 rounds, N findings fixed", "two cycles completed, final review on the PR is clean", "two cycles completed, open findings on the PR", "none". The log of the review says which. -->
+
+_🔍 AI review: clean on the first round_
+
 _🤖 AI assistance: provider/model and version, or "none"_
