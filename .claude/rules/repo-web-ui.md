@@ -37,3 +37,7 @@ The design system lives in Storybook: see [its welcome page](../../apps/web/src/
 ### Accessibility
 
 - [MUST] use semantic elements and labels: a field has a visible label, an error has `role="alert"`, a result has `role="status"`. { repo-web-ui.semantics }
+
+### Evidence
+
+- [MUST] give every PR that changes how the web looks or behaves for a person a video in its Evidence section, showing the change working: the one `EVIDENCE=1` records for a test is enough ([Evidence](../../apps/web/docs/architecture-testing.md#evidence)). Say in the Evidence what could not be checked. { repo-web-ui.video-evidence }

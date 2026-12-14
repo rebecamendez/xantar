@@ -20,9 +20,7 @@ Turn finished work into a pull request that follows this repo's conventions, whi
 
 ## 3. Checks
 
-Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and fix what fails.
-
-Then check that the branch has a review of its current commit: a report in `.tmp/reviews/<branch>-<round>.md` whose `Reviewed commit` is `git rev-parse --short HEAD`. If there is none, run [xan-review](../xan-review/SKILL.md) first. Never push a branch without one, unless the person says to skip the review: then the AI review line says `none`.
+Before pushing, check that the branch has a review of its current commit: a report in `.tmp/reviews/<branch>-<round>.md` whose `Reviewed commit` is `git rev-parse --short HEAD`. Its first layer already ran the checks in [CONTRIBUTING](../../../CONTRIBUTING.md), so they do not run again. If there is none, run [xan-review](../xan-review/SKILL.md) first. Never push a branch without one, unless the person says to skip the review: then run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md), fix what fails, and the AI review line says `none`. After the two rounds are used up, no new review runs locally: if the person asks for fixes after the second round, commit them and push without one, because the final review on the PR ([section 5](#5-send-it-only-when-asked)) covers them.
 
 ## 4. The pull request
 
@@ -34,7 +32,7 @@ Then check that the branch has a review of its current commit: a report in `.tmp
    - **On merge:** what changes at the functional level once it is live, as users or the system will notice it; "nothing visible" if there is no change.
    - **Warning:** look at the diff for env vars, migrations, breaking changes or an architecture change. Enable the `[!WARNING]` block only if there is something to do or know when it ships, and link the ADR when the architecture changed: it is what to read. Use a full URL on the PR branch, because the ADR may be new in this PR.
    - Keep the optional diagram or screenshot only when it helps.
-   - **How to test manually:** only what tests and CI do not cover. Run those checks with the user when you can, and record each with its evidence. Delete the section if everything is automated.
+   - **Evidence:** one line per check that tests and CI do not cover, with who does it, 🤖 Claude or 🧑 a person. Leave `⏳ pending` as the proof: [xan-follow-pr](../xan-follow-pr/SKILL.md) fills it in. Delete the section if everything is automated.
    - **AI review** (above the AI assistance line): read the log in `.tmp/builds/<branch>.md` and pick the sentence of the template that says what happened. Without a log, `none` if there was no review, or the result of the one report there is.
    - **AI assistance** (the last line, after a `---` separator): the model running this session and its version.
    - Delete the comments that are left.
@@ -48,7 +46,7 @@ Then check that the branch has a review of its current commit: a report in `.tmp
 The repo is public, so pushing and opening a PR are visible to everyone. Do both only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create the PR" means write the draft. `auto` ([xan-workflow](../xan-workflow/SKILL.md#3-auto-the-unattended-mode)) counts as saying so.
 
 1. Push the branch: `git push -u origin <branch>`.
-2. Open it from the draft: `sed '1,/^$/d' .tmp/prs/<branch>.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it, the work is still in progress, or the two rounds of the review were used up with findings open. There is no argument for it: the user just says so.
+2. Open it from the draft: `sed '1,/^$/d' .tmp/prs/<branch>.md | gh pr create --assignee @me --title "<title>" --label "<labels>" --body-file -`, taking the title and labels from the header lines and dropping the header with `sed`, as `--draft` if the user asks for it, the work is still in progress, the PR changes how the web looks (its video comes after, in [xan-follow-pr](../xan-follow-pr/SKILL.md)), or the two rounds of the review were used up with findings open. There is no argument for it: the user just says so.
 3. If the two rounds were used up, publish the final review on the PR as [xan-review](../xan-review/SKILL.md#9-publish-it-only-when-asked-pull-request-mode) says, with the reason `two cycles completed`: threads for the findings that remain, or a plain comment if it is clean. If it is clean, mark the PR ready (`gh pr ready`), remove the label and set the AI review line of the description to say the final review is clean (both with `gh pr edit`). Record `result` in the log.
 4. Do not add the PR to the Project: it shows on its ticket's card through `Closes #N`, and adding it would duplicate the card.
 5. Record the PR number in the log, and report the PR URL. The user squashes and merges once CI is green.

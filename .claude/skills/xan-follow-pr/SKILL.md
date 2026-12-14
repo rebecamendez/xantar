@@ -1,0 +1,55 @@
+---
+name: xan-follow-pr
+description: 'Use when a Xantar PR is open and has to get to the merge: proves it (the Evidence section, with a video if the web changes), checks the ticket''s acceptance criteria on the PR that closes it, marks it ready, handles a red CI and reviewer comments, and cleans up after the merge. Never merges. Trigger words: "follow the pr", "prove the pr", "mark ready", "evidence", "after the merge".'
+---
+
+# xan-follow-pr
+
+The `pr` phase of [xan-workflow](../xan-workflow/SKILL.md), after [xan-create-pr](../xan-create-pr/SKILL.md) opens the PR. It takes the PR to the merge. The person merges: this skill never does, and never turns on auto-merge unless asked for that PR ([repo-git](../../rules/repo-git.md)).
+
+## 1. Before you start
+
+1. Find the PR: `gh pr view --json number,title,body,isDraft,labels,headRefOid`. If there is none, open it first with `xan-create-pr`. The ticket is the number at the end of the title: `(refs #N)` or `(closes #N)`.
+2. Keep the draft in `.tmp/prs/<branch>.md` as the source of the description: change it there and send it with `sed '1,/^$/d' .tmp/prs/<branch>.md | gh pr edit <N> --body-file -`.
+3. By default stop after each step below and ask. With `auto` of [xan-workflow](../xan-workflow/SKILL.md#3-auto-the-unattended-mode), run steps 2 to 4 without stopping.
+
+## 2. Evidence
+
+The ticket holds the criteria and the PR holds the proof of each one: read the Evidence section of the description and, for each check, run it. With the person if it needs their eyes (🧑), or yourself if you can (🤖), and write the proof beside it: output, response or screenshot. Say what you could not check.
+
+If the PR changes how the web looks or behaves ([repo-web-ui.video-evidence](../../rules/repo-web-ui.md)), it needs a video of the change working:
+
+1. Open the PR as a draft first: the description editor needs the PR to exist.
+2. Record it: `EVIDENCE=1` records the test run ([Evidence](../../../apps/web/docs/architecture-testing.md#evidence)), or record the screen by hand if no test shows the change.
+3. Check that the recording shows no token or personal data: the repo is public.
+4. `gh` cannot upload attachments. Upload the file through the description editor of the PR in the browser, take the link GitHub gives it, and put it in the Evidence.
+
+Uploading is publishing on a public PR: do it when the person asks, or in `auto`.
+
+## 3. Criteria check, only on the PR that closes the ticket
+
+Only if the title ends in `(closes #N)`. Read the criteria (`gh issue view <N> --json body`) and add one last item to the Evidence, restoring the section from the template if it was deleted: each criterion marked ✅ met (with where its proof is), ❌ not met, or ⚠️ changed on the way.
+
+If any is ❌ or ⚠️, warn the person, add the label `needs-attention` and do not mark the PR ready. The person decides: fix the code, or change the criterion in the ticket. Never edit the ticket from here. Once it is settled, remove the label (`gh pr edit <N> --remove-label needs-attention`).
+
+## 4. Mark it ready
+
+When the Evidence is done, CI is green and no criterion is ❌ or ⚠️, run `gh pr ready`. A PR that is still a draft because the two rounds of the review were used up stays so until its final review is clean ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)) or the person says.
+
+## 5. CI and comments
+
+- **A red CI:** read it with `gh run view <id> --log-failed` and say whether it is the code or the runner (a package that did not download, a job that hung). Fix the code with a new commit. Rerun only what is not the code, and say so: `gh run rerun <id> --failed`.
+- **Reviewer comments:** read the threads (`gh pr view <N> --comments`) and fix only what the person says, each fix as its own commit. The person resolves the threads.
+
+## 6. After the merge
+
+The person squashes and merges. Then clean up, and list what you delete first:
+
+1. `git switch main && git pull --ff-only`, and delete the local branch of the PR.
+2. Delete the drafts of this work in `.tmp`: the ticket's in `.tmp/issues` and the PR's in `.tmp/prs`.
+3. Keep the build log in `.tmp/builds/<branch>.md` and the reports in `.tmp/reviews/<branch>-<round>.md` until the person says to delete them.
+4. If the title said `(closes #N)`, check that the ticket is closed.
+
+## 7. Hand off
+
+Done when the PR is merged, its CI is green and its threads are resolved. If the plan has more PRs, the next phase is `build`, from an updated `main`.

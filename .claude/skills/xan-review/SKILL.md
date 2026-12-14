@@ -1,7 +1,7 @@
 ---
 name: xan-review
 argument-hint: '[local|<pull request link>]'
-description: 'Use when a Xantar change is built and not pushed, or when given a pull request link: reviews it against the rules and ADRs of this repo and of ai-principles and checks that the docs stay true, and answers like a colleague, with a report file and a checklist of what was checked. Posts nothing. Trigger words: "review", "review this branch", "review this PR", "code review".'
+description: 'Use when a Xantar change is built and not pushed, or when given a pull request link: reviews it against the rules and ADRs of this repo and of ai-principles and checks that the docs stay true, and answers like a colleague, with a report file and a checklist of what was checked. Posts only when asked, or the final review of an unattended run. Trigger words: "review", "review this branch", "review this PR", "code review".'
 ---
 
 # xan-review
@@ -23,7 +23,7 @@ flowchart TD
 
 ## 1. Pick the mode
 
-- **Local** (no argument, or `local`): the current branch against `origin/main`, after a `git fetch`, so a stale local `main` does not add unrelated commits. Read the PR description draft in `.tmp/prs/<branch>.md` (the branch name with every `/` replaced by `-`). If there is none, write one first with [xan-create-pr](../xan-create-pr/SKILL.md), as a draft only (ask before overwriting): the review checks the change against what it says.
+- **Local** (no argument, or `local`): the current branch against `origin/main`, after a `git fetch`, so a stale local `main` does not add unrelated commits. Read the ticket (`gh issue view <N> --json title,body`), and the PR description draft in `.tmp/prs/<branch>.md` if there is one (the branch name with every `/` replaced by `-`): the review checks the change against what they say. The draft is written later, in the `pr` phase, so its absence is not a finding.
 - **Pull request** (a link): read it with `gh pr view <link> --json title,body,headRefName,isCrossRepository` and `gh pr diff <link>`, and fetch it with `git fetch origin pull/<N>/head`. Read the changed files with `git show FETCH_HEAD:<path>`: layer 3 needs no working copy. Layer 1 and the security review do, because they run on the checkout, so create the worktree for them.
   1. Start clean: `git worktree prune`, and remove `.tmp/reviews/worktree-<N>` if it is already there.
   2. Create it: `git worktree add .tmp/reviews/worktree-<N> FETCH_HEAD`, run `pnpm install --frozen-lockfile` inside it (a new worktree has no dependencies), and run the commands of layers 1 and 2 there. If the install fails, list layer 1 and the security review under "Not checked", not as findings.
@@ -84,7 +84,7 @@ For each one:
 
 - Note which rule or ADR each problem breaks, by its id: the severity is set in step 7.
 - A change that contradicts an accepted ADR is a finding: either the code or the ADR has to change.
-- Check the diff against the PR description: what, why and how match, the warning is there when there are env vars, migrations or an architecture change, and the ADR is linked.
+- Check the diff against the ticket and, if there is one, the PR description: what, why and how match, the warning is there when there are env vars, migrations or an architecture change, and the ADR is linked.
 
 ### Standards first, and skills in sync with them
 
@@ -250,7 +250,7 @@ The title carries the status as named in section 8 (ðŸŸ¡ Review and resolve, ðŸ”
 
 ## 10. Hand off
 
-The user decides which findings to fix. Fix only those, each as its own Conventional Commit. When the user is happy, the next phase is `pr`: [xan-create-pr](../xan-create-pr/SKILL.md).
+In the `build` loop, fix every blocking finding and warning, each as its own Conventional Commit, as [xan-workflow](../xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace) says. Outside the loop, and for suggestions, the user decides which to fix. When the user is happy, the next phase is `pr`: [xan-create-pr](../xan-create-pr/SKILL.md).
 
 ## 11. The build log
 

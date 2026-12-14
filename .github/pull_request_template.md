@@ -40,14 +40,14 @@ sequenceDiagram
 ```
 -->
 
-## 🧪 How to test manually
+## 🧪 Evidence
 
-<!-- Checks that do not live in the test suite or CI: what automated tests cannot prove, like a real request against the running app. They are manual, but Claude can assist you in running them. Record each one with its evidence: output, response or screenshot. Delete the section if everything is automated. -->
+<!-- The proof that this PR does what its ticket asks, beyond the tests and CI: what automated tests cannot prove, like a real request against the running app or the screen as a person sees it. The ticket holds the criteria and this section the proof of each one. Say who did each check, 🤖 Claude or 🧑 a person, and record it with its proof: output, response, screenshot or, if the web changes, a video. Say what could not be checked. Delete the section if everything is automated. -->
 
-1. _What was checked by hand and how_
-   ✅ _Evidence_
-2. _Another check_
-   ✅ _Evidence_
+1. 🤖 _What was checked and how_
+   ✅ _Proof_
+2. 🧑 _Another check_
+   ✅ _Proof_
 
 ---
 
