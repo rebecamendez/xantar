@@ -22,7 +22,7 @@ Turn finished work into a pull request that follows this repo's conventions, whi
 
 Before pushing, run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md) and fix what fails.
 
-Then check that the branch has a review of its current commit: a report in `.tmp/reviews/<branch>-<round>.md` whose `Reviewed commit` is `git rev-parse --short HEAD`. If there is none, run [xan-review](../xan-review/SKILL.md) first. Never push a branch without one, unless the person says to skip the review: then the AI review line says `none`.
+Then check that the branch has a review of its current commit: a report in `.tmp/reviews/<branch>-<round>.md` whose `Reviewed commit` is `git rev-parse --short HEAD`. If there is none, run [xan-review](../xan-review/SKILL.md) first. Never push a branch without one, unless the person says to skip the review: then the AI review line says `none`. After the two rounds are used up, no new review runs locally: if the person asks for fixes after the second round, commit them and push without one, because the final review on the PR ([section 5](#5-send-it-only-when-asked)) covers them.
 
 ## 4. The pull request
 
