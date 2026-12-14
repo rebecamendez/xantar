@@ -4,19 +4,18 @@ Two parts: [how we work](#-how-we-work), which is the workflow and the board, an
 
 ## 🧭 How we work
 
-### 🔁 Flow
+### 🔁 Flow: from the idea to production
 
 Each piece of work goes through the phases below. The AI does the work and you decide at fixed points. The skills in [.claude/skills](.claude/skills) walk through it: ask `xan-workflow` which phase comes next.
 
 ```mermaid
 flowchart LR
     idea([idea]) --> draft([draft]) --> discover --> ticket --> plan --> build --> pr --> done([merged])
-    parked([Ideas card]) -. when it becomes work .-> ticket
     classDef optional stroke-dasharray: 4 4
     class discover,plan optional
 ```
 
-The dashed phases are optional: `discover` is research before the ticket, and `plan` is how to build it, after. The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which. By default the AI stops at the manual steps. With `auto` it runs them unattended up to opening the PR: [what it covers](.claude/skills/xan-workflow/SKILL.md#3-auto-the-unattended-mode).
+A **draft** is work that is not ready yet: an idea parked on the Ideas card, or work already proposed and waiting in the Backlog ([Words](#-words)). The dashed phases are optional: `discover` is research before the ticket, and `plan` is how to build it, after. The phases, and the skill of each, are in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#1-the-phases). Some phases have no skill yet: it says which. By default the AI stops at the manual steps. With `auto` it runs them unattended up to opening the PR: [what it covers](.claude/skills/xan-workflow/SKILL.md#3-auto-the-unattended-mode).
 
 How `build` runs, with its loop of at most two rounds, is in [xan-workflow](.claude/skills/xan-workflow/SKILL.md#2-the-stages-of-build-and-the-pace). The `review` stage of `build` is the last look before yours: the checks run first, then the AI reviews the change against our rules and ADRs and checks that the docs stay true. How, and what it reports, is in [xan-review](.claude/skills/xan-review/SKILL.md).
 
