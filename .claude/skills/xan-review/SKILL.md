@@ -70,7 +70,7 @@ Run `pnpm lint` and `pnpm test` at the root (`pnpm test` needs Docker). A failur
 
 ## 5. Layer 2: Claude Code's review, code and security
 
-Run the `code-review` skill and the `security-review` skill on the diff, and give the security findings the most weight. Look at who may call what, what a response or an error reveals, what enters unchecked, secrets in the diff (the repo is public) and new dependencies. The rules about these live in layer 3; here you read the code for what no rule names. In local mode both run on the current branch. In pull request mode, give `code-review` the pull request link as its target, and run `security-review` inside the worktree, where the pull request is the checked-out code: on any other checkout it would review a different change.
+Run the `code-review` skill at `medium` effort and the `security-review` skill on the diff, and give the security findings the most weight. Look at who may call what, what a response or an error reveals, what enters unchecked, secrets in the diff (the repo is public) and new dependencies. The rules about these live in layer 3; here you read the code for what no rule names. In local mode both run on the current branch. In pull request mode, give `code-review` the pull request link as its target, and run `security-review` inside the worktree, where the pull request is the checked-out code: on any other checkout it would review a different change.
 
 ## 6. Layer 3: our review, principles and docs
 
@@ -194,7 +194,7 @@ Not checked: integration tests, no Docker.
 - Model: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort `medium`
 - Mode: local, commit `a1b2c3d`
 - Layer 1: `pnpm lint` ✅ 18 s, `pnpm test` skipped
-- Layer 2: security review ✅, code review ⚠️ 1 warning
+- Layer 2: code review at `medium` effort ⚠️ 1 warning, security review ✅
 - Layer 3: ❌ 1 blocking, ⚠️ 1 warning
 
 **Checklist: 14 reviewed, 9 do not apply**
