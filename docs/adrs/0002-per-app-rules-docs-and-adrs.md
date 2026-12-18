@@ -11,7 +11,7 @@ The global documentation rules expect `rules/`, the architecture docs and the AD
 
 Layer rules, docs and ADRs by scope:
 
-- **Root:** what is true for the whole repo. Git rules, the domain (the shared language of every app), the system view (C4), onboarding, and ADRs that affect every app.
+- **Root:** what is true for the whole repo. Git rules, the domain (the shared language of every app), the system view (C4), and ADRs that affect every app. The README says where each doc goes.
 - **Each app** (`apps/<app>/`): its own `README.md`, `AGENTS.md`, `CLAUDE.md`, `rules/` (with an app prefix, e.g. `api-`), and `docs/` with `architecture-code.md`, `architecture-testing.md` and its own `adrs/`, numbered independently.
 
 App rules win over root rules for files inside the app. When citing an ADR across scopes, use the path, not just the number: "API ADR 0002" and "root ADR 0002" are different decisions.
