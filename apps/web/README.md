@@ -54,8 +54,15 @@ pnpm readme:illustration  # redraws the README's hearth scene from its story (St
 > pnpm exec playwright install-deps chromium
 > ```
 
-## 🗺️ Where to find things
+## 📚 Documentation
 
-- Web docs: architecture, testing and ADRs, from [docs/index.md](docs/index.md).
-- The design system: [Storybook](http://localhost:6006) with `pnpm storybook`, and at `/storybook` of the built app. Every screen is built from it ([repo-web-ui.only-the-design-system](../../.claude/rules/repo-web-ui.md)), and how we design it is in [design-system.md](docs/design-system.md).
-- Web AI rules: the `repo-web-*` files in [.claude/rules](../../.claude/rules/index.md).
+Read in this order, after the [repo-wide docs](../../README.md#-documentation):
+
+1. [For backend developers](docs/context/for-backend-developers.md): the web's pieces compared with the API's. Skip it if you know React.
+2. [Architecture: Code](docs/architecture-code.md): how the code is organized and how to write more of it.
+3. [Architecture: Testing](docs/architecture-testing.md): what each test level proves and where those tests live.
+4. [Design system](docs/design-system.md): how we design, and where the design lives (Storybook is the source of truth).
+5. [ADRs](docs/adrs/index.md): the decisions behind all of the above.
+
+- Storybook: [localhost:6006](http://localhost:6006) with `pnpm storybook` (`pnpm ds`), and at `/storybook` of the built app.
+- AI rules for this app: the `repo-web-*` files in [.claude/rules](../../.claude/rules/index.md).

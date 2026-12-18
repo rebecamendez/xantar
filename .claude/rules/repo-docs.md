@@ -22,9 +22,9 @@ Builds on the global documentation rules, which set the skeleton and the writing
 
 ### Every doc
 
-- [MUST] keep each fact in one place and link to it from the others: the API's reading order in its docs index, versions in `package.json`, an app's commands in its README, the business in `docs/context/domain.md`. { repo-docs.single-source }
+- [MUST] keep each fact in one place and link to it from the others: the README is the front door (reading order and where each doc goes), versions in `package.json`, an app's commands in its app README, the business in `docs/context/domain.md`. { repo-docs.single-source }
 - [MUST] document only what exists or an ADR decided. Something still to decide stays out until it is decided. { repo-docs.no-speculation }
-- [MUST] update the docs in the same change as the code they describe: a new doc in its folder's `index.md`, a new part of the system in the README's parts table. New use cases follow `repo-api-architecture.use-case-folder`. { repo-docs.same-change }
+- [MUST] update the docs in the same change as the code they describe: a new doc registered in the README "Where each doc goes" section (or the app README "Documentation" section when app-specific), a new part of the system in the README's parts table. New use cases follow `repo-api-architecture.use-case-folder`. { repo-docs.same-change }
 
 ### What goes where
 
