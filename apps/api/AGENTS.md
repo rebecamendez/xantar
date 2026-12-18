@@ -4,7 +4,7 @@ The NestJS backend. Also follow the root [AGENTS.md](../../AGENTS.md).
 
 ## Read before changing code
 
-The `repo-api-*` rules in [.claude/rules](../../.claude/rules/index.md), and the API docs from [docs/index.md](docs/index.md).
+The `repo-api-*` rules in [.claude/rules](../../.claude/rules/index.md), and the API docs listed in the [API README](README.md#-documentation).
 
 ## Working agreements
 

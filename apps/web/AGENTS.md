@@ -4,7 +4,7 @@ The React + Vite frontend. Also follow the root [AGENTS.md](../../AGENTS.md).
 
 ## Read before changing code
 
-The `repo-web-*` rules in [.claude/rules](../../.claude/rules/index.md), and the web docs from [docs/index.md](docs/index.md).
+The `repo-web-*` rules in [.claude/rules](../../.claude/rules/index.md), and the web docs listed in the [web README](README.md#-documentation).
 
 ## Working agreements
 

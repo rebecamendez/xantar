@@ -54,7 +54,13 @@ pnpm db:reset            # drops everything, reapplies migrations and seeds
 
 The Postgres/Prisma schema, migrations, seed and CLI config live in `infrastructure/postgres/`: how they fit together and how to change the schema are in [Persistence](docs/architecture-code.md#persistence).
 
-## 🗺️ Where to find things
+## 📚 Documentation
 
-- API docs: architecture, ADRs and more, from [docs/index.md](docs/index.md).
-- API AI rules: the `repo-api-*` files in [.claude/rules](../../.claude/rules/index.md).
+Read in this order, after the [repo-wide docs](../../README.md#-documentation):
+
+1. [Architecture: Code](docs/architecture-code.md): how the code is organized and how to write more of it.
+2. [Architecture: Testing](docs/architecture-testing.md): what each test level proves and where those tests live.
+3. [Modules](docs/context/modules.md): what each domain module owns and what it lets others do.
+4. [ADRs](docs/adrs/index.md): the decisions behind all of the above.
+
+AI rules for this app: the `repo-api-*` files in [.claude/rules](../../.claude/rules/index.md).

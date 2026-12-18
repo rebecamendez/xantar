@@ -57,15 +57,48 @@ pnpm dev
 
 `curl localhost:3000/health` answers `{"status":"ok"}`, and the interactive API docs are at `localhost:3000/docs`. The web app is on `localhost:5173`. Each app runs its own commands from its folder: see the [API](apps/api/README.md) and [web](apps/web/README.md) READMEs.
 
-## 📖 Read in this order
+## 📚 Documentation
+
+Docs are layered: **repo-wide** at the root, **app-specific** inside each app (`apps/api`, `apps/web`). Each fact lives in one place; the rest link to it.
+
+### Read in this order
 
 1. [The domain](docs/context/domain.md): the business, its glossary (the ubiquitous language) and rules. **Start here.**
 2. [The system](docs/architecture-system.md): how the parts fit together, as a C4 diagram.
 3. [The rules](.claude/rules/index.md) and [how to contribute](CONTRIBUTING.md): what Claude and you must follow, the checks before pushing, and how the work is tracked on the public board.
 4. [Repo-wide decisions (ADRs)](docs/adrs/index.md): each with its trade-offs.
-5. **The docs of the part you work on**, inside its folder. Start at its README, which leads to the rest: [API](apps/api/README.md) or [Web app](apps/web/README.md).
+5. **The part you work on**: [API](apps/api/README.md#-documentation) or [Web app](apps/web/README.md#-documentation) (each README is the source of truth for its app docs).
 
-New to the team? [docs/onboarding.md](docs/onboarding.md) says who to ask. Every doc: [docs/index.md](docs/index.md).
+### Where each doc goes
+
+What belongs in each kind of doc is defined by the [repo-docs rule](.claude/rules/repo-docs.md). App-specific docs are listed in each app's README (single source).
+
+<pre>
+.
+├── <a href="README.md">README.md</a>                              # front door: what it is, setup, where to read next
+├── <a href="AGENTS.md">AGENTS.md</a>                              # agent entry point
+├── <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>                        # how we work and make a change
+├── <a href="SECURITY.md">SECURITY.md</a>                            # how to report vulnerabilities
+├── <a href=".claude/rules/index.md">.claude/rules/</a>                         # rules to follow when writing (index at the root)
+├── docs/
+│   ├── context/
+│   │   └── <a href="docs/context/domain.md">domain.md</a>                      # business: actors, glossary, rules
+│   ├── <a href="docs/architecture-system.md">architecture-system.md</a>             # system view (C4)
+│   ├── <a href="docs/architecture-diagrams/">architecture-diagrams/</a>             # C4 model source (LikeC4)
+│   ├── <a href="docs/adrs/index.md">adrs/</a>                              # repo-wide architecture decisions
+│   └── <a href="docs/assets/">assets/</a>                            # images used by docs
+└── apps/
+    ├── api/
+    │   ├── <a href="apps/api/README.md">README.md</a>                      # API front door + its docs: <a href="apps/api/README.md#-documentation">Documentation</a>
+    │   ├── <a href="apps/api/AGENTS.md">AGENTS.md</a>                      # API agent entry point
+    │   └── docs/                          # API docs (architecture, testing, context, adrs)
+    └── web/
+        ├── <a href="apps/web/README.md">README.md</a>                      # web front door + its docs: <a href="apps/web/README.md#-documentation">Documentation</a>
+        ├── <a href="apps/web/AGENTS.md">AGENTS.md</a>                      # web agent entry point
+        └── docs/                          # web docs (architecture, testing, context, adrs)
+</pre>
+
+New to the team? Read this README, then the docs in order above, then follow one "create reservation" request through the API. For anything else, ask Rebeca, the project owner.
 
 ## ☁️ Deployment
 
