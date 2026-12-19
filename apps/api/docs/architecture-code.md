@@ -345,8 +345,8 @@ export class RestaurantAccessPolicy {
 | Manager         | `memberships` with role `manager`       | role in that restaurant         | `staff`: only the role check differs |
 | Service account | API key                                 | `agent`, in every restaurant    | `service_account`                    |
 
-- `staff` and `manager` are per restaurant: the token lists one for each restaurant where the person works, and `roleIn` reads the one that matches the request. Anyone else with a token is a `customer` in every restaurant, so a new customer can book without a role there: the data check lets them book only for themselves.
-- A service account is an `agent` in every restaurant, and is not a `customer` because it acts for any customer.
+- `staff` and `manager` are per restaurant: `roleIn` reads the token's membership that matches the request. Anyone else with a token is a `customer` everywhere, so a new customer books without a role: the data check lets them book only for themselves.
+- A service account is an `agent` everywhere, not a `customer`, because it acts for any customer.
 - Today the only ability is `book`. Each new use case with a different audience adds its own (for example, marking a no-show is for staff and managers only), so the role check keeps answering "which role", and never "whose data".
 
 ## Errors
