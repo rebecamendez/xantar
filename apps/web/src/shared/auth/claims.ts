@@ -20,3 +20,11 @@ export function readClaims(token: string): Claims | null {
     return null;
   }
 }
+
+const STAFF_ROLES: ReadonlySet<string> = new Set(['staff', 'manager']);
+
+/** The restaurant the person works at: the preferred one if they work there, else the first they do. Null for a customer. */
+export function staffRestaurantId(claims: Claims, preferredId: string): string | null {
+  const works = claims.memberships.filter((membership) => STAFF_ROLES.has(membership.role));
+  return (works.find((membership) => membership.restaurantId === preferredId) ?? works[0])?.restaurantId ?? null;
+}
