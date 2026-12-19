@@ -13,6 +13,7 @@ docs:
   type: text/markdown
 extensions:
   bruno:
+    defaultEnvironment: local
     openapi:
       - sourceUrl: ../../openapi.yaml
         groupBy: tags
