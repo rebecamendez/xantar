@@ -92,11 +92,11 @@ describe('RestaurantsController over HTTP', () => {
 
     describe('when the input is invalid', () => {
       it('should list what is wrong (400 Bad Request)', async () => {
-        const response = await addShift({ weekday: 8, opensAt: '1pm', closesAt: '16:00' });
+        const response = await addShift({ weekday: 8, opensAt: '1pm', closesAt: '25:99' });
 
         expect(response.status).toBe(400);
         expect(await response.json()).toMatchObject({
-          errors: expect.arrayContaining(['opensAt: must be HH:mm']) as unknown,
+          errors: expect.arrayContaining(['opensAt: must be HH:mm', 'closesAt: must be HH:mm']) as unknown,
         });
       });
     });

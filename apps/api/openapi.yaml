@@ -6,12 +6,12 @@ components:
         closesAt:
           description: Local time, after it opens, the same day.
           example: "16:00"
-          pattern: ^\d{2}:\d{2}$
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
           type: string
         opensAt:
           description: Local time, in the restaurant's time zone.
           example: "13:00"
-          pattern: ^\d{2}:\d{2}$
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
           type: string
         weekday:
           description: "ISO 8601 weekday: 1 is Monday, 7 is Sunday."
