@@ -6,14 +6,14 @@ Restaurants lose money on two things: empty tables nobody could book, and booked
 
 ## Who is involved
 
-| Actor               | What they do                                                                      |
-| ------------------- | --------------------------------------------------------------------------------- |
-| **Customer**        | Checks availability, books, changes and cancels their own reservations.           |
-| **Staff**           | Works the floor: books for any customer, cancels any reservation, marks no-shows. |
-| **Manager**         | Everything staff does, plus managing shifts and tables.                           |
-| **Service account** | A machine client (MCP client, voice agent) acting on behalf of a customer.        |
+| Actor               | Role       | Where it applies   | What they do                                                                      |
+| ------------------- | ---------- | ------------------ | --------------------------------------------------------------------------------- |
+| **Customer**        | `customer` | Every restaurant   | Checks availability, books, changes and cancels their own reservations.           |
+| **Staff**           | `staff`    | Its own restaurant | Works the floor: books for any customer, cancels any reservation, marks no-shows. |
+| **Manager**         | `manager`  | Its own restaurant | Everything staff does, plus managing shifts and tables.                           |
+| **Service account** | `agent`    | Every restaurant   | A machine client (MCP client, voice agent) acting on behalf of a customer.        |
 
-Roles are per restaurant: the same person can be a manager in one restaurant and a customer in another.
+A person can be staff or manager in several restaurants, and a customer in all the others.
 
 ## Glossary
 

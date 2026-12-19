@@ -2,7 +2,6 @@ import type { CallToolResult } from '@modelcontextprotocol/client';
 import { describe, expect, it } from 'vitest';
 
 import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
-import { OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
 import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
 import { PrismaTableBuilder } from '#test/builders/prisma/table.builder.js';
@@ -143,16 +142,13 @@ describe('ReservationsTool over MCP', () => {
         });
       });
 
-      describe('when a user whose only role is in another restaurant books', () => {
-        it('should refuse it (tool error auth.forbidden)', async () => {
-          const outsider = userToken({
-            sub: 'user-outsider',
-            memberships: [{ restaurantId: OTHER_RESTAURANT_ID, role: 'customer' }],
-          });
+      describe('when a user with no customer record books', () => {
+        it('should refuse it (tool error reservation.not_yours)', async () => {
+          const outsider = userToken({ sub: 'user-outsider' });
 
           const result = await book(saturdayDinner, outsider);
 
-          expectToolError(result, 'auth.forbidden');
+          expectToolError(result, 'reservation.not_yours');
         });
       });
     });

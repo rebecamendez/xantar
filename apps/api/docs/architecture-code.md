@@ -261,28 +261,93 @@ flowchart LR
     data --> uc([use case])
 ```
 
-- **Authentication: who are you?** A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
-- **Authorization: may you do this?** Two steps, and either can answer 403:
-  1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
-  2. **Data check**, in the domain: `toActor(principal)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
+Both guards deny by default: a forgotten `@Can` closes an endpoint instead of opening it. The decorators come from the official NestJS packages `@nestjs/authentication` and `@nestjs/authorization`, and we wrote no guard of our own.
 
-Both guards deny by default: a forgotten `@Can` closes an endpoint instead of opening it.
+### Authentication: who are you?
 
-| Where                 | Authentication                                             | Authorization                                                                  |
-| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Global (`AuthModule`) | Every route needs a caller; both providers accepted        | Every route needs a `@Can`                                                     |
-| Controller/tool class | `@Authenticate({ providers: [...] })`, or `@Public()`      | A class `@Can` applies to every handler                                        |
-| Endpoint (method)     | `@Authenticate(...)` merges over the class, field by field | Method `@Can`s add to the class ones; `@Public()` or `@Can.Anyone()` lift them |
+A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key; each builds a `Principal`. If none recognizes it, or the route does not accept it: 401.
 
-Every controller and tool declares its providers at class level, even when they match the default, so it reads on its own: see the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
+```ts
+@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] }) // who may log in here; every class declares it
+@Controller('restaurants/:restaurantId/reservations')
+export class ReservationsController {
+  // @Authenticate on a method: merges over the class; machines only: { providers: [ServiceAccountKeyProvider] }
+  public async create(
+    @CurrentUser() principal: Principal, // who called; protects nothing
+  ) {}
+}
 
-To narrow one endpoint, decorate the method: `@Authenticate({ providers: [ServiceAccountKeyProvider] })` makes it machines only. A credential the route does not accept counts as none: 401.
+@Public() // no credentials: operational routes only
+@Controller('health')
+export class HealthController {}
+```
 
-**Environments and tenants:**
+The snippet follows the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
+
+**What each caller looks like.** A user brings a JWT signed by the identity provider. Its payload:
+
+```jsonc
+{
+  "sub": "user-1", // the user
+  "customerId": "customer-1", // their customer record; none means they cannot book for anyone
+  "memberships": [
+    { "restaurantId": "restaurant-1", "role": "manager" }, // manager in restaurant-1
+    { "restaurantId": "restaurant-2", "role": "staff" }, // staff in restaurant-2; any other restaurant: customer
+  ],
+}
+// becomes a user Principal: manager in restaurant-1, staff in restaurant-2, customer in any other restaurant
+```
+
+A service account brings an API key:
+
+```text
+xan_voice01_<secret>             # the key: given once to the client
+voice01:<hash>:voice-agent       # all the config keeps: never the secret
+# becomes a service account Principal: agent in every restaurant
+```
+
+**Environments:**
 
 - User tokens are checked for issuer and audience, so a token for another API or environment gets a 401.
 - API keys are per deployment (`SERVICE_ACCOUNT_KEYS`), so a key from another environment is unknown there: also 401.
-- Service accounts have no scopes or tenant yet: any of them may call every endpoint its controller accepts, for any restaurant. When one must be limited, the plan is scopes and restaurant ids per key, checked in the `@Can` policies.
+
+### Authorization: may you do this?
+
+Two steps, and either can answer 403:
+
+1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
+2. **Data check**, in the domain: `toActor(principal, restaurantId)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
+
+```ts
+@Controller('restaurants/:restaurantId/reservations')
+export class ReservationsController {
+  @Post()
+  @Can(RestaurantAccessPolicy, 'book', restaurantIdParam) // role check before the handler; several add up; none means denied
+  public async create(/* ... */) {}
+}
+
+Can.Anyone(); // any identified caller, no role check: the /mcp transport, whose tools declare their own @Can
+
+@Policy() // the class that holds the abilities
+export class RestaurantAccessPolicy {
+  public book(principal: Principal | null, restaurantId: string): boolean {
+    /* ... */
+  }
+}
+```
+
+**Roles:** who does what is business, so it lives in [the actors of the domain](../../../docs/context/domain.md#who-is-involved) and in the "Who" column of [modules](context/modules.md); this page does not repeat it. This is how each caller reaches the two checks:
+
+| Caller          | What proves it                          | Role check (`@Can`)             | Data check (`Actor`)                 |
+| --------------- | --------------------------------------- | ------------------------------- | ------------------------------------ |
+| Customer        | `customerId`, with no membership needed | `customer`, in every restaurant | `customer`, with their own id        |
+| Staff           | `memberships` with role `staff`         | role in that restaurant         | `staff`                              |
+| Manager         | `memberships` with role `manager`       | role in that restaurant         | `staff`: only the role check differs |
+| Service account | API key                                 | `agent`, in every restaurant    | `service_account`                    |
+
+- `staff` and `manager` are per restaurant: `roleIn` reads the token's membership that matches the request. Anyone else with a token is a `customer` everywhere, so a new customer books without a role: the data check lets them book only for themselves.
+- A service account is an `agent` everywhere, not a `customer`, because it acts for any customer.
+- Today the only ability is `book`. Each new use case with a different audience adds its own (for example, marking a no-show is for staff and managers only), so the role check keeps answering "which role", and never "whose data".
 
 ## Errors
 
