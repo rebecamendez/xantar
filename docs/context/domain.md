@@ -6,12 +6,12 @@ Restaurants lose money on two things: empty tables nobody could book, and booked
 
 ## Who is involved
 
-| Actor               | Role       | Where it applies   | What they do                                                                      |
-| ------------------- | ---------- | ------------------ | --------------------------------------------------------------------------------- |
-| **Customer**        | `customer` | Every restaurant   | Checks availability, books, changes and cancels their own reservations.           |
-| **Staff**           | `staff`    | Its own restaurant | Works the floor: books for any customer, cancels any reservation, marks no-shows. |
-| **Manager**         | `manager`  | Its own restaurant | Everything staff does, plus managing shifts and tables.                           |
-| **Service account** | `agent`    | Every restaurant   | A machine client (MCP client, voice agent) acting on behalf of a customer.        |
+| Actor               | Role       | Where it applies   | What they do                                                                                                   |
+| ------------------- | ---------- | ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| **Customer**        | `customer` | Every restaurant   | Checks availability, books, changes and cancels their own reservations.                                        |
+| **Staff**           | `staff`    | Its own restaurant | Works the floor: sees the day's reservations, books for any customer, cancels any reservation, marks no-shows. |
+| **Manager**         | `manager`  | Its own restaurant | Everything staff does, plus managing shifts and tables.                                                        |
+| **Service account** | `agent`    | Every restaurant   | A machine client (MCP client, voice agent) acting on behalf of a customer.                                     |
 
 A person can be staff or manager in several restaurants, and a customer in all the others.
 
@@ -80,6 +80,7 @@ Kept deliberately simple for this first iteration. Each one can be revisited. Wh
 - **Cancel.** Customers cancel only their own reservations, within the window. Staff, managers and service accounts can cancel any reservation at any time. Only an active reservation can be cancelled. Another customer's reservation is answered as "not found", the same as one that does not exist.
 - **Modify.** Time and party size can change, within the same 2-hour window. The table is reassigned with the same rules; if nothing fits, the reservation stays as it was.
 - **No-show.** Only staff and managers, only on a `confirmed` reservation, only after its start time. It increments the customer's no-show count.
+- **Day reservations.** Staff and managers see their restaurant's reservations of one day, by time, with each customer's name, phone and no-show count. The day is the restaurant's local day. Customers never see other people's reservations.
 - **No-show history.** Counts forever. No expiry yet.
 - **Customers.** A reservation is made for a customer who already exists. Registering a new customer while they book comes later.
 - **Customer contact.** Every customer has a phone: without it the restaurant cannot reach them, and a repeat no-show could come back as a "new" customer. Email is optional. A user account is optional too, so staff and service accounts can book for people who never signed up.
