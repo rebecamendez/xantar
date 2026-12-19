@@ -70,6 +70,7 @@ Say what you checked and what you could not run (for example, no Docker, or no b
 The second half of [the sync point](../../../apps/web/docs/design-system.md#the-sync-point). The sketch and the web must say the same thing before the PR:
 
 - Compare each screen with its sketch at phone, tablet and desktop width, and each new piece with its story in Storybook.
+- If the ticket changes a token or a `shared/ui` piece, also check the identity boards of the document against the code.
 - Each difference is a decision for the person: fix the code, or update the sketch to match it. Never leave one open.
 - Once they match, mark the sketch `Built ·` in the design document, and say in the PR's Evidence that you did, and which differences you settled.
 

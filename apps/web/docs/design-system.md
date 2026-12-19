@@ -27,12 +27,14 @@ flowchart LR
 
 ## The sync point
 
-The document lives outside the repo, so nothing but us notices when it and the web drift apart. Every ticket that changes how the web looks or behaves checks it twice, in [xan-build-web-ui](../../../.claude/skills/xan-build-web-ui/SKILL.md):
+The document lives outside the repo, so nothing but us notices when it and the web drift apart. A ticket that changes how the web looks or behaves checks it before and after building, in [xan-build-web-ui](../../../.claude/skills/xan-build-web-ui/SKILL.md), and now and then the whole document is audited:
 
-| When                      | Check                                                                                                                                           | If it fails                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Before the first line     | The screen has a sketch marked `Approved ·`, with every state the ticket needs, and it already shows what the ticket changes                    | Stop. Sketch it, or bring it up to date, and get it approved before building      |
-| Before the PR, after code | The built screen matches the sketch at phone, tablet and desktop width, and each new piece is in Storybook. The sketch is then marked `Built ·` | Fix the code or the sketch, whichever is wrong, in the same PR, and say which one |
+| When                             | Check                                                                                                                                           | If it fails                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Before the first line            | The screen has a sketch marked `Approved ·`, with every state the ticket needs, and it already shows what the ticket changes                    | Stop. Sketch it, or bring it up to date, and get it approved before building      |
+| Before the PR, after code        | The built screen matches the sketch at phone, tablet and desktop width, and each new piece is in Storybook. The sketch is then marked `Built ·` | Fix the code or the sketch, whichever is wrong, in the same PR, and say which one |
+| Tokens or `shared/ui` change     | The identity boards (color, type, logo, illustration, motion) still say what [theme.css](../src/shared/ui/theme.css) and Storybook say          | Update the board in the same PR                                                   |
+| Every few tickets, or on request | Each `Built ·` sketch against the running web, and the identity boards against the code: a full audit of the document                           | List the differences, then settle each one as above                               |
 
 A difference found while building is a decision, not a detail: if the code is the better answer, the sketch is updated to match it before it is marked `Built ·`, so the document never describes a screen that does not exist.
 
