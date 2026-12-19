@@ -17,12 +17,10 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     super({ adapter: new PrismaPg({ connectionString: config.databaseUrl }) });
   }
 
-  /** The open transaction, or this client when there is none. */
   public get client(): Prisma.TransactionClient {
     return this.transaction.getStore() ?? this.self;
   }
 
-  /** Writes made through `client` while `work` runs are one transaction. A nested call joins it. */
   public runInTransaction<T>(work: () => Promise<T>): Promise<T> {
     if (this.transaction.getStore()) return work();
     return this.$transaction((transaction) => this.transaction.run(transaction, work));
