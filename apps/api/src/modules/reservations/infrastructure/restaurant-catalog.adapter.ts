@@ -17,6 +17,7 @@ export class RestaurantCatalogAdapter extends RestaurantCatalogPort {
 
     return {
       id: restaurant.id,
+      name: restaurant.name,
       timeZone: restaurant.timeZone,
       reservationDurationMinutes: restaurant.reservationDurationMinutes,
       slotIntervalMinutes: restaurant.slotIntervalMinutes,

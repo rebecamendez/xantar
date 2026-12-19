@@ -10,6 +10,7 @@ export const madridShifts: ShiftWindow[] = CASA_XANTAR_SHIFT_TIMES.map((shift) =
 export function bookableRestaurant(overrides: Partial<BookableRestaurant> = {}): BookableRestaurant {
   return {
     id: CASA_XANTAR.id,
+    name: CASA_XANTAR.name,
     timeZone: CASA_XANTAR.timeZone,
     reservationDurationMinutes: CASA_XANTAR.reservationDurationMinutes,
     slotIntervalMinutes: CASA_XANTAR.slotIntervalMinutes,

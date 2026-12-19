@@ -132,6 +132,68 @@ components:
       required:
         - status
       type: object
+    ListMyReservationsResponse:
+      additionalProperties: false
+      properties:
+        reservations:
+          description: The earliest first.
+          items:
+            $ref: "#/components/schemas/MyReservation"
+          type: array
+      required:
+        - reservations
+      type: object
+    MyReservation:
+      additionalProperties: false
+      properties:
+        date:
+          description: In the restaurant time zone.
+          format: date
+          type: string
+        id:
+          format: uuid
+          type: string
+        partySize:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        restaurantId:
+          format: uuid
+          type: string
+        restaurantName:
+          example: Casa Xantar
+          type: string
+        status:
+          enum:
+            - pending
+            - confirmed
+            - cancelled
+            - no_show
+          type: string
+        tableCode:
+          example: T1
+          type: string
+        time:
+          description: In the restaurant time zone.
+          example: "21:00"
+          type: string
+        zone:
+          enum:
+            - dining_room
+            - terrace
+            - bar
+          type: string
+      required:
+        - id
+        - restaurantId
+        - restaurantName
+        - date
+        - time
+        - partySize
+        - status
+        - tableCode
+        - zone
+      type: object
     ProblemDetailsResponse:
       properties:
         code:
@@ -186,6 +248,36 @@ paths:
       summary: Health check
       tags:
         - health
+  /reservations:
+    get:
+      operationId: listMyReservations
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListMyReservationsResponse"
+          description: Their own reservations, in every restaurant.
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+      security:
+        - bearer: []
+      summary: List the customer's reservations
+      tags:
+        - reservations
   /restaurants/{restaurantId}/availability:
     get:
       operationId: checkAvailability

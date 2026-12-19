@@ -24,6 +24,7 @@ export interface ShiftWindow {
 
 export interface BookableRestaurant {
   readonly id: string;
+  readonly name: string;
   /** IANA time zone, e.g. Europe/Madrid. */
   readonly timeZone: string;
   readonly reservationDurationMinutes: number;
