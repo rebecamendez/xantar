@@ -46,3 +46,39 @@ export class ShiftNotFoundError extends DomainError {
     super(`Shift ${shiftId} does not exist in this restaurant.`);
   }
 }
+
+export class TableNotFoundError extends DomainError {
+  public readonly kind = 'not_found';
+  public readonly code = 'table.not_found';
+
+  constructor(tableId: string) {
+    super(`Table ${tableId} does not exist in this restaurant.`);
+  }
+}
+
+export class TableCodeTakenError extends DomainError {
+  public readonly kind = 'conflict';
+  public readonly code = 'table.code_taken';
+
+  constructor(tableCode: string) {
+    super(`This restaurant already has a table with the code ${tableCode}.`);
+  }
+}
+
+export class TableInUseError extends DomainError {
+  public readonly kind = 'conflict';
+  public readonly code = 'table.has_upcoming_reservations';
+
+  constructor() {
+    super('The table has reservations to come: cancel or move them first.');
+  }
+}
+
+export class TableTooSmallError extends DomainError {
+  public readonly kind = 'conflict';
+  public readonly code = 'table.too_small_for_reservations';
+
+  constructor(largestPartySize: number) {
+    super(`The table has a reservation for ${String(largestPartySize)} people to come.`);
+  }
+}
