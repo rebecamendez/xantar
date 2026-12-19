@@ -288,20 +288,27 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
 
 **What each caller looks like.** A user brings a JWT signed by the identity provider. Its payload:
 
-```json
+```jsonc
 {
-  "sub": "u-17",
-  "customerId": "c-4",
+  "sub": "u-17", // the user
+  "customerId": "c-4", // their customer record; none means they cannot book for anyone
   "memberships": [
-    { "restaurantId": "r-1", "role": "manager" },
-    { "restaurantId": "r-2", "role": "staff" }
-  ]
+    { "restaurantId": "r-1", "role": "manager" }, // manager in r-1
+    { "restaurantId": "r-2", "role": "staff" }, // staff in r-2; any other restaurant: customer
+  ],
 }
 ```
 
 It becomes `Principal { kind: 'user', userId: 'u-17', customerId: 'c-4', memberships }`, and `roleIn` gives `manager` in `r-1`, `staff` in `r-2` and `customer` in any other restaurant.
 
-A service account brings an API key, given once to the client: `xan_<id>_<secret>`. The config keeps only `<id>:<hash>:<name>`. It becomes `Principal { kind: 'service_account', serviceAccountId, name }`, and `roleIn` gives `agent` in every restaurant.
+A service account brings an API key:
+
+```text
+xan_<id>_<secret>   # the key: given once to the client
+<id>:<hash>:<name>  # all the config keeps: never the secret
+```
+
+It becomes `Principal { kind: 'service_account', serviceAccountId, name }`, and `roleIn` gives `agent` in every restaurant.
 
 **Environments:**
 
