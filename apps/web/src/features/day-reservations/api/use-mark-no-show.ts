@@ -8,9 +8,9 @@ import type { ApiError } from '@/shared/api/problem';
 
 interface MarkNoShow {
   readonly mark: (reservationId: string) => void;
-  readonly pendingId: string | undefined;
+  readonly pendingId: string | null;
   readonly error: ApiError | null;
-  readonly errorId: string | undefined;
+  readonly errorId: string | null;
 }
 
 export function useMarkReservationNoShow(restaurantId: string): MarkNoShow {
@@ -25,8 +25,8 @@ export function useMarkReservationNoShow(restaurantId: string): MarkNoShow {
     mark: (reservationId) => {
       mutation.mutate({ restaurantId, reservationId });
     },
-    pendingId: mutation.isPending ? mutation.variables.reservationId : undefined,
+    pendingId: mutation.isPending ? mutation.variables.reservationId : null,
     error: mutation.error,
-    errorId: mutation.error ? mutation.variables.reservationId : undefined,
+    errorId: mutation.error ? mutation.variables.reservationId : null,
   };
 }
