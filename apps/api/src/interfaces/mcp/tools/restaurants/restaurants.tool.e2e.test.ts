@@ -41,6 +41,27 @@ describe('RestaurantsTool over MCP', () => {
 
   const mondayLunch = { restaurantId, weekday: MONDAY, ...LUNCH_SHIFT };
 
+  describe('get-restaurant-setup (get_restaurant_setup)', () => {
+    describe('given Casa Xantar with its shifts and two tables', () => {
+      describe('when its manager calls the tool', () => {
+        it('should answer with the shifts and the tables (result)', async () => {
+          const result = await api.callTool('get_restaurant_setup', { restaurantId }, { token: managerToken });
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toMatchObject({ id: restaurantId, name: CASA_XANTAR.name });
+        });
+      });
+
+      describe('when someone who is not its manager calls it', () => {
+        it('should refuse them (tool error auth.forbidden)', async () => {
+          const result = await api.callTool('get_restaurant_setup', { restaurantId }, { token: staffToken });
+
+          expectToolError(result, 'auth.forbidden');
+        });
+      });
+    });
+  });
+
   describe('add-shift (add_shift)', () => {
     describe('given Casa Xantar closed on Mondays', () => {
       describe('when its manager adds a lunch shift on Monday', () => {

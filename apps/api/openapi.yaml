@@ -272,6 +272,71 @@ components:
         - customerPhone
         - customerNoShowCount
       type: object
+    GetRestaurantSetupResponse:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        shifts:
+          items:
+            additionalProperties: false
+            properties:
+              closesAt:
+                type: string
+              id:
+                format: uuid
+                type: string
+              opensAt:
+                type: string
+              weekday:
+                maximum: 7
+                minimum: 1
+                type: integer
+            required:
+              - id
+              - weekday
+              - opensAt
+              - closesAt
+            type: object
+          type: array
+        tables:
+          items:
+            additionalProperties: false
+            properties:
+              capacity:
+                maximum: 9007199254740991
+                minimum: 1
+                type: integer
+              code:
+                type: string
+              id:
+                format: uuid
+                type: string
+              zone:
+                enum:
+                  - dining_room
+                  - terrace
+                  - bar
+                type: string
+            required:
+              - id
+              - code
+              - capacity
+              - zone
+            type: object
+          type: array
+        timeZone:
+          type: string
+      required:
+        - id
+        - name
+        - timeZone
+        - shifts
+        - tables
+      type: object
     HealthResponse:
       additionalProperties: false
       properties:
@@ -645,6 +710,55 @@ paths:
       summary: List the customer's reservations
       tags:
         - reservations
+  /restaurants/{restaurantId}:
+    get:
+      operationId: getRestaurantSetup
+      parameters:
+        - in: path
+          name: restaurantId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000001
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetRestaurantSetupResponse"
+          description: The restaurant with its shifts and tables.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Something referenced does not exist.
+      security:
+        - bearer: []
+      summary: Read a restaurant's shifts and tables
+      tags:
+        - restaurants
   /restaurants/{restaurantId}/availability:
     get:
       operationId: checkAvailability
