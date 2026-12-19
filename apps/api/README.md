@@ -29,13 +29,23 @@ curl -X POST localhost:3000/restaurants/01900000-0000-7000-8000-000000000001/res
   -w '\n'
 ```
 
-Prefer a client? Import [openapi.yaml](openapi.yaml) into [Bruno](https://www.usebruno.com) or Postman and use a `dev:token` as the bearer token.
+Prefer a client? Use [Bruno](#-try-it-in-bruno), or import [openapi.yaml](openapi.yaml) into Postman with a `dev:token` as the bearer token.
 
 🤖 Or let an AI book it: the MCP server lives at `/mcp`. Hook it to Claude Code with a token, then ask it for a table:
 
 ```bash
 claude mcp add --transport http --header "Authorization: Bearer $(pnpm --silent dev:token)" xantar http://localhost:3000/mcp
 ```
+
+### 🐶 Try it in Bruno
+
+[bruno](bruno) holds a [Bruno](https://www.usebruno.com) collection linked to `openapi.yaml`.
+
+1. `pnpm dev:bruno` copies it to `.tmp/bruno`, which git ignores, signed in as Ana with the same token as `dev:token`.
+2. In Bruno, open `apps/api/.tmp/bruno` and pick the `local` environment.
+3. Sync it with the OpenAPI spec to get the requests. Sync again after a new endpoint.
+
+Everything you change there stays on your machine. The API refuses tokens older than 8 hours: run `pnpm dev:bruno` again, which keeps your requests.
 
 ## 🛠️ Commands
 
@@ -46,6 +56,7 @@ pnpm lint                # formatting, ESLint, architecture rules, types and the
 pnpm test                # every test level (test:unit, test:integration, test:e2e)
 pnpm arch:fitness        # the architecture rules and the fitness functions, in one go
 pnpm dev:token           # a user JWT: --sub, --customer, --restaurant, --role
+pnpm dev:bruno           # the Bruno collection in .tmp/bruno, with a fresh token
 pnpm dev:new-endpoint    # what the xan-build-api-endpoint skill runs: --module, --name, --kind, --channels
 pnpm openapi:export      # regenerates openapi.yaml from the code (commit it)
 pnpm db:migration:new    # a migration from schema changes, without applying it
