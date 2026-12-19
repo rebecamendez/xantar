@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { Clock } from '../../../../shared/domain/clock.js';
-import { DebugLogger } from '../../../../shared/domain/debug-logger.js';
 import { DomainError } from '../../../../shared/domain/domain-error.js';
 import { toRestaurantTime } from '../../domain/bookable-restaurant.js';
 import { assertWithinOpenShift } from '../../domain/policies/open-shift.policy.js';
@@ -29,7 +28,6 @@ export class CheckAvailabilityUseCase {
     private readonly reservations: ReservationRepository,
     private readonly restaurants: RestaurantCatalogPort,
     private readonly clock: Clock,
-    private readonly log: DebugLogger,
   ) {}
 
   public async execute(query: CheckAvailabilityQuery): Promise<CheckAvailabilityResult> {
@@ -54,7 +52,6 @@ export class CheckAvailabilityUseCase {
       });
     } catch (error) {
       if (error instanceof DomainError && isUnavailableReason(error.code)) {
-        this.log.debug('No table available', { unavailableReason: error.code });
         return { available: false, reason: error.code };
       }
       throw error;

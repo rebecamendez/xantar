@@ -6,7 +6,6 @@ import { bookableRestaurant } from '#test/fixtures/bookable-restaurant.fixture.j
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER, XOAN } from '#test/fixtures/casa-xantar.js';
 
 import type { Clock } from '../../../../shared/domain/clock.js';
-import type { DebugLogger } from '../../../../shared/domain/debug-logger.js';
 import type { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
 import type { RestaurantCatalogPort } from '../../domain/ports/restaurant-catalog.port.js';
 import {
@@ -39,11 +38,10 @@ describe('check-availability', { tags: ['acceptance'] }, () => {
   const reservations = mock<ReservationRepository>();
   const restaurants = mock<RestaurantCatalogPort>();
   const clock = mock<Clock>();
-  const log = mock<DebugLogger>();
-  const useCase = new CheckAvailabilityUseCase(reservations, restaurants, clock, log);
+  const useCase = new CheckAvailabilityUseCase(reservations, restaurants, clock);
 
   beforeEach(() => {
-    [reservations, restaurants, clock, log].forEach((port) => {
+    [reservations, restaurants, clock].forEach((port) => {
       mockReset(port);
     });
     clock.now.mockReturnValue(Temporal.Instant.from('2026-12-01T10:00:00Z'));
