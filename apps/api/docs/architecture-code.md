@@ -365,6 +365,7 @@ Domain errors are typed, and each channel translates them: HTTP into `applicatio
 | `forbidden`         | 403         | `reservation.not_yours`            |
 | `rule_violation`    | 422         | `reservation.outside_open_shift`   |
 | `conflict`          | 409         | `reservation.no_table_available`   |
+| `invalid_input`     | 400         | `pagination.invalid_cursor`        |
 
 Every refusal carries a stable `code`, and `type` is `urn:xantar:problem:<code>`. Clients branch on `code`, never on `detail`. Auth refusals use our own codes, `auth.unauthenticated` (401) and `auth.forbidden` (403), set in `ProblemDetailsFilter`, and in `ToolErrorFilter` over MCP. A tool error is a JSON text `{ code, message }`, so the model reads why and can tell the customer; invalid input is refused by the SDK before the tool runs.
 

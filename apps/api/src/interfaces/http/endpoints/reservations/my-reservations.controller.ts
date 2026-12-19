@@ -1,6 +1,6 @@
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import { Controller, Get, HttpStatus } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import type { Principal } from '#interfaces/auth/authentication/principal.js';
@@ -10,6 +10,7 @@ import { ApiProblemResponses } from '#interfaces/http/errors/problem-responses.d
 import { ApiSuccessResponse } from '#interfaces/http/responses/success-response.decorator.js';
 import { ListMyReservationsUseCase } from '#modules/reservations/application/list-my-reservations/list-my-reservations.use-case.js';
 
+import { type ListMyReservationsRequest, listMyReservationsRequest } from './dtos/list-my-reservations.request.js';
 import {
   type ListMyReservationsResponse,
   listMyReservationsResponse,
@@ -26,11 +27,23 @@ export class MyReservationsController {
   @Get()
   @Can(MyReservationsPolicy, 'list')
   @ApiOperation({ operationId: 'listMyReservations', summary: "List the customer's reservations" })
-  @ApiSuccessResponse(HttpStatus.OK, listMyReservationsResponse, 'Their own reservations, in every restaurant.')
-  @ApiProblemResponses(401, 403)
-  public async list(@CurrentUser() principal: Principal): Promise<ListMyReservationsResponse> {
+  @ApiSuccessResponse(
+    HttpStatus.OK,
+    listMyReservationsResponse,
+    'A page of their own reservations, in every restaurant.',
+  )
+  @ApiProblemResponses(400, 401, 403)
+  public async list(
+    @CurrentUser() principal: Principal,
+    @Query({ schema: listMyReservationsRequest }) request: ListMyReservationsRequest,
+  ): Promise<ListMyReservationsResponse> {
     const customerId = principal.kind === 'user' ? (principal.customerId ?? '') : '';
-    const result = await this.listMyReservations.execute({ customerId });
+    const result = await this.listMyReservations.execute({
+      customerId,
+      when: request.when,
+      limit: request.limit,
+      cursor: request.cursor ?? null,
+    });
     return toResponse(result);
   }
 }

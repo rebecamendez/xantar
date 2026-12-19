@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import { ReservationRepository } from '#modules/reservations/domain/ports/reservation-repository.port.js';
+import {
+  type CustomerReservationsPageQuery,
+  ReservationRepository,
+} from '#modules/reservations/domain/ports/reservation-repository.port.js';
 import { SlotAlreadyTakenError } from '#modules/reservations/domain/reservation.errors.js';
 import { ACTIVE_STATUSES, Reservation } from '#modules/reservations/domain/reservation.js';
 import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
 import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
-import type { Reservation as ReservationRow } from '#shared/infrastructure/postgres/generated/client.js';
+import type { Page } from '#shared/domain/page.js';
+import type { Prisma, Reservation as ReservationRow } from '#shared/infrastructure/postgres/generated/client.js';
 import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { isConstraintViolation, toDate, toInstant } from '#shared/infrastructure/postgres/prisma-mapping.js';
 
@@ -46,9 +50,31 @@ export class PrismaReservationRepository extends ReservationRepository {
     return rows.map((row) => this.toDomain(row));
   }
 
-  public async findByCustomer(customerId: string): Promise<Reservation[]> {
-    const rows = await this.prisma.reservation.findMany({ where: { customerId }, orderBy: { startsAt: 'asc' } });
-    return rows.map((row) => this.toDomain(row));
+  public async findPageByCustomer(
+    customerId: string,
+    { when, now, limit, after }: CustomerReservationsPageQuery,
+  ): Promise<Page<Reservation>> {
+    const upcoming = when === 'upcoming';
+    const direction = upcoming ? 'asc' : 'desc';
+    const beyond = upcoming ? 'gt' : 'lt';
+    const filters: Prisma.ReservationWhereInput[] = [
+      { customerId, startsAt: upcoming ? { gte: toDate(now) } : { lt: toDate(now) } },
+    ];
+    if (after) {
+      const start = toDate(after.start);
+      filters.push({ OR: [{ startsAt: { [beyond]: start } }, { startsAt: start, id: { [beyond]: after.id } }] });
+    }
+    // One row more than asked says whether there is a next page.
+    const rows = await this.prisma.reservation.findMany({
+      where: { AND: filters },
+      orderBy: [{ startsAt: direction }, { id: direction }],
+      take: limit + 1,
+    });
+    const last = rows[limit - 1];
+    return {
+      items: rows.slice(0, limit).map((row) => this.toDomain(row)),
+      next: rows.length > limit && last ? { start: toInstant(last.startsAt), id: last.id } : null,
+    };
   }
 
   public async findActiveOverlapping(restaurantId: string, slot: TimeSlot): Promise<Reservation[]> {

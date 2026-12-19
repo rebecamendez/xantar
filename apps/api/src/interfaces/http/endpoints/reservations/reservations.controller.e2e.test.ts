@@ -609,6 +609,55 @@ describe('ReservationsController over HTTP', () => {
       });
     });
 
+    describe('given a customer with several upcoming reservations', () => {
+      describe('when they ask for pages of one', () => {
+        it('should answer one at a time, each with the cursor of the next (200 OK)', async () => {
+          const first = await api.request('GET', '/reservations?limit=1', { token: anaToken });
+          const firstBody = (await first.json()) as { reservations: { id: string }[]; nextCursor: string | null };
+          const second = await api.request(
+            'GET',
+            `/reservations?limit=1&cursor=${encodeURIComponent(firstBody.nextCursor ?? '')}`,
+            { token: anaToken },
+          );
+          const secondBody = (await second.json()) as { reservations: { id: string }[]; nextCursor: string | null };
+
+          expect(first.status).toBe(200);
+          expect(firstBody.reservations).toHaveLength(1);
+          expect(firstBody.nextCursor).toStrictEqual(expect.any(String));
+          expect(second.status).toBe(200);
+          expect(secondBody.reservations).toHaveLength(1);
+          expect(secondBody.reservations[0]?.id).not.toBe(firstBody.reservations[0]?.id);
+        });
+      });
+
+      describe('when they ask for the past ones', () => {
+        it('should answer only reservations before now (200 OK)', async () => {
+          const response = await api.request('GET', '/reservations?when=past', { token: anaToken });
+
+          const body = (await response.json()) as { reservations: { date: string; time: string }[] };
+          expect(response.status).toBe(200);
+          expect(body.reservations.length).toBeGreaterThan(0);
+          expect(body.reservations.every(({ date, time }) => `${date}T${time}` < '2026-12-01T11:00')).toBe(true);
+        });
+      });
+
+      describe('when they send a cursor that is not one', () => {
+        it('should refuse it (400 Bad Request, pagination.invalid_cursor)', async () => {
+          const response = await api.request('GET', '/reservations?cursor=not-a-cursor', { token: anaToken });
+
+          await expectProblem(response, 400, 'pagination.invalid_cursor');
+        });
+      });
+
+      describe.each(['limit=0', 'limit=51', 'when=sometimes'])('when they ask for %s', (query) => {
+        it('should refuse it (400 Bad Request)', async () => {
+          const response = await api.request('GET', `/reservations?${query}`, { token: anaToken });
+
+          expect(response.status).toBe(400);
+        });
+      });
+    });
+
     describe('given a user without a customer record', () => {
       describe('when they list reservations', () => {
         it('should refuse them (403 Forbidden)', async () => {

@@ -1,5 +1,17 @@
+import type { Page, PageCursor } from '#shared/domain/page.js';
+
 import type { Reservation } from '../reservation.js';
 import type { TimeSlot } from '../value-objects/time-slot.js';
+
+export const RESERVATION_TIMINGS = ['upcoming', 'past'] as const;
+export type ReservationTiming = (typeof RESERVATION_TIMINGS)[number];
+
+export interface CustomerReservationsPageQuery {
+  readonly when: ReservationTiming;
+  readonly now: Temporal.Instant;
+  readonly limit: number;
+  readonly after: PageCursor | null;
+}
 
 export abstract class ReservationRepository {
   /** A reservation of the restaurant, in any status. */
@@ -15,8 +27,11 @@ export abstract class ReservationRepository {
     to: Temporal.Instant,
   ): Promise<Reservation[]>;
 
-  /** Every reservation of the customer, in any restaurant and status, the earliest first. */
-  public abstract findByCustomer(customerId: string): Promise<Reservation[]>;
+  /** A page of the customer's reservations, in any restaurant and status: upcoming ones (from `now`) soonest first, past ones most recent first. */
+  public abstract findPageByCustomer(
+    customerId: string,
+    query: CustomerReservationsPageQuery,
+  ): Promise<Page<Reservation>>;
 
   /** Active (pending or confirmed) reservations of the restaurant whose slot overlaps `slot`. */
   public abstract findActiveOverlapping(restaurantId: string, slot: TimeSlot): Promise<Reservation[]>;
