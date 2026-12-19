@@ -4,7 +4,9 @@ import type { BookableRestaurant } from '#modules/reservations/domain/bookable-r
 import { ReservationRepository } from '#modules/reservations/domain/ports/reservation-repository.port.js';
 import { RestaurantCatalogPort } from '#modules/reservations/domain/ports/restaurant-catalog.port.js';
 import type { Reservation } from '#modules/reservations/domain/reservation.js';
+import { Clock } from '#shared/domain/clock.js';
 import { toLocal } from '#shared/domain/local-date-time.js';
+import { decodeCursor, encodeCursor } from '#shared/domain/page.js';
 
 import type { ListMyReservationsQuery, ListMyReservationsResult, MyReservation } from './list-my-reservations.query.js';
 
@@ -13,10 +15,17 @@ export class ListMyReservationsUseCase {
   constructor(
     private readonly reservations: ReservationRepository,
     private readonly catalog: RestaurantCatalogPort,
+    private readonly clock: Clock,
   ) {}
 
   public async execute(query: ListMyReservationsQuery): Promise<ListMyReservationsResult> {
-    const mine = await this.reservations.findByCustomer(query.customerId);
+    const page = await this.reservations.findPageByCustomer(query.customerId, {
+      when: query.when,
+      now: this.clock.now(),
+      limit: query.limit,
+      after: query.cursor === null ? null : decodeCursor(query.cursor),
+    });
+    const mine = page.items;
     const restaurantIds = [...new Set(mine.map((reservation) => reservation.restaurantId))];
     const found = await Promise.all(restaurantIds.map((id) => this.catalog.findBookableRestaurant(id)));
     const restaurants = new Map(
@@ -29,7 +38,7 @@ export class ListMyReservationsUseCase {
       if (!restaurant || !table) return [];
       return [toItem(reservation, restaurant, table)];
     });
-    return { reservations: items };
+    return { reservations: items, nextCursor: page.next && encodeCursor(page.next) };
   }
 }
 

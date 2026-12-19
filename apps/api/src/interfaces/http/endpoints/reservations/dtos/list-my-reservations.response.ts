@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { pageResponseShape } from '#interfaces/http/pagination/page.response.js';
 import {
   type ListMyReservationsResult,
   RESERVATION_STATUSES,
@@ -21,7 +22,10 @@ const myReservation = z
   .meta({ id: 'MyReservation' });
 
 export const listMyReservationsResponse = z
-  .object({ reservations: z.array(myReservation).meta({ description: 'The earliest first.' }) })
+  .object({
+    reservations: z.array(myReservation).meta({ description: 'In the order of the `when` asked.' }),
+    ...pageResponseShape,
+  })
   .meta({ id: 'ListMyReservationsResponse' });
 export type ListMyReservationsResponse = z.infer<typeof listMyReservationsResponse>;
 
@@ -31,5 +35,6 @@ export function toResponse(result: ListMyReservationsResult): ListMyReservations
       id: reservationId,
       ...reservation,
     })),
+    nextCursor: result.nextCursor,
   };
 }

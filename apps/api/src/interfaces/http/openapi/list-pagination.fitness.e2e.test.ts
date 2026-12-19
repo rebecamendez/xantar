@@ -13,11 +13,6 @@ const BOUNDED_LISTS: Record<string, string> = {
   listDayReservations: 'one restaurant day: tens of rows',
 };
 
-/** A list that must be paginated and is not yet: remove it from here when it is. */
-const TO_PAGINATE: Record<string, string> = {
-  listMyReservations: 'ticket #76',
-};
-
 function isList(document: OpenAPIObject, operation: Operation): boolean {
   if (operation.success?.type === 'array') return true;
   return Object.values(operation.success?.properties ?? {}).some(
@@ -42,23 +37,20 @@ describe('Every list endpoint', () => {
   }
 
   describe('given every GET that answers a list', () => {
-    it('should be paginated with limit and cursor, or declared bounded or to paginate', () => {
+    it('should be paginated with limit and cursor, or declared bounded', () => {
       const open = lists().filter(
-        ({ operation, paginated }) =>
-          !paginated && !(operation.operationId in BOUNDED_LISTS) && !(operation.operationId in TO_PAGINATE),
+        ({ operation, paginated }) => !paginated && !(operation.operationId in BOUNDED_LISTS),
       );
 
       expect(open.map(({ operation }) => operation.operationId)).toStrictEqual([]);
     });
 
-    it('should name only lists that exist and are not paginated yet', () => {
+    it('should declare as bounded only lists that exist and are not paginated', () => {
       const unpaginated = lists()
         .filter(({ paginated }) => !paginated)
         .map(({ operation }) => operation.operationId);
 
-      expect(
-        [...Object.keys(BOUNDED_LISTS), ...Object.keys(TO_PAGINATE)].filter((id) => !unpaginated.includes(id)),
-      ).toStrictEqual([]);
+      expect(Object.keys(BOUNDED_LISTS).filter((id) => !unpaginated.includes(id))).toStrictEqual([]);
     });
   });
 });

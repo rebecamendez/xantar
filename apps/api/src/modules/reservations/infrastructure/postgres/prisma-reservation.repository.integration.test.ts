@@ -4,6 +4,7 @@ import { SlotAlreadyTakenError } from '#modules/reservations/domain/reservation.
 import { Reservation } from '#modules/reservations/domain/reservation.js';
 import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
 import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
+import type { Page, PageCursor } from '#shared/domain/page.js';
 import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { OTHER_RESTAURANT_ID, testUuid } from '#test/builders/prisma/ids.js';
 import { PrismaReservationBuilder } from '#test/builders/prisma/reservation.builder.js';
@@ -137,21 +138,70 @@ describe('PrismaReservationRepository', () => {
     });
   });
 
-  describe('findByCustomer', () => {
-    describe('given a customer with reservations in several restaurants and statuses', () => {
-      it('should find all of them, the earliest first', async () => {
-        const found = await repository.findByCustomer(ANA.id);
+  describe('findPageByCustomer', () => {
+    // After 15 December (two reservations at the same time, to tell ties apart) and before 18 December.
+    const NOW = Temporal.Instant.from('2026-12-16T12:00:00Z');
 
-        const starts = found.map((reservation) => reservation.slot.start.toString());
+    async function pagesOf(when: 'upcoming' | 'past', limit: number): Promise<Reservation[][]> {
+      const pages: Reservation[][] = [];
+      let after: PageCursor | null = null;
+      do {
+        const page: Page<Reservation> = await repository.findPageByCustomer(ANA.id, { when, now: NOW, limit, after });
+        pages.push([...page.items]);
+        after = page.next;
+      } while (after);
+      return pages;
+    }
+
+    const ids = (reservations: readonly Reservation[]): string[] => reservations.map(({ id }) => id);
+
+    describe('given a customer with reservations in several restaurants and statuses', () => {
+      it('should find the upcoming ones from now, the soonest first, in any status', async () => {
+        const [all] = await pagesOf('upcoming', 100);
+
+        const starts = all?.map((reservation) => reservation.slot.start.toString()) ?? [];
         expect(starts).toStrictEqual([...starts].sort());
-        expect(found.map((reservation) => reservation.status)).toContain('cancelled');
-        expect(found.map((reservation) => reservation.restaurantId)).toContain(OTHER_RESTAURANT_ID);
+        expect(starts.every((start) => start >= NOW.toString())).toBe(true);
+        expect(all?.map((reservation) => reservation.status)).toContain('cancelled');
+        expect(all?.map((reservation) => reservation.restaurantId)).toContain(OTHER_RESTAURANT_ID);
+      });
+
+      it('should find the past ones before now, the most recent first', async () => {
+        const [all] = await pagesOf('past', 100);
+
+        const starts = all?.map((reservation) => reservation.slot.start.toString()) ?? [];
+        expect(starts).toStrictEqual([...starts].sort().reverse());
+        expect(starts.length).toBeGreaterThan(0);
+        expect(starts.every((start) => start < NOW.toString())).toBe(true);
+      });
+
+      it.each(['upcoming', 'past'] as const)('should give each %s one once across pages of one', async (when) => {
+        const [all] = await pagesOf(when, 100);
+
+        const onePerPage = await pagesOf(when, 1);
+
+        expect(onePerPage.map(ids).flat()).toStrictEqual(ids(all ?? []));
+      });
+
+      it('should answer a next cursor only while there is another page', async () => {
+        const first = await repository.findPageByCustomer(ANA.id, { when: 'past', now: NOW, limit: 1, after: null });
+        const all = await repository.findPageByCustomer(ANA.id, { when: 'past', now: NOW, limit: 100, after: null });
+
+        expect(first.next).not.toBeNull();
+        expect(all.next).toBeNull();
       });
     });
 
     describe('given a customer with no reservations', () => {
       it('should find nothing', async () => {
-        expect(await repository.findByCustomer(testUuid(98))).toStrictEqual([]);
+        const page = await repository.findPageByCustomer(testUuid(98), {
+          when: 'upcoming',
+          now: NOW,
+          limit: 20,
+          after: null,
+        });
+
+        expect(page).toStrictEqual({ items: [], next: null });
       });
     });
   });

@@ -211,13 +211,18 @@ components:
     ListMyReservationsResponse:
       additionalProperties: false
       properties:
+        nextCursor:
+          description: Send it as `cursor` for the next page. `null` on the last page.
+          nullable: true
+          type: string
         reservations:
-          description: The earliest first.
+          description: In the order of the `when` asked.
           items:
             $ref: "#/components/schemas/MyReservation"
           type: array
       required:
         - reservations
+        - nextCursor
       type: object
     MarkNoShowResponse:
       additionalProperties: false
@@ -344,14 +349,51 @@ paths:
   /reservations:
     get:
       operationId: listMyReservations
-      parameters: []
+      parameters:
+        - description: Upcoming ones, the soonest first, or past ones, the most recent
+            first.
+          in: query
+          name: when
+          required: false
+          schema:
+            default: upcoming
+            description: Upcoming ones, the soonest first, or past ones, the most recent
+              first.
+            enum:
+              - upcoming
+              - past
+            type: string
+        - description: How many items a page holds.
+          in: query
+          name: limit
+          required: false
+          schema:
+            default: 20
+            description: How many items a page holds.
+            maximum: 50
+            minimum: 1
+            type: integer
+        - description: The previous page's `nextCursor`. Leave it out for the first page.
+          in: query
+          name: cursor
+          required: false
+          schema:
+            description: The previous page's `nextCursor`. Leave it out for the first page.
+            minLength: 1
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ListMyReservationsResponse"
-          description: Their own reservations, in every restaurant.
+          description: A page of their own reservations, in every restaurant.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
         "401":
           content:
             application/problem+json:
