@@ -10,7 +10,7 @@ test.describe('My reservations page against the real API', () => {
         await expect(bookTablePage.status).toContainText('Booked');
 
         await myReservationsPage.goThroughTheHeader();
-        await expect(myReservationsPage.reservationOn(CANCEL_DAY_LABEL)).toContainText('Confirmed');
+        await expect(await myReservationsPage.reservationOnLoaded(CANCEL_DAY_LABEL)).toContainText('Confirmed');
         await myReservationsPage.cancelOn(CANCEL_DAY_LABEL);
 
         await expect(myReservationsPage.reservationOn(CANCEL_DAY_LABEL)).toContainText('Cancelled');

@@ -1,6 +1,9 @@
 export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled' | 'no_show';
 export type TableZone = 'dining_room' | 'terrace' | 'bar';
 
+/** Which reservations a list holds: those still to come, or those already started. */
+export type ReservationTiming = 'upcoming' | 'past';
+
 export interface MyReservation {
   readonly id: string;
   readonly restaurantId: string;

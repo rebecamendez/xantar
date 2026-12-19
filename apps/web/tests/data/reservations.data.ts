@@ -109,11 +109,56 @@ export const NOT_CANCELLABLE: ProblemDetailsResponse = {
   code: 'reservation.not_cancellable',
 };
 
-export const MY_RESERVATIONS = getListMyReservationsMockHandler({
-  reservations: [UPCOMING_DINNER, PAST_CANCELLED_LUNCH],
-  nextCursor: null,
+interface Listing {
+  readonly upcoming: readonly (readonly MyReservation[])[];
+  readonly past: readonly (readonly MyReservation[])[];
+}
+
+/** The list as the API pages it: `when` picks the side, and the cursor is the index of the next page. */
+export function reservationsListed(
+  listing: Listing | (() => Listing),
+  failSecondPageOnce = false,
+): ReturnType<typeof getListMyReservationsMockHandler> {
+  let failed = !failSecondPageOnce;
+  return getListMyReservationsMockHandler(({ request }) => {
+    const url = new URL(request.url);
+    const pages = (typeof listing === 'function' ? listing() : listing)[
+      url.searchParams.get('when') === 'past' ? 'past' : 'upcoming'
+    ];
+    const cursor = url.searchParams.get('cursor');
+    if (cursor && !failed) {
+      failed = true;
+      throw new Error('The second page is not available');
+    }
+    const index = cursor ? Number(cursor) : 0;
+    return { reservations: [...(pages[index] ?? [])], nextCursor: index + 1 < pages.length ? String(index + 1) : null };
+  });
+}
+
+const LATER_DINNERS: readonly MyReservation[] = [1, 2, 3, 4].map((n) => ({
+  ...UPCOMING_DINNER,
+  id: `01900000-0000-7000-8000-000000000b0${String(n)}`,
+  date: `2030-07-0${String(n)}`,
+}));
+
+const OLDER_LUNCHES: readonly MyReservation[] = [1, 2, 3].map((n) => ({
+  ...PAST_CANCELLED_LUNCH,
+  id: `01900000-0000-7000-8000-000000000c0${String(n)}`,
+  date: `2020-11-0${String(n)}`,
+}));
+
+export const MY_RESERVATIONS = reservationsListed({ upcoming: [[UPCOMING_DINNER]], past: [[PAST_CANCELLED_LUNCH]] });
+export const NO_RESERVATIONS = reservationsListed({ upcoming: [], past: [] });
+/** Four upcoming ones in two pages and three past ones in two pages. */
+export const MANY_RESERVATIONS = reservationsListed({
+  upcoming: [LATER_DINNERS.slice(0, 2), LATER_DINNERS.slice(2)],
+  past: [OLDER_LUNCHES.slice(0, 2), OLDER_LUNCHES.slice(2)],
 });
-export const NO_RESERVATIONS = getListMyReservationsMockHandler({ reservations: [], nextCursor: null });
+/** Like MANY_RESERVATIONS, but the first request for the second upcoming page fails. */
+export const SECOND_PAGE_FAILS_ONCE = reservationsListed(
+  { upcoming: [LATER_DINNERS.slice(0, 2), LATER_DINNERS.slice(2)], past: [] },
+  true,
+);
 export const LIST_SESSION_EXPIRED = getListMyReservationsMockHandler401(SESSION_NOT_VALID);
 export const CANCEL_TOO_LATE = getCancelReservationMockHandler422(TOO_LATE_TO_CANCEL);
 export const CANCEL_NOT_CANCELLABLE = getCancelReservationMockHandler409(NOT_CANCELLABLE);
@@ -122,9 +167,9 @@ export const CANCEL_NOT_CANCELLABLE = getCancelReservationMockHandler409(NOT_CAN
 export function reservationsThatCancel(): ReturnType<typeof getListMyReservationsMockHandler>[] {
   let cancelled = false;
   return [
-    getListMyReservationsMockHandler(() => ({
-      reservations: [cancelled ? CANCELLED_DINNER : UPCOMING_DINNER, PAST_CANCELLED_LUNCH],
-      nextCursor: null,
+    reservationsListed(() => ({
+      upcoming: [[cancelled ? CANCELLED_DINNER : UPCOMING_DINNER]],
+      past: [[PAST_CANCELLED_LUNCH]],
     })),
     getCancelReservationMockHandler(() => {
       cancelled = true;

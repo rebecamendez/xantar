@@ -17,6 +17,10 @@ export default defineConfig({
       override: {
         mutator: { path: 'src/shared/api/http-client.ts', name: 'httpClient' },
         mock: { required: true },
+        // A paginated list needs the infinite hook: add each one here (checked by paginated-lists.fitness.unit.test.ts).
+        operations: {
+          listMyReservations: { query: { useQuery: false, useInfinite: true, useInfiniteQueryParam: 'cursor' } },
+        },
       },
     },
   },

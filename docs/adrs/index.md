@@ -2,7 +2,7 @@
 
 Architecture decisions that affect the whole repo ([which decisions](../../.claude/rules/repo-docs.md#what-goes-where)). One short file per decision: context, decision, consequences. Numbers are sequential within each scope; when an ADR is removed, renumber the remaining ADRs and update their references. A changed decision gets a new ADR that supersedes the old one.
 
-Each app keeps its own ADRs, numbered independently: see [API ADRs](../../apps/api/docs/adrs/index.md).
+The table lists the repo-wide ADRs. Each app numbers its own: [API ADRs](../../apps/api/docs/adrs/index.md), [Web ADRs](../../apps/web/docs/adrs/index.md).
 
 | #                                            | Decision                                           | Status                                  |
 | -------------------------------------------- | -------------------------------------------------- | --------------------------------------- |
