@@ -35,7 +35,8 @@ export abstract class TableUsagePort {
 }
 
 // restaurants/infrastructure: the adapter finds the use case when it needs it.
-const usage = this.moduleRef.get(GetTableUsageUseCase, { strict: false });
+// on startup
+this.getTableUsage = this.moduleRef.get(GetTableUsageUseCase, { strict: false });
 ```
 
 - `reservations` exposes `GetTableUsageUseCase`, an internal query that nothing outside the API calls.
@@ -44,7 +45,7 @@ const usage = this.moduleRef.get(GetTableUsageUseCase, { strict: false });
 
 ## Consequences
 
-- A wrong wiring shows when the call runs, not when the app starts. An integration test of the adapter inside the whole app proves it.
+- A wrong wiring stops the app at startup, not when a manager removes a table: the adapter looks the use case up in `onModuleInit`. The end-to-end tests of the tables prove it works.
 - A third module that needs the same two-way link follows the same shape. If it happens often, a shared event or a separate module would be the next step, with its own ADR.
 - Checking the table and removing it are two steps. A reservation booked in between could land on a table that is just gone. Managers change tables rarely, so this is accepted.
 
