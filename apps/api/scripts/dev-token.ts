@@ -5,10 +5,8 @@
  *
  * Defaults match the seed: Ana, customer of Casa Xantar.
  */
-import { parseArgs } from 'node:util';
-
 import { claimsFromArgs, signDevToken } from './sign-token.js';
 
-const { values } = parseArgs({ strict: false, options: { ttl: { type: 'string', default: '1h' } } });
+const { ttl, ...claims } = claimsFromArgs();
 
-console.log(signDevToken(claimsFromArgs(), String(values.ttl) as `${number}h`));
+console.log(signDevToken(claims, ttl));

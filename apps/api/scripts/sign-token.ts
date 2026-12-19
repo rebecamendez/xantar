@@ -20,22 +20,23 @@ export const ANA: DevTokenClaims = {
   role: 'customer',
 };
 
-/** Reads --sub, --customer, --restaurant and --role, Ana's by default. */
-export function claimsFromArgs(): DevTokenClaims {
+/** Reads --sub, --customer, --restaurant and --role, Ana's by default; fails on any other option. */
+export function claimsFromArgs(): DevTokenClaims & { readonly ttl: `${number}h` } {
   const { values } = parseArgs({
-    strict: false,
     options: {
       sub: { type: 'string', default: ANA.sub },
       customer: { type: 'string', default: ANA.customerId },
       restaurant: { type: 'string', default: ANA.restaurantId },
       role: { type: 'string', default: ANA.role },
+      ttl: { type: 'string', default: '1h' },
     },
   });
   return {
-    sub: String(values.sub),
-    customerId: String(values.customer),
-    restaurantId: String(values.restaurant),
-    role: String(values.role),
+    sub: values.sub,
+    customerId: values.customer,
+    restaurantId: values.restaurant,
+    role: values.role,
+    ttl: values.ttl as `${number}h`,
   };
 }
 
