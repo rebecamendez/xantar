@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { readClaims } from '@/shared/auth/claims';
+import { useToken } from '@/shared/auth/token-store';
 import { env } from '@/shared/config/env';
 import { Button } from '@/shared/ui/atoms/button';
 import { Logo } from '@/shared/ui/atoms/logo';
@@ -10,6 +12,8 @@ import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader(): React.JSX.Element {
   const { t } = useTranslation();
+  const token = useToken();
+  const signedIn = token !== null && readClaims(token) !== null;
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
       <Link
@@ -19,6 +23,11 @@ export function SiteHeader(): React.JSX.Element {
         <Logo name={t('app.title')} className="text-3xl" />
       </Link>
       <nav aria-label={t('nav.label')} className="flex flex-wrap items-center gap-2">
+        {signedIn && (
+          <Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/my-reservations" />}>
+            {t('nav.reservations')}
+          </Button>
+        )}
         <LanguageSwitch />
         <ThemeToggle />
         <Button size="sm" nativeButton={false} render={<Link to={`/restaurants/${env.defaultRestaurantId}/book`} />}>
