@@ -19,6 +19,7 @@ Pagination is by **cursor**, not by `offset`:
 - The request takes `limit` (20 by default, 50 at most, more is a 400) and `cursor`.
 - The response is the list plus `nextCursor`, `null` on the last page. There is no total: it costs a query and changes while the person browses.
 - The cursor is opaque to the client. It holds the sort key plus the id, so the order is stable. An invalid one is a 400 with its own `code`.
+- The database does the work: the query filters by the cursor, orders and limits. Slicing a full list in memory is the last option, justified and agreed first.
 - When a list has two natural orders, it takes a filter and each side has its own order and cursor.
 
 A first page, and the next one with the `nextCursor` it returned:
