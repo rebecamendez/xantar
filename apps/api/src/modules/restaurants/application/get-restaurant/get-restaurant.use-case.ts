@@ -14,7 +14,7 @@ export class GetRestaurantUseCase {
     return {
       id: restaurant.id,
       name: restaurant.name,
-      timeZone: restaurant.timeZone,
+      timeZone: restaurant.timeZone.value,
       reservationDurationMinutes: restaurant.reservationDurationMinutes,
       slotIntervalMinutes: restaurant.slotIntervalMinutes,
       noShowThreshold: restaurant.noShowThreshold,
