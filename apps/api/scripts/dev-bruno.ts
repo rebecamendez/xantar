@@ -4,16 +4,22 @@
  *   pnpm dev:bruno --sub user-ana --customer <customerId> --restaurant <restaurantId> --role customer
  *
  * Signs as dev:token does, Ana by default.
- * Keeps the requests already there. The API refuses tokens older than 8 hours: run it again then.
+ * Keeps the requests and the sync state already there. The API refuses tokens older than 8 hours: run it again then.
  */
-import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename } from 'node:path';
 
 import { claimsFromArgs, signDevToken } from './sign-token.js';
 
 const TARGET = '.tmp/bruno';
+const COLLECTION = `${TARGET}/opencollection.yml`;
 const ENVIRONMENT = `${TARGET}/environments/local.yml`;
 
-cpSync('bruno', TARGET, { recursive: true });
+// Bruno keeps its last sync in the collection file: do not lose it.
+cpSync('bruno', TARGET, {
+  recursive: true,
+  filter: (source) => !(basename(source) === 'opencollection.yml' && existsSync(COLLECTION)),
+});
 
 const claims = claimsFromArgs();
 const token = signDevToken(claims, '8h');
