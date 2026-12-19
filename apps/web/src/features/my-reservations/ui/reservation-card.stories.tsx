@@ -37,6 +37,14 @@ export const TooLate: Story = {
   },
 };
 
+/** An active reservation whose time has passed: nothing left to cancel. */
+export const AlreadyStarted: Story = {
+  render: ({ reservation }) => <ReservationCard reservation={reservation} />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole('button', { name: 'Cancel' })).toBeNull();
+  },
+};
+
 export const Cancelled: Story = {
   args: { reservation: CANCELLED_DINNER },
   play: async ({ canvasElement }) => {

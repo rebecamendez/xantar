@@ -26,7 +26,7 @@ export function MyReservations(): React.JSX.Element {
   const upcoming = reservations.filter((each) => isUpcoming(each, now));
   const past = reservations.filter((each) => !isUpcoming(each, now)).reverse();
 
-  const section = (title: string, items: readonly MyReservation[]): React.JSX.Element | null =>
+  const section = (title: string, items: readonly MyReservation[], mayCancel: boolean): React.JSX.Element | null =>
     items.length === 0 ? null : (
       <section aria-label={title} className="flex flex-col gap-4">
         <h2 className="text-sm font-semibold tracking-eyebrow text-muted-foreground uppercase">{title}</h2>
@@ -34,7 +34,7 @@ export function MyReservations(): React.JSX.Element {
           <ReservationCard
             key={reservation.id}
             reservation={reservation}
-            onCancel={cancel.cancel}
+            onCancel={mayCancel ? cancel.cancel : undefined}
             isCancelling={cancel.pendingId === reservation.id}
             error={cancel.errorId === reservation.id && cancel.error ? errorMessage(cancel.error, t) : undefined}
           />
@@ -44,8 +44,8 @@ export function MyReservations(): React.JSX.Element {
 
   return (
     <>
-      {section(t('reservations.upcoming'), upcoming)}
-      {section(t('reservations.past'), past)}
+      {section(t('reservations.upcoming'), upcoming, true)}
+      {section(t('reservations.past'), past, false)}
     </>
   );
 }

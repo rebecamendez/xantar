@@ -9,7 +9,8 @@ import { isActive, type MyReservation } from '../model/my-reservation';
 
 interface Props {
   readonly reservation: MyReservation;
-  readonly onCancel: (reservation: MyReservation) => void;
+  /** Left out when it is too late to ask: a reservation that already started has no button. */
+  readonly onCancel?: ((reservation: MyReservation) => void) | undefined;
   readonly isCancelling?: boolean;
   /** What went wrong the last time it was cancelled, already in words. */
   readonly error?: string | undefined;
@@ -34,7 +35,7 @@ export function ReservationCard({ reservation, onCancel, isCancelling = false, e
         </div>
         <Badge tone={isActive(reservation) ? 'active' : 'quiet'}>{t(`reservations.status.${status}`)}</Badge>
       </div>
-      {isActive(reservation) && (
+      {isActive(reservation) && onCancel && (
         <div>
           <Button
             variant="outline"
