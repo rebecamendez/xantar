@@ -2,7 +2,7 @@ import { createInstance } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '../api/problem';
-import { errorMessage } from './error-message';
+import { codeMessage, errorMessage } from './error-message';
 import { en } from './locales/en';
 
 const i18n = createInstance();
@@ -28,6 +28,20 @@ describe('errorMessage', () => {
   describe('given an error that did not come from the API', () => {
     it('should answer the generic message', () => {
       expect(errorMessage(new TypeError('Failed to fetch'), i18n.t)).toBe('Something went wrong. Please try again.');
+    });
+  });
+});
+
+describe('codeMessage', () => {
+  describe('given a reason the API sent', () => {
+    it('should answer the message of its code', () => {
+      expect(codeMessage('reservation.outside_open_shift', i18n.t)).toBe('The restaurant is closed at that time.');
+    });
+  });
+
+  describe('given a reason the web does not know', () => {
+    it('should answer the generic message', () => {
+      expect(codeMessage('something.new', i18n.t)).toBe('Something went wrong. Please try again.');
     });
   });
 });
