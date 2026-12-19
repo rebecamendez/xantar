@@ -38,6 +38,7 @@ export const es = {
   'book.partySize': 'Comensales',
   'book.submit': 'Reservar',
   'book.invalid': 'Revisa este campo',
+  'book.available': 'Hay mesa libre',
   'book.confirmed': 'Reservado: mesa {{tableCode}} el {{date}} a las {{time}}',
   'error.unknown': 'Algo ha ido mal. Inténtalo de nuevo.',
   'error.status.400': 'Algunos datos no son válidos.',
