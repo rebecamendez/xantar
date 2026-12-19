@@ -72,6 +72,19 @@ describe('Authentication', () => {
         expect(response.status).toBe(401);
       });
     });
+
+    describe('when an id in its claims is not a UUID', () => {
+      it('should refuse it (401 Unauthorized)', async () => {
+        const malformedId = userToken({
+          sub: ANA.userId,
+          memberships: [{ restaurantId: 'casa-xantar', role: 'manager' }],
+        });
+
+        const response = await callWith(malformedId);
+
+        expect(response.status).toBe(401);
+      });
+    });
   });
 
   describe('given a service account key', () => {

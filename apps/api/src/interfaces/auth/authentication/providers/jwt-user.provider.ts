@@ -6,8 +6,8 @@ import { type Principal, RESTAURANT_ROLES } from '../principal.js';
 
 const userClaims = z.object({
   sub: z.string().min(1),
-  customerId: z.string().nullable().optional(),
-  memberships: z.array(z.object({ restaurantId: z.string(), role: z.enum(RESTAURANT_ROLES) })).default([]),
+  customerId: z.uuid().nullable().optional(),
+  memberships: z.array(z.object({ restaurantId: z.uuid(), role: z.enum(RESTAURANT_ROLES) })).default([]),
 });
 
 /** Roles travel in the token and cannot be revoked, so a token older than this is refused, whatever its `exp` says. */
