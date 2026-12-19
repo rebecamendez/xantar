@@ -46,6 +46,7 @@ The list is short on purpose. A word joins it only when a real inconsistency sho
 
 ```mermaid
 stateDiagram-v2
+    direction LR
     [*] --> confirmed: create
     pending --> confirmed: (future: manual approval)
     confirmed --> confirmed: modify
