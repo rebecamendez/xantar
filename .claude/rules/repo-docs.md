@@ -16,6 +16,8 @@ Builds on the global documentation rules, which set the skeleton and the writing
 
 - Tightens [aip-global-documentation.concise](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.issue-pr-concise`
 - Tightens [aip-global-documentation.diagrams](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.issue-pr-visual`
+- Replaces [aip-global-documentation.docs-index](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.single-source`, since the README maps the docs and there is no `docs/index.md`
+- Relaxes [aip-global-documentation.onboarding](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.single-source`, since the README has the first steps and there is no `docs/onboarding.md`
 - Relaxes [aip-global-documentation.adr](https://github.com/rebecamendez/ai-principles/blob/main/principles/rules/aip-global-documentation.md): `repo-docs.adr-for-architecture`
 
 ## Rules
