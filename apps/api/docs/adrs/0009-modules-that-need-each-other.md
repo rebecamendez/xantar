@@ -11,6 +11,17 @@ If `restaurants` imported `ReservationsModule` while `reservations` imports `Res
 
 ## Decision
 
+```mermaid
+flowchart LR
+  subgraph Before
+    R1[reservations] -->|imports| S1[restaurants]
+  end
+  subgraph Now
+    R2[reservations] -->|imports| S2[restaurants]
+    S2 -.->|asks at runtime| R2
+  end
+```
+
 The dependency stays one way in the code and the rest happens at runtime:
 
 ```ts
