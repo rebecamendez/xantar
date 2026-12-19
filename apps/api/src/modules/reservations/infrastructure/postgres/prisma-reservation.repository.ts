@@ -19,6 +19,11 @@ export class PrismaReservationRepository extends ReservationRepository {
     super();
   }
 
+  public async findById(restaurantId: string, reservationId: string): Promise<Reservation | null> {
+    const row = await this.prisma.reservation.findFirst({ where: { id: reservationId, restaurantId } });
+    return row ? this.toDomain(row) : null;
+  }
+
   public async findActiveOverlapping(restaurantId: string, slot: TimeSlot): Promise<Reservation[]> {
     const rows = await this.prisma.reservation.findMany({
       where: {
