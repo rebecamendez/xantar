@@ -10,7 +10,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the web. It ta
 ## 1. Before you start
 
 1. Find the ticket: take its number from the branch or the user, then read it with `gh issue view <N> --json title,url,body`. Its acceptance criteria are the spec. If they are unclear, ask the user to fix the ticket first: never guess.
-2. Read the rules for what you will touch: [repo-web-architecture](../../rules/repo-web-architecture.md), [repo-web-ui](../../rules/repo-web-ui.md), [repo-web-testing](../../rules/repo-web-testing.md), [repo-web-security](../../rules/repo-web-security.md), [repo-language](../../rules/repo-language.md) and [repo-code](../../rules/repo-code.md). The shape to copy is the [golden sample](../../../apps/web/docs/architecture-code.md#golden-sample-book-a-table).
+2. Read the rules for what you will touch: [repo-web-architecture](../../rules/repo-web-architecture.md), [repo-web-ui](../../rules/repo-web-ui.md), [repo-web-testing](../../rules/repo-web-testing.md), [repo-web-security](../../rules/repo-web-security.md), [repo-language](../../rules/repo-language.md) and [repo-code](../../rules/repo-code.md). The shape to copy is in two places: the [golden samples of the code](../../../apps/web/docs/architecture-code.md#golden-sample-book-a-table) (a feature, and a component of each kind) and the [golden samples of the tests](../../../apps/web/docs/architecture-testing.md#golden-samples). Each step below says which row to copy.
 3. Find the design. How the design is decided, and the only link to the design document, is in [Design system](../../../apps/web/docs/design-system.md): open the document from there and find the sketch of the screen. If the ticket changes how the web looks and the sketch is not approved, or there is none, stop and ask: the design comes first, never invented here.
 4. Decide what the ticket needs, in this order: a component that [Where a new component comes from](../../../apps/web/docs/design-system.md#where-a-new-component-comes-from) says is missing, a feature or a change to one, a page or route, texts. A change has no script: start from the files that name it.
 5. If you are on `main`, update it (`git pull --ff-only`) and branch off it: `feat/...` or `fix/...` ([repo-git](../../rules/repo-git.md)).
@@ -32,11 +32,11 @@ Build from the design down: the piece of the design system, then the feature, th
 
 ### 2.1 Design system
 
-If a component is missing, add it to `shared/ui` before any screen uses it, in the place [repo-web-ui.where](../../rules/repo-web-ui.md) says, with its stories and tokens only ([repo-web-ui](../../rules/repo-web-ui.md)). Never build it on the spot in a feature or a page.
+If a component is missing, add it to `shared/ui` before any screen uses it. Copy the row of its kind in the golden sample (Atom, Molecule or Piece with no logic), in the place [repo-web-ui.where](../../rules/repo-web-ui.md) says, with its stories and tokens only ([repo-web-ui](../../rules/repo-web-ui.md)). Never build it on the spot in a feature or a page.
 
 ### 2.2 Feature
 
-The web has no scaffold script: copy the golden sample. `api/` for the hook and the form schema, `model/` for plain types, `ui/` for the screen ([repo-web-architecture.feature-folders](../../rules/repo-web-architecture.md)). Call the API only through the generated hooks, and take a form's validation from the generated schema.
+The web has no scaffold script: copy the Hook, Form schema, Model and Screen rows of the golden sample. `api/` for the hook and the form schema, `model/` for plain types, `ui/` for the screen ([repo-web-architecture.feature-folders](../../rules/repo-web-architecture.md)). Call the API only through the generated hooks, and take a form's validation from the generated schema.
 
 ### 2.3 Texts and errors
 
@@ -44,11 +44,11 @@ Every text and every new error `code` goes in both languages, as [repo-web-ui](.
 
 ### 2.4 Page and route
 
-Add the page as [repo-web-architecture.thin-pages](../../rules/repo-web-architecture.md) says, and register its route in `router.tsx`.
+Copy the Page row, and add the page as [repo-web-architecture.thin-pages](../../rules/repo-web-architecture.md) says, and register its route in `router.tsx`.
 
 ### 2.5 Tests
 
-The model is the golden sample's tests ([architecture-testing](../../../apps/web/docs/architecture-testing.md#golden-samples)): a story per variant and per state of each component, with a `play` function for its behavior, and one e2e file for the page, through its page object. The names, the mocks and the data are in [repo-web-testing](../../rules/repo-web-testing.md): use the generated handlers and `tests/data/`, and no real network.
+Copy the rows of the golden samples of the tests ([architecture-testing](../../../apps/web/docs/architecture-testing.md#golden-samples)): component, component with the API, e2e and page object. Write a story per variant and per state of each component, with a `play` function for its behavior, and one e2e file for the page, through its page object. The names, the mocks and the data are in [repo-web-testing](../../rules/repo-web-testing.md): use the generated handlers and `tests/data/`, and no real network.
 
 ### 2.6 Commits
 
