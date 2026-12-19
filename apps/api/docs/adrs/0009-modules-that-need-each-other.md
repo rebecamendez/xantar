@@ -7,14 +7,16 @@
 
 - **Today:** `reservations` depends on `restaurants`. It reads shifts and tables through `RestaurantCatalogAdapter`.
 - **The new need:** `restaurants` has to ask `reservations`. A manager **cannot remove a table, or make it too small, while active reservations still use it**.
-  - **The database does not help:** a reservation keeps only the id of its table, with **no foreign key**. Adding the missing foreign keys is tracked in the [#89 Add the missing foreign keys](https://github.com/rebecamendez/xantar/issues/89): they do not replace this check, since a smaller capacity is a business rule.
+  - **The database does not help:** a reservation keeps only the id of its table, with **no foreign key**. The missing foreign keys are tracked in [#89 Add the missing foreign keys](https://github.com/rebecamendez/xantar/issues/89). They would not replace this check: a smaller capacity is a business rule.
 - **The catch:** if `restaurants` imported `ReservationsModule` while `reservations` imports `RestaurantsModule`, **the two modules would depend on each other: a cycle**. dependency-cruiser's `no-circular` rejects that, and `forwardRef` only hides it.
 
 ## Decision
 
+`restaurants` asks `reservations` through a port of its own, and Nest wires it from outside. The imports stay one way:
+
 ```mermaid
 flowchart LR
-  subgraph Before["Without this ADR: both import each other (a circle)"]
+  subgraph Before["Without this ADR: both import each other (a cycle)"]
     direction TB
     R1[reservations] -->|imports| S1[restaurants]
     S1 -->|imports| R1
@@ -22,12 +24,10 @@ flowchart LR
   subgraph Now["With this ADR: only reservations imports"]
     direction TB
     R2[reservations] -->|imports| S2[restaurants]
-    S2 -.->|"no import: finds the use case when it runs"| R2
+    S2 -.->|"no import: a global module wires it"| R2
   end
   Before ~~~ Now
 ```
-
-The imports stay one way, and Nest wires the other way through a global module that only the app imports:
 
 ```ts
 // restaurants/domain: the port, in its own words.
@@ -49,12 +49,13 @@ export class TableUsageModule {}
 ```
 
 - `reservations` exposes `GetTableUsageUseCase`, an internal query that nothing outside the API calls.
-- `restaurants` defines `TableUsagePort` and an adapter that injects that use case. `RestaurantsModule` never imports `ReservationsModule`: a global `TableUsageModule`, imported by `AppModule`, provides the port, so the imports never close a circle.
+- `RestaurantsModule` never imports `ReservationsModule`: only `AppModule` imports the global `TableUsageModule`, so the imports never close a cycle.
 - The rule of [repo-api-architecture.adapter-calls-use-case](../../../../.claude/rules/repo-api-architecture.md) holds: only an adapter in `infrastructure` calls another module's use case.
 
 ## Consequences
 
 - A missing wiring stops the app at startup with Nest's usual "can't resolve `TableUsagePort`" error, not when a manager removes a table. The end-to-end tests boot the whole app, so they would fail.
+- The module is global, so any module could inject `TableUsagePort`. Only `RestaurantsModule` should.
 - A third module that needs the same two-way link follows the same shape. If it happens often, a shared event or a separate module would be the next step, with its own ADR.
 - Checking the table and removing it are two steps. A reservation booked in between could land on a table that is just gone. Managers change tables rarely, so this is accepted.
 
@@ -63,4 +64,6 @@ export class TableUsageModule {}
 - `forwardRef` between the two modules: works in Nest, but the import cycle stays and `no-circular` fails.
 - Put the table use cases in `reservations`: no cycle, but tables belong to the restaurant, and `reservations` would own what it should only read.
 - Let `restaurants` read the reservations table: breaks the module boundary that dependency-cruiser enforces.
-- A database foreign key from reservations to tables: it would also stop the removal, but it leaks a rule into the schema and gives a raw constraint error instead of a clear `code`.
+- A database foreign key from reservations to tables: it would also stop the removal, but it blocks tables with past reservations too, hides the rule in the schema and gives a raw constraint error instead of a clear `code`.
+- A coordinator above both modules: no cycle and no hidden wiring, but it needs a new layer, with new rules, docs and scaffolding, for one question between two modules.
+- Events: they fit "react to something that happened", not a question that needs an answer now. `restaurants` would keep its own copy of which tables are in use, which can lag behind.
