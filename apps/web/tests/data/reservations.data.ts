@@ -1,4 +1,5 @@
 import {
+  getCheckAvailabilityMockHandler,
   getCreateReservationMockHandler,
   getCreateReservationMockHandler401,
   getCreateReservationMockHandler409,
@@ -40,3 +41,10 @@ export const SESSION_NOT_VALID: ProblemDetailsResponse = {
 export const RESERVATION_CONFIRMED = getCreateReservationMockHandler(SATURDAY_DINNER_AT_T3);
 export const NO_TABLE = getCreateReservationMockHandler409(NO_TABLE_AVAILABLE);
 export const SESSION_EXPIRED = getCreateReservationMockHandler401(SESSION_NOT_VALID);
+
+/** What the API answers when asked beforehand: a table is free, or the restaurant is closed then. */
+export const TABLE_FREE = getCheckAvailabilityMockHandler({ available: true });
+export const RESTAURANT_CLOSED = getCheckAvailabilityMockHandler({
+  available: false,
+  reason: 'reservation.outside_open_shift',
+});

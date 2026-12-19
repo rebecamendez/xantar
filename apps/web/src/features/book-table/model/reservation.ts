@@ -9,3 +9,5 @@ export interface Confirmation {
   readonly date: string;
   readonly time: string;
 }
+
+export type Availability = { readonly available: true } | { readonly available: false; readonly reason: string };
