@@ -261,11 +261,11 @@ flowchart LR
     data --> uc([use case])
 ```
 
-Both guards deny by default: a forgotten `@Can` closes an endpoint instead of opening it.
+Both guards deny by default: a forgotten `@Can` closes an endpoint instead of opening it. The decorators come from the official NestJS packages `@nestjs/authentication` and `@nestjs/authorization`, and we wrote no guard of our own.
 
 ### Authentication: who are you?
 
-A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
+A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key; each builds a `Principal`. If none recognizes it, or the route does not accept it: 401.
 
 ```ts
 @Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] }) // who may log in here; every class declares it
@@ -282,9 +282,7 @@ export class ReservationsController {
 export class HealthController {}
 ```
 
-Every controller and tool declares its providers at class level, even when they match the default, so it reads on its own: see the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
-
-To narrow one endpoint, decorate the method: `@Authenticate({ providers: [ServiceAccountKeyProvider] })` makes it machines only. A credential the route does not accept counts as none: 401.
+The snippet follows the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
 
 **What each caller looks like.** A user brings a JWT signed by the identity provider. Its payload:
 
@@ -318,10 +316,9 @@ voice01:<hash>:voice-agent       # all the config keeps: never the secret
 Two steps, and either can answer 403:
 
 1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
-2. **Data check**, in the domain: `toActor(principal)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
+2. **Data check**, in the domain: `toActor(principal, restaurantId)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
 
 ```ts
-@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
 @Controller('restaurants/:restaurantId/reservations')
 export class ReservationsController {
   @Post()
