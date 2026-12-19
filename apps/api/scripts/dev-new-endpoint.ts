@@ -11,11 +11,13 @@ const API = join(SCRIPTS, '..');
 
 export type Channel = 'http' | 'mcp';
 export type Kind = 'command' | 'query';
+/** A list is paginated by cursor, or bounded by the business: it is decided, never left out. */
+export type ListKind = 'paginated' | 'bounded';
 
 interface Target {
   /** The channel it belongs to. A target with none is always written. */
   readonly channel?: Channel;
-  /** A read has no body, so it has no request DTO over HTTP. */
+  /** A read has no body, so it has no request DTO over HTTP, unless it is paginated: then it has its query. */
   readonly unlessRead?: boolean;
   readonly template: string;
   readonly path: (name: string, module: string, kind: Kind) => string;
@@ -93,6 +95,7 @@ export interface EndpointOptions {
   readonly kind: Kind;
   readonly channels: readonly Channel[];
   readonly method?: string;
+  readonly list?: ListKind;
 }
 
 export async function renderEndpoint({
@@ -101,20 +104,27 @@ export async function renderEndpoint({
   kind,
   channels,
   method,
+  list,
 }: EndpointOptions): Promise<RenderedFile[]> {
+  if (list && (kind !== 'query' || !channels.includes('http'))) {
+    throw new Error('--list is for a query over HTTP: a list is a read');
+  }
   const values = {
     ...namesOf(name, module),
     kind,
     Kind: capitalize(kind),
     entryPoints: entryPointsOf(name, channels),
+    ...listValues(list),
   };
   const isRead = method?.toUpperCase() === 'GET';
   const targets = TARGETS.filter(
-    ({ channel, unlessRead }) => (!channel || channels.includes(channel)) && !(unlessRead && isRead),
+    ({ channel, unlessRead }) =>
+      (!channel || channels.includes(channel)) && !(unlessRead && isRead && list !== 'paginated'),
   );
 
   return Promise.all(
-    targets.map(async ({ template, path }) => {
+    targets.map(async ({ template: base, path }) => {
+      const template = base === 'http-request.ts' && list === 'paginated' ? 'http-page-request.ts' : base;
       const filepath = join(API, path(name, module, kind));
       const content = fill(template, readTemplate(template), values);
       return {
@@ -123,6 +133,42 @@ export async function renderEndpoint({
       };
     }),
   );
+}
+
+const PAGINATION_ADR = '../../../../../../../docs/adrs/0005-paginate-lists-that-can-grow.md';
+
+/** The pieces of the templates that a list adds: empty for what is not one. */
+function listValues(list: ListKind | undefined): Record<string, string> {
+  const none = {
+    pageQueryFields: '',
+    pageResultFields: '',
+    pageResult: '',
+    pageQueryLiteral: '',
+    pageResponseImport: '',
+    pageResponseSpread: '',
+    pageResponseMap: '',
+    listNote: '',
+  };
+  if (list === 'bounded') {
+    return {
+      ...none,
+      listNote:
+        '- **Pagination:** none, because the business bounds it. Say how, and declare it in `BOUNDED_LISTS` of `list-pagination.fitness.e2e.test.ts` with that reason.\n',
+    };
+  }
+  if (list === 'paginated') {
+    return {
+      pageQueryFields: '\n  readonly limit: number;\n  readonly cursor: string | null;',
+      pageResultFields: '\n  readonly nextCursor: string | null;',
+      pageResult: ', nextCursor: null',
+      pageQueryLiteral: ', limit: 20, cursor: null',
+      pageResponseImport: "import { pageResponseShape } from '#interfaces/http/pagination/page.response.js';\n",
+      pageResponseSpread: ', ...pageResponseShape',
+      pageResponseMap: ', nextCursor: result.nextCursor',
+      listNote: `- **Pagination:** by cursor, see [ADR 0005 Paginate lists that can grow](${PAGINATION_ADR}). The repository filters, orders and takes \`limit + 1\` rows.\n`,
+    };
+  }
+  return none;
 }
 
 /** What the use case's doc says about how it is reached. */
@@ -169,6 +215,11 @@ export function parseKind(value: string): Kind {
   return value;
 }
 
+export function parseList(value: string): ListKind {
+  if (value !== 'paginated' && value !== 'bounded') throw new Error('--list must be paginated or bounded');
+  return value;
+}
+
 export function parseChannels(value: string): Channel[] {
   if (value === 'internal') return [];
   const channels = value.split(',').map((channel) => channel.trim());
@@ -192,11 +243,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       channels: { type: 'string' },
       method: { type: 'string' },
       path: { type: 'string' },
+      list: { type: 'string' },
     },
   });
   if (!values.module || !values.name || !values.kind || !values.channels) {
     throw new Error(
-      'Usage: pnpm dev:new-endpoint --module <module> --name <kebab-name> --kind <command|query> --channels <http|mcp|http,mcp|internal> [--method POST --path /restaurants/:restaurantId/...]',
+      'Usage: pnpm dev:new-endpoint --module <module> --name <kebab-name> --kind <command|query> --channels <http|mcp|http,mcp|internal> [--method POST --path /restaurants/:restaurantId/...] [--list <paginated|bounded>, for a list]',
     );
   }
   const kind = parseKind(values.kind);
@@ -211,6 +263,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     kind,
     channels,
     ...(values.method ? { method: values.method } : {}),
+    ...(values.list ? { list: parseList(values.list) } : {}),
   });
   const existing = files.filter((file) => existsSync(join(API, file.path)));
   if (existing.length > 0) throw new Error(`Already exists: ${existing.map((file) => file.path).join(', ')}`);
@@ -219,6 +272,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     mkdirSync(dirname(join(API, file.path)), { recursive: true });
     writeFileSync(join(API, file.path), file.content);
     console.log(`created ${file.path}`);
+  }
+
+  if (values.list === 'paginated') {
+    console.log(
+      '\nA paginated list also needs: @Query({ schema }) and a 400 in @ApiProblemResponses in the controller, a keyset query in the repository, and the nextCursor in the response.',
+    );
   }
 
   const route = { method: (values.method ?? 'POST').toUpperCase(), path: values.path ?? '' };

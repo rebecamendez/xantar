@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type Channel,
   type Kind,
+  type ListKind,
   renderE2eBlocks,
   type RenderedFile,
   renderEndpoint,
@@ -27,6 +28,7 @@ interface Case {
   readonly kind: Kind;
   readonly channels: readonly Channel[];
   readonly route: Route;
+  readonly list?: ListKind;
 }
 
 const COLLECTION = '/restaurants/:restaurantId/zz-template-checks';
@@ -59,6 +61,22 @@ const CASES: readonly Case[] = [
     channels: [],
     route: { method: 'POST', path: COLLECTION },
   },
+  {
+    name: 'zz-template-check-e',
+    entry: 'a paginated list over HTTP',
+    kind: 'query',
+    channels: ['http'],
+    route: { method: 'GET', path: COLLECTION },
+    list: 'paginated',
+  },
+  {
+    name: 'zz-template-check-f',
+    entry: 'a bounded list over HTTP',
+    kind: 'query',
+    channels: ['http'],
+    route: { method: 'GET', path: COLLECTION },
+    list: 'bounded',
+  },
 ];
 
 /** The e2e tests are one file per controller and per tool, so the blocks are checked inside a file shaped like them. */
@@ -90,8 +108,15 @@ function run(args: string[]): string {
 }
 
 /** Every file a case renders: the use case and its entry points, and its e2e blocks inside a harness. */
-async function renderCase({ name, kind, channels, route }: Case): Promise<RenderedFile[]> {
-  const files = await renderEndpoint({ name, module: MODULE, kind, channels, method: route.method });
+async function renderCase({ name, kind, channels, route, list }: Case): Promise<RenderedFile[]> {
+  const files = await renderEndpoint({
+    name,
+    module: MODULE,
+    kind,
+    channels,
+    method: route.method,
+    ...(list ? { list } : {}),
+  });
   const blocks = renderE2eBlocks(name, MODULE, route, channels);
   if (blocks.http !== undefined) {
     files.push({
