@@ -11,7 +11,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the web. It ta
 
 1. Find the ticket: take its number from the branch or the user, then read it with `gh issue view <N> --json title,url,body`. Its acceptance criteria are the spec. If they are unclear, ask the user to fix the ticket first: never guess.
 2. Read the rules for what you will touch: [repo-web-architecture](../../rules/repo-web-architecture.md), [repo-web-ui](../../rules/repo-web-ui.md), [repo-web-testing](../../rules/repo-web-testing.md), [repo-web-security](../../rules/repo-web-security.md), [repo-language](../../rules/repo-language.md) and [repo-code](../../rules/repo-code.md). The shape to copy is in two places: the [golden samples of the code](../../../apps/web/docs/architecture-code.md#golden-sample-book-a-table) (a feature, and a component of each kind) and the [golden samples of the tests](../../../apps/web/docs/architecture-testing.md#golden-samples). Each step below says which row to copy.
-3. Find the design. How the design is decided, and the only link to the design document, is in [Design system](../../../apps/web/docs/design-system.md): open the document from there and find the sketch of the screen. If the ticket changes how the web looks and the sketch is not approved, or there is none, stop and ask: the design comes first, never invented here.
+3. Find the design, the first half of [the sync point](../../../apps/web/docs/design-system.md#the-sync-point). How the design is decided, and the only link to the design document, is in [Design system](../../../apps/web/docs/design-system.md): open the document from there and find the sketch of the screen. It has to be marked `Approved ·`, have every state the ticket needs, and already show what the ticket changes. If the ticket changes how the web looks and the sketch is missing, not approved or out of date, stop and ask: the design comes first, never invented here.
 4. Decide what the ticket needs, in this order: a component that [Where a new component comes from](../../../apps/web/docs/design-system.md#where-a-new-component-comes-from) says is missing, a feature or a change to one, a page or route, texts. A change has no script: start from the files that name it.
 5. If you are on `main`, update it (`git pull --ff-only`) and branch off it: `feat/...` or `fix/...` ([repo-git](../../rules/repo-git.md)).
 6. Ask every doubt now, in one message, before writing anything, and wait for the answers. These are the doubts to look for. With `auto` they were settled in the plan: if a new one shows up, stop and ask, never guess:
@@ -29,7 +29,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the web. It ta
 
 ## 2. Stage `code`
 
-Build from the design down: the piece of the design system, then the feature, then the page. Done when every acceptance criterion of the ticket has a story or an e2e test and the code that satisfies it, and the screen matches its approved sketch.
+Build from the design down: the piece of the design system, then the feature, then the page. Done when every acceptance criterion of the ticket has a story or an e2e test and the code that satisfies it, and the screen matches its approved sketch, which is then marked built ([2.8](#28-sync-the-design)).
 
 ### 2.1 Design system
 
@@ -64,6 +64,16 @@ Run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md#-checks): the web's co
 - Open the new pieces in Storybook (`pnpm storybook`): each variant and state is there.
 
 Say what you checked and what you could not run (for example, no Docker, or no browser). The video of the change for the PR is recorded in the `pr` phase, by [xan-follow-pr](../xan-follow-pr/SKILL.md).
+
+### 2.8 Sync the design
+
+The second half of [the sync point](../../../apps/web/docs/design-system.md#the-sync-point). The sketch and the web must say the same thing before the PR:
+
+- Compare each screen with its sketch at phone, tablet and desktop width, and each new piece with its story in Storybook.
+- If the ticket changes a token or a `shared/ui` piece, also check the identity boards of the document against the code.
+- Each difference is a decision for the person: fix the code, or update the sketch to match it. Never leave one open.
+- A difference on another screen, one this ticket does not touch, is not fixed here: tell the person when you find it, and offer to settle it in its own PR or session, so this PR stays on its ticket.
+- Once they match, mark the sketch `Built ·` in the design document, and say in the PR's Evidence that you did, and which differences you settled.
 
 ## 3. Stage `review`
 
