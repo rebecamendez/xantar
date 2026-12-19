@@ -57,7 +57,7 @@ export class TableUsageModule {}
 
 - **A missing wiring fails at startup:** Nest's usual "can't resolve `TableUsagePort`" error, not when a manager removes a table. The end-to-end tests boot the whole app, so they would fail.
 - **Global on purpose:** any module could inject `TableUsagePort`. Only `RestaurantsModule` should.
-- **A third module with the same need follows the same shape.** If it happens often, a shared event or a separate module would be the next step, with its own ADR.
+- **A third module with the same need follows the same shape.** If it happens often, the coordinator in the last alternative is the next step, with its own ADR.
 - **Two steps, not atomic:** checking the table and removing it. A reservation booked in between could land on a table that is just gone. Managers change tables rarely, so this is accepted.
 
 ## Alternatives
