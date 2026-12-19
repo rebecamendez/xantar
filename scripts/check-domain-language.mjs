@@ -9,7 +9,7 @@ const GLOSSARY = 'docs/context/domain.md';
 const SKIP = [
   GLOSSARY,
   '.claude/rules/repo-language.md',
-  'scripts/check-language.mjs',
+  'scripts/check-domain-language.mjs',
   'pnpm-lock.yaml',
   /\/migrations\//,
   /\.(png|jpg|ico|svg|woff2?)$/,
