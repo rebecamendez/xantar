@@ -18,8 +18,11 @@ export class WideEventFieldsInterceptor implements NestInterceptor {
   public intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     if (context.getType() !== 'http') return next.handle();
 
-    const { body } = context.switchToHttp().getRequest<{ body?: unknown }>();
-    this.log.addToWideEvent(wideEventRequestFieldsOf(this.reflector, context, body));
+    const { method, body, query } = context
+      .switchToHttp()
+      .getRequest<{ method: string; body?: unknown; query?: unknown }>();
+    const input = method === 'GET' ? query : body;
+    this.log.addToWideEvent(wideEventRequestFieldsOf(this.reflector, context, input));
     return next.handle().pipe(
       tap((response) => {
         this.log.addToWideEvent(wideEventResponseFieldsOf(this.reflector, context, response));

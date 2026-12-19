@@ -7,7 +7,7 @@ import type { LogFields } from '../../domain/log-fields.js';
 const WIDE_EVENT_FIELDS = 'xantar:wide-event-fields';
 
 interface WideEventFieldsConfig<Request, Response> {
-  /** Parsed with the schema first, so an invalid body adds nothing; added whatever the outcome. */
+  /** The body, or the query of a GET. Parsed with the schema first, so invalid input adds nothing; added whatever the outcome. */
   readonly request?: { readonly schema: z.ZodType<Request>; readonly fields: (request: Request) => LogFields };
   /** Added only when the call succeeds. */
   readonly response?: (response: Response) => LogFields;
