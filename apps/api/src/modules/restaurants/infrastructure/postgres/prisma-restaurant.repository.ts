@@ -4,7 +4,7 @@ import type { Prisma } from '../../../../shared/infrastructure/postgres/generate
 import { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
 import { RestaurantRepository } from '../../domain/ports/restaurant-repository.port.js';
 import type { Restaurant } from '../../domain/restaurant.js';
-import { TimeZone } from '../../domain/time-zone.js';
+import { TimeZone } from '../../domain/value-objects/time-zone.js';
 
 const RESTAURANT_INCLUDE = { shifts: true, tables: true } satisfies Prisma.RestaurantInclude;
 type RestaurantRow = Prisma.RestaurantGetPayload<{ include: typeof RESTAURANT_INCLUDE }>;
@@ -27,7 +27,7 @@ export class PrismaRestaurantRepository extends RestaurantRepository {
     return {
       id: row.id,
       name: row.name,
-      timeZone: TimeZone.of(row.timeZone).value,
+      timeZone: TimeZone.of(row.timeZone),
       reservationDurationMinutes: row.reservationDurationMinutes,
       slotIntervalMinutes: row.slotIntervalMinutes,
       noShowThreshold: row.noShowThreshold,

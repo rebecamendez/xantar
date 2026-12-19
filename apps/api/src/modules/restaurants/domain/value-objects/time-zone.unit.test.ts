@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { InvalidRestaurantTimeZoneError } from './restaurant.errors.js';
+import { InvalidRestaurantTimeZoneError } from '../restaurant.errors.js';
 import { TimeZone } from './time-zone.js';
 
 describe('TimeZone', () => {

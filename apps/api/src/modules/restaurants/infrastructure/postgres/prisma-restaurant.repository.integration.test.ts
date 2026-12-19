@@ -38,8 +38,12 @@ describe('PrismaRestaurantRepository', () => {
     describe('given a stored restaurant with a shift and a table', () => {
       it('should return the restaurant with its shifts and tables', async () => {
         const restaurant = await repository.findById(RESTAURANT_ID);
+        if (!restaurant) throw new Error('Expected restaurant to be found');
 
-        expect(restaurant).toStrictEqual({
+        expect({
+          ...restaurant,
+          timeZone: restaurant.timeZone.value,
+        }).toStrictEqual({
           id: RESTAURANT_ID,
           name: 'Casa Xantar',
           timeZone: 'Europe/Madrid',

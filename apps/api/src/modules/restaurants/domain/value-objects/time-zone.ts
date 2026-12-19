@@ -1,4 +1,4 @@
-import { InvalidRestaurantTimeZoneError } from './restaurant.errors.js';
+import { InvalidRestaurantTimeZoneError } from '../restaurant.errors.js';
 
 const IANA_TIME_ZONES: ReadonlySet<string> = new Set(Intl.supportedValuesOf('timeZone'));
 

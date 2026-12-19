@@ -1,3 +1,5 @@
+import type { TimeZone } from './value-objects/time-zone.js';
+
 export type TableZone = 'dining_room' | 'terrace' | 'bar';
 
 export interface Shift {
@@ -21,7 +23,7 @@ export interface Restaurant {
   readonly id: string;
   readonly name: string;
   /** IANA time zone, e.g. Europe/Madrid. */
-  readonly timeZone: string;
+  readonly timeZone: TimeZone;
   readonly reservationDurationMinutes: number;
   readonly slotIntervalMinutes: number;
   readonly noShowThreshold: number;
