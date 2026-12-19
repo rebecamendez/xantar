@@ -303,7 +303,7 @@ describe('ReservationsController over HTTP', () => {
       });
 
       describe('when a reservation to leave out is named', () => {
-        it('should answer as usual (200 OK)', async () => {
+        it('should accept it (200 OK)', async () => {
           const response = await checkAvailability({
             ...saturdayDinnerForTwo,
             ignoreReservationId: RESERVATION_IDS.far,
