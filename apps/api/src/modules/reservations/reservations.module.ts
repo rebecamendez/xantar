@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { CustomersModule } from '../customers/customers.module.js';
 import { RestaurantsModule } from '../restaurants/restaurants.module.js';
+import { CheckAvailabilityUseCase } from './application/check-availability/check-availability.use-case.js';
 import { CreateReservationUseCase } from './application/create-reservation/create-reservation.use-case.js';
 import { NoShowHistoryPort } from './domain/ports/no-show-history.port.js';
 import { ReservationRepository } from './domain/ports/reservation-repository.port.js';
@@ -13,11 +14,12 @@ import { RestaurantCatalogAdapter } from './infrastructure/restaurant-catalog.ad
 @Module({
   imports: [RestaurantsModule, CustomersModule],
   providers: [
+    CheckAvailabilityUseCase,
     CreateReservationUseCase,
     { provide: ReservationRepository, useClass: PrismaReservationRepository },
     { provide: RestaurantCatalogPort, useClass: RestaurantCatalogAdapter },
     { provide: NoShowHistoryPort, useClass: NoShowHistoryAdapter },
   ],
-  exports: [CreateReservationUseCase],
+  exports: [CheckAvailabilityUseCase, CreateReservationUseCase],
 })
 export class ReservationsModule {}
