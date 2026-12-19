@@ -14,7 +14,8 @@ export default defineConfig({
   fullyParallel: false,
   retries: process.env['CI'] ? 1 : 0, // real services: repo-testing.system-retry
   reporter: [
-    process.env['CI'] ? ['github'] : ['list'],
+    ['list'],
+    ...(process.env['CI'] ? [['github'] as const] : []),
     ['html', { open: 'never', outputFolder: 'node_modules/.playwright-report/system' }],
   ],
   use: {

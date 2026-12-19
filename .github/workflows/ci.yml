@@ -116,3 +116,42 @@ jobs:
             apps/web/node_modules/.playwright-report/e2e
             apps/web/node_modules/.playwright/e2e
           retention-days: 7
+
+  system: # system tests: built web served by Playwright against the real API + Postgres (no mocks)
+    name: web / test:system
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Install the browser the web tests drive
+        run: pnpm --filter @xantar/web exec playwright install --with-deps chromium
+      - name: Start services and prepare the database
+        run: pnpm --filter @xantar/api dev:setup
+      - name: Build and start the API
+        working-directory: apps/api
+        run: | # the runner is thrown away after the job, so nothing stops the API or Postgres
+          pnpm build
+          mkdir -p .tmp
+          pnpm start > .tmp/api.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:3000/health > /dev/null && exit 0
+            sleep 1
+          done
+          echo "The API did not start:"
+          cat .tmp/api.log
+          exit 1
+      - name: Run pnpm test:system
+        run: pnpm --filter @xantar/web test:system
+      - name: Keep the evidence of a failed system test, with the API log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: system-evidence
+          path: |
+            apps/web/node_modules/.playwright-report/system
+            apps/web/node_modules/.playwright/system
+            apps/api/.tmp/api.log
+          retention-days: 7

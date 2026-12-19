@@ -21,7 +21,7 @@ flowchart LR
 
 **Two tools, unlike the API, which only has Vitest.** Vitest runs what lives next to the code: logic, and stories in a browser it drives through Playwright's engine. Playwright runs what needs a whole running app: it starts the server, opens Chromium like a user and keeps a report, a trace and a video of every failure. Each has its own config (`vitest.config.ts`, `playwright.config.ts` and `playwright.system.config.ts`), its own report and its own way to debug.
 
-`pnpm test` runs unit, component and e2e. The system level needs the API and Postgres already running (`pnpm dev:setup` and `pnpm dev` in `apps/api`), so it is not part of it.
+`pnpm test` runs unit, component and e2e. The system level needs the API and Postgres already running (`pnpm dev:setup` and `pnpm dev` in `apps/api`), so it is not part of `pnpm test`. CI runs it in its own job, `web / test:system`, whenever the API or the web changes: the steps are in [ci.yml](../../../.github/workflows/ci.yml).
 
 ```
          ▲  system     one scenario per thing only a real API can prove
@@ -73,9 +73,6 @@ test.describe('given a free table', () => {
 ### system: what mocks cannot prove
 
 [book-table.system.test.ts](../tests/suites/system/book-table.system.test.ts) runs the production build (`vite preview`, which also proxies `/api`) against the real API. The build is made with a real token that the API's `dev:token` script mints (through `VITE_SYSTEM_TEST_TOKEN`, on the config's command line only), so it needs `apps/api/.env`. It checks only what a mock cannot: a reservation is made, a closed day is refused with its sentence, a token the API refuses ends the session, and Storybook is published next to the app.
-
-> [!WARNING]
-> **System tests do not run in CI yet.** CI runs unit, component and e2e, so nothing there executes the built web against the real API. Running them is pending: they need the API and Postgres up in the job. Until then, run `pnpm test:system` before merging a change that touches the API client or the build.
 
 > [!NOTE]
 > **System tests do not belong to the web.** They run the web, the API and Postgres together, so they are candidates to leave this app for a place of their own, at the repo level. They stay here for now because it is convenient: the web is where a user sees the result, and it has Playwright already.
@@ -231,4 +228,4 @@ Every failed e2e or system test keeps, with no flag to remember:
 
 To keep it for tests that pass, to attach to a ticket, set `EVIDENCE=1` and the same three are recorded for every test, with a 1280×720 video and a full-page screenshot (`EVIDENCE=1 pnpm test:e2e`, or `pnpm test:system`). The run says so with a 🎬 line at the start. The folder is cleaned at the start of every run, so copy what you need out of `node_modules/.playwright/<level>`. The settings live in [evidence.ts](../tests/evidence.ts).
 
-In CI, a failed e2e job uploads the e2e report and its folder as the artifact `e2e-evidence` (7 days), under the run's Summary. Passing tests keep nothing, so a green run costs no space. System tests also keep it locally; CI does not upload theirs yet, since they do not run there.
+In CI, a failed e2e job uploads the e2e report and its folder as the artifact `e2e-evidence` (7 days), and a failed system job uploads `system-evidence`, with the API's log too, both under the run's Summary. Passing tests keep nothing, so a green run costs no space.
