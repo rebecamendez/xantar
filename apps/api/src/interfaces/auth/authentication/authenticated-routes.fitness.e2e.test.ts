@@ -1,11 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { AppModule } from '#app.module.js';
 import { CASA_XANTAR } from '#test/fixtures/casa-xantar.js';
 import { controllersOf } from '#test/support/controllers.js';
 import { useTestApp } from '#test/support/e2e.js';
 import { label, type ServedRoute, servedRoutes } from '#test/support/routes.js';
-
-import { AppModule } from '../../../app.module.js';
 
 // Fitness function: walks every served route, so a new one is checked without editing this file.
 

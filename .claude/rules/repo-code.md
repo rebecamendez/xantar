@@ -24,6 +24,7 @@ Code should explain itself. Explicit visibility and return types make a contract
 - [MUST] declare `public`, `protected` or `private` on every class member: methods, properties and parameter properties. Constructors are the exception: never `public`, only `private` when the class has a factory. { repo-code.explicit-member-visibility }
 - [MUST] declare an explicit return type on every class method and function declaration. { repo-code.explicit-return-type }
 - [MUST] expose state as `public readonly` fields, and add a getter or setter only when it is needed: it computes, validates, or gives read access to a private field that methods change. Never keep state in a `props` object mirrored by getters: ESLint rejects that. { repo-code.readonly-over-getters }
+- [MUST] in `apps/api`, import with a relative path only from the same folder (`./`) or its parent (`../`), and with the aliases `#shared/*`, `#modules/*`, `#interfaces/*` and `#app.module.js` anything farther or in another area. { repo-code.import-aliases }
 
 ### Comments
 

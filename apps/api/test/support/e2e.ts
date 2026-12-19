@@ -3,7 +3,8 @@ import type { INestApplication } from '@nestjs/common';
 import { connectMcpClient } from '@nestjs/mcp/testing';
 import { afterAll, beforeAll, expect } from 'vitest';
 
-import type { PrismaService } from '../../src/shared/infrastructure/postgres/prisma.service.js';
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+
 import type { TestLogs } from './logs.js';
 import { startTestApp, type TestApp, type TestAppOptions } from './test-app.js';
 import { startDatabaseContainer, type TestDatabase } from './testcontainers.setup.js';

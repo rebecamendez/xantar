@@ -2,7 +2,8 @@ import { AuthenticationModule, type JwtSignerOptions } from '@nestjs/authenticat
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Module } from '@nestjs/common';
 
-import { AppConfig } from '../../shared/config/app-config.js';
+import { AppConfig } from '#shared/config/app-config.js';
+
 import { JwtUserProvider } from './authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from './authentication/providers/service-account-key.provider.js';
 import { RestaurantAccessPolicy } from './authorization/restaurant-access.policy.js';

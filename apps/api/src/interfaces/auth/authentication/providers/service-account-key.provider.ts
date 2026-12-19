@@ -1,7 +1,8 @@
 import { ApiKeyProvider, type ApiKeyRecord, AuthenticationRegistry } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 
-import { AppConfig } from '../../../../shared/config/app-config.js';
+import { AppConfig } from '#shared/config/app-config.js';
+
 import type { Principal } from '../principal.js';
 
 /** Lets secret scanners recognize a leaked key. */

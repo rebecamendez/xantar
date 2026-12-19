@@ -1,4 +1,4 @@
-import type { Actor } from '../../../../shared/domain/actor.js';
+import type { Actor } from '#shared/domain/actor.js';
 
 export interface {{Pascal}}{{Kind}} {
   readonly actor: Actor;

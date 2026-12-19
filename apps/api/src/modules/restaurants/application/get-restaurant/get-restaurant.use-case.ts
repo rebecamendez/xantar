@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { RestaurantRepository } from '../../domain/ports/restaurant-repository.port.js';
+import { RestaurantRepository } from '#modules/restaurants/domain/ports/restaurant-repository.port.js';
+
 import type { GetRestaurantQuery, GetRestaurantResult } from './get-restaurant.query.js';
 
 @Injectable()

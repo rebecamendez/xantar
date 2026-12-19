@@ -1,7 +1,7 @@
 import { ApiKeyProvider, type Duration, type GeneratedApiKey, JwtSigner } from '@nestjs/authentication';
 
-import type { Membership } from '../../src/interfaces/auth/authentication/principal.js';
-import { API_KEY_PREFIX } from '../../src/interfaces/auth/authentication/providers/service-account-key.provider.js';
+import type { Membership } from '#interfaces/auth/authentication/principal.js';
+import { API_KEY_PREFIX } from '#interfaces/auth/authentication/providers/service-account-key.provider.js';
 
 /** Test-only JWT settings: startTestApp() configures the app with the same ones. */
 export const TEST_JWT = {

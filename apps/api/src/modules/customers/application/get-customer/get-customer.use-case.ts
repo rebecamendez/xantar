@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { CustomerRepository } from '../../domain/ports/customer-repository.port.js';
+import { CustomerRepository } from '#modules/customers/domain/ports/customer-repository.port.js';
+
 import type { GetCustomerQuery, GetCustomerResult } from './get-customer.query.js';
 
 @Injectable()

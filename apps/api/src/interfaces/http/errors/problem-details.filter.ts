@@ -3,9 +3,10 @@ import { STATUS_CODES } from 'node:http';
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { DomainError, type DomainErrorKind } from '../../../shared/domain/domain-error.js';
-import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
-import { AUTH_CODE_BY_STATUS } from '../../auth/auth-error-codes.js';
+import { AUTH_CODE_BY_STATUS } from '#interfaces/auth/auth-error-codes.js';
+import { DomainError, type DomainErrorKind } from '#shared/domain/domain-error.js';
+import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
+
 import type { ProblemDetailsResponse } from './problem-details.response.js';
 
 const STATUS_BY_KIND: Record<DomainErrorKind, number> = {

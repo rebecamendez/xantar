@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { GetRestaurantUseCase } from '../../restaurants/application/get-restaurant/get-restaurant.use-case.js';
+import { GetRestaurantUseCase } from '#modules/restaurants/application/get-restaurant/get-restaurant.use-case.js';
+
 import type { BookableRestaurant } from '../domain/bookable-restaurant.js';
 import { RestaurantCatalogPort } from '../domain/ports/restaurant-catalog.port.js';
 

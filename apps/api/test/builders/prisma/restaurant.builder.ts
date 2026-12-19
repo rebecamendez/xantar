@@ -1,10 +1,7 @@
+import type { Prisma, Restaurant as RestaurantRow } from '#shared/infrastructure/postgres/generated/client.js';
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { CASA_XANTAR } from '#test/fixtures/casa-xantar.js';
 
-import type {
-  Prisma,
-  Restaurant as RestaurantRow,
-} from '../../../src/shared/infrastructure/postgres/generated/client.js';
-import type { PrismaService } from '../../../src/shared/infrastructure/postgres/prisma.service.js';
 import type { PrismaBuilder } from './builder.js';
 
 export class PrismaRestaurantBuilder implements PrismaBuilder<Prisma.RestaurantUncheckedCreateInput, RestaurantRow> {

@@ -15,17 +15,18 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 
-import type { CheckAvailabilityQuery } from '../../../../modules/reservations/application/check-availability/check-availability.query.js';
-import { CheckAvailabilityUseCase } from '../../../../modules/reservations/application/check-availability/check-availability.use-case.js';
-import type { CreateReservationCommand } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
-import { CreateReservationUseCase } from '../../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
-import { WideEventFields } from '../../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
-import { type Principal, toActor } from '../../../auth/authentication/principal.js';
-import { JwtUserProvider } from '../../../auth/authentication/providers/jwt-user.provider.js';
-import { ServiceAccountKeyProvider } from '../../../auth/authentication/providers/service-account-key.provider.js';
-import { RestaurantAccessPolicy } from '../../../auth/authorization/restaurant-access.policy.js';
-import { ApiProblemResponses } from '../../errors/problem-responses.decorator.js';
-import { ApiSuccessResponse } from '../../responses/success-response.decorator.js';
+import { type Principal, toActor } from '#interfaces/auth/authentication/principal.js';
+import { JwtUserProvider } from '#interfaces/auth/authentication/providers/jwt-user.provider.js';
+import { ServiceAccountKeyProvider } from '#interfaces/auth/authentication/providers/service-account-key.provider.js';
+import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restaurant-access.policy.js';
+import { ApiProblemResponses } from '#interfaces/http/errors/problem-responses.decorator.js';
+import { ApiSuccessResponse } from '#interfaces/http/responses/success-response.decorator.js';
+import type { CheckAvailabilityQuery } from '#modules/reservations/application/check-availability/check-availability.query.js';
+import { CheckAvailabilityUseCase } from '#modules/reservations/application/check-availability/check-availability.use-case.js';
+import type { CreateReservationCommand } from '#modules/reservations/application/create-reservation/create-reservation.command.js';
+import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
+
 import { type CheckAvailabilityRequest, checkAvailabilityRequest } from './dtos/check-availability.request.js';
 import {
   type CheckAvailabilityResponse,
@@ -96,7 +97,7 @@ export class ReservationsController {
     },
     response: (response: CheckAvailabilityResponse) => ({
       available: response.available,
-      ...(response.reason && { unavailableReason: response.reason }),
+      unavailableReason: response.reason,
     }),
   })
   @ApiOperation({ operationId: 'checkAvailability', summary: 'Check availability' })

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock, mockReset } from 'vitest-mock-extended';
 
+import type { Customer } from '#modules/customers/domain/customer.js';
+import type { CustomerRepository } from '#modules/customers/domain/ports/customer-repository.port.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { ANA } from '#test/fixtures/casa-xantar.js';
 
-import type { Customer } from '../../domain/customer.js';
-import type { CustomerRepository } from '../../domain/ports/customer-repository.port.js';
 import { GetCustomerUseCase } from './get-customer.use-case.js';
 
 const ana: Customer = { ...ANA, noShowCount: 2 };
