@@ -38,8 +38,12 @@ describe('PrismaRestaurantRepository', () => {
     describe('given a stored restaurant with a shift and a table', () => {
       it('should return the restaurant with its shifts and tables', async () => {
         const restaurant = await repository.findById(RESTAURANT_ID);
+        if (!restaurant) throw new Error('Expected restaurant to be found');
 
-        expect(restaurant).toStrictEqual({
+        expect({
+          ...restaurant,
+          timeZone: restaurant.timeZone.value,
+        }).toStrictEqual({
           id: RESTAURANT_ID,
           name: 'Casa Xantar',
           timeZone: 'Europe/Madrid',
@@ -55,6 +59,24 @@ describe('PrismaRestaurantRepository', () => {
     describe('given no restaurant with the requested id', () => {
       it('should return null', async () => {
         expect(await repository.findById(UNKNOWN_RESTAURANT_ID)).toBeNull();
+      });
+    });
+  });
+
+  describe('time zone integrity', () => {
+    describe('given an invalid IANA time zone', () => {
+      it('should reject the restaurant at the database', async () => {
+        const prisma = database?.prisma;
+        if (!prisma) throw new Error('Database not started');
+
+        await expect(
+          prisma.restaurant.create({
+            data: new PrismaRestaurantBuilder(prisma).build({
+              id: '00000000-0000-0000-0000-000000000099',
+              timeZone: 'Mars/Phobos',
+            }),
+          }),
+        ).rejects.toThrow();
       });
     });
   });

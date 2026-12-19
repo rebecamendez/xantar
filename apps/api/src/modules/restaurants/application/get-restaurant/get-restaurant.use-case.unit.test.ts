@@ -6,10 +6,12 @@ import { CASA_XANTAR, exampleTable, SATURDAY_DINNER_SHIFT } from '#test/fixtures
 
 import type { RestaurantRepository } from '../../domain/ports/restaurant-repository.port.js';
 import type { Restaurant } from '../../domain/restaurant.js';
+import { TimeZone } from '../../domain/value-objects/time-zone.js';
 import { GetRestaurantUseCase } from './get-restaurant.use-case.js';
 
 const casaXantar: Restaurant = {
   ...CASA_XANTAR,
+  timeZone: TimeZone.of(CASA_XANTAR.timeZone),
   shifts: [SATURDAY_DINNER_SHIFT],
   tables: [exampleTable('T1')],
 };
