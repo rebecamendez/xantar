@@ -11,10 +11,14 @@ export interface ServiceAccountKey {
 const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
+/** The shapes `pnpm dev:api-key` prints, so a pasted secret or a cut-off hash fails at startup instead of never matching. */
+const KEY_ID = /^[0-9a-f]{16}$/;
+const SHA256_BASE64URL = /^[A-Za-z0-9_-]{43}$/;
+
 const serviceAccountKey = z
   .string()
   .transform((entry) => entry.split(':').map((part) => part.trim()))
-  .pipe(z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]))
+  .pipe(z.tuple([z.string().regex(KEY_ID), z.string().regex(SHA256_BASE64URL), z.string().min(1)]))
   .transform(([id, hash, name]): ServiceAccountKey => ({ id, hash, name }));
 
 const envSchema = z.object({
@@ -27,7 +31,11 @@ const envSchema = z.object({
     .string()
     .default('')
     .transform((value) => value.split(';').filter((entry) => entry.trim() !== ''))
-    .pipe(z.array(serviceAccountKey)),
+    .pipe(z.array(serviceAccountKey))
+    .refine(
+      (keys) => new Set(keys.map((key) => key.id)).size === keys.length,
+      'Each service account key id must be unique',
+    ),
   API_DOCS_ENABLED: z.stringbool().default(false),
   RESPONSE_VALIDATION_ENABLED: z.stringbool().default(true),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
