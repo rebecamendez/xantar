@@ -309,7 +309,7 @@ voice01:<hash>:voice-agent       # all the config keeps: never the secret
 **What else gets a 401:**
 
 - A user token for another API or environment: issuer and audience are checked.
-- A user token issued more than an hour ago, whatever its `exp` says. Its roles cannot be revoked ([ADR 0002](adrs/0002-verify-tokens-no-user-management.md)), so this bounds how long a removed role keeps working.
+- A user token issued more than an hour ago, whatever its `exp` says. Its roles cannot be revoked ([API ADR 0002: Verify tokens, no user management yet](adrs/0002-verify-tokens-no-user-management.md)), so this bounds how long a removed role keeps working.
 - A user token whose ids are not UUIDs.
 - An API key from another environment: keys are per deployment (`SERVICE_ACCOUNT_KEYS`). The API does not start if an entry is not what `pnpm dev:api-key` prints, or if an id repeats.
 
