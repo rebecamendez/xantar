@@ -36,7 +36,7 @@ If a component is missing, add it to `shared/ui` before any screen uses it, in t
 
 ### 2.2 Feature
 
-Copy the golden sample: `api/` for the hook and the form schema, `model/` for plain types, `ui/` for the screen ([repo-web-architecture.feature-folders](../../rules/repo-web-architecture.md)). Call the API only through the generated hooks, and take a form's validation from the generated schema.
+The web has no scaffold script: copy the golden sample. `api/` for the hook and the form schema, `model/` for plain types, `ui/` for the screen ([repo-web-architecture.feature-folders](../../rules/repo-web-architecture.md)). Call the API only through the generated hooks, and take a form's validation from the generated schema.
 
 ### 2.3 Texts and errors
 
