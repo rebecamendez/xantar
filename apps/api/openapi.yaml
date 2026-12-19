@@ -130,8 +130,9 @@ components:
           type: string
         customerNoShowCount:
           description: Counting every no-show, this reservation included.
+          example: 1
           maximum: 9007199254740991
-          minimum: -9007199254740991
+          minimum: 0
           type: integer
         customerPhone:
           example: "+34600000101"
@@ -140,8 +141,9 @@ components:
           format: uuid
           type: string
         partySize:
+          example: 2
           maximum: 9007199254740991
-          minimum: -9007199254740991
+          minimum: 1
           type: integer
         status:
           enum:
@@ -192,8 +194,9 @@ components:
           type: string
         noShowThreshold:
           description: No-shows after which a customer cannot book.
+          example: 3
           maximum: 9007199254740991
-          minimum: -9007199254740991
+          minimum: 1
           type: integer
         reservations:
           description: The earliest first.
