@@ -70,7 +70,7 @@ These are the business rules. Each implemented rule lives in a domain policy or 
 
 ## Decisions on the details
 
-Kept deliberately simple for this first iteration. Each one can be revisited. When the decision is a domain policy, its name links to it; the rest live in an entity, a value object, the database, or wait for their use case.
+Kept deliberately simple for this first iteration. Each one can be revisited. When the decision is a domain policy, its name links to it; the rest live in an entity, a value object, the database, or wait for their use case. A decided rule that is not built yet is marked _(planned)_ and has no link until it is.
 
 - **Time.** Everything is stored in UTC. Shifts and user input are interpreted in the restaurant's time zone.
 - **[Slots](../../apps/api/src/modules/reservations/domain/policies/reservation-time.policy.ts)**. Start times must be aligned to the slot interval (13:00, 13:15...). Reservations in the past are rejected. No maximum reservation horizon yet.
