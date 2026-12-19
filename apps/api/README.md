@@ -45,7 +45,7 @@ claude mcp add --transport http --header "Authorization: Bearer $(pnpm --silent 
 2. In Bruno, open `apps/api/.tmp/bruno` and pick the `local` environment.
 3. Sync it with the OpenAPI spec to get the requests. Sync again after a new endpoint.
 
-Everything you change there stays on your machine. The API refuses tokens older than 8 hours: run `pnpm dev:bruno` again, which keeps your requests.
+Everything you change there stays on your machine. The API refuses tokens older than 8 hours: run `pnpm dev:bruno` again, which keeps your requests. To sign in as someone else, it takes the same options as `dev:token`: `pnpm dev:bruno --role staff`.
 
 ## 🛠️ Commands
 
@@ -56,7 +56,7 @@ pnpm lint                # formatting, ESLint, architecture rules, types and the
 pnpm test                # every test level (test:unit, test:integration, test:e2e)
 pnpm arch:fitness        # the architecture rules and the fitness functions, in one go
 pnpm dev:token           # a user JWT: --sub, --customer, --restaurant, --role
-pnpm dev:bruno           # the Bruno collection in .tmp/bruno, with a fresh token
+pnpm dev:bruno           # the Bruno collection in .tmp/bruno, with a fresh token: same options as dev:token
 pnpm dev:new-endpoint    # what the xan-build-api-endpoint skill runs: --module, --name, --kind, --channels
 pnpm openapi:export      # regenerates openapi.yaml from the code (commit it)
 pnpm db:migration:new    # a migration from schema changes, without applying it
