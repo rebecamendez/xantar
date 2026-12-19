@@ -1,4 +1,9 @@
-import { useCreateReservation } from '@/shared/api/generated/endpoints/reservations/reservations';
+import { useQueryClient } from '@tanstack/react-query';
+
+import {
+  getListMyReservationsQueryKey,
+  useCreateReservation,
+} from '@/shared/api/generated/endpoints/reservations/reservations';
 import type { ApiError } from '@/shared/api/problem';
 
 import type { Confirmation, ReservationRequest } from '../model/reservation';
@@ -17,7 +22,10 @@ interface BookTable {
 
 /** The only place of this feature that knows the API's shapes: the UI sees only the feature's own model. */
 export function useBookTable({ restaurantId, customerId }: Params): BookTable {
-  const mutation = useCreateReservation<ApiError>();
+  const queryClient = useQueryClient();
+  const mutation = useCreateReservation<ApiError>({
+    mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMyReservationsQueryKey() }) },
+  });
   const response = mutation.data;
   return {
     book: (request) => {
