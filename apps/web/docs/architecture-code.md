@@ -64,7 +64,7 @@ The names follow the business words of the [glossary](../../../docs/context/doma
 
 ## Golden sample: book a table
 
-To add a feature, copy these files and change only names and what is shown. To understand one, read them from the URL down to the API: page, screen, hook, then model and schema.
+To add a feature, copy these files and change only names and what is shown: the web has no scaffold script, because with one feature there is nothing yet to extract. To understand one, read them from the URL down to the API: page, screen, hook, then model and schema.
 
 | Kind        | Golden sample                                                                 | What to look for                                                      |
 | ----------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -75,6 +75,14 @@ To add a feature, copy these files and change only names and what is shown. To u
 | Page        | [book-table-page.tsx](../src/pages/book-table/book-table-page.tsx)            | Reads the URL and the session; exports `Component` for the lazy route |
 
 The route is registered in [router.tsx](../src/app/router.tsx). Its tests are in [architecture-testing.md](architecture-testing.md).
+
+A component of the design system has its own samples, by what it is:
+
+| Kind                | Golden sample                                           | What to look for                                       |
+| ------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
+| Atom                | [button.tsx](../src/shared/ui/atoms/button.tsx)         | Built on Base UI, its variants with `cva`, tokens only |
+| Molecule            | [field.tsx](../src/shared/ui/molecules/field.tsx)       | Built from atoms and Base UI, plain props              |
+| Piece with no logic | [error-text.tsx](../src/shared/ui/atoms/error-text.tsx) | Only an element and its look: no library behind it     |
 
 ## Hooks
 
