@@ -278,6 +278,18 @@ Every controller and tool declares its providers at class level, even when they 
 
 To narrow one endpoint, decorate the method: `@Authenticate({ providers: [ServiceAccountKeyProvider] })` makes it machines only. A credential the route does not accept counts as none: 401.
 
+**Roles:** who does what is business, so it lives in [the actors of the domain](../../../docs/context/domain.md#who-is-involved) and in the "Who" column of [modules](context/modules.md); this page does not repeat it. This is how each caller reaches the two checks:
+
+| Caller          | What proves it                                       | Role check (`@Can`)            | Data check (`Actor`)                 |
+| --------------- | ---------------------------------------------------- | ------------------------------ | ------------------------------------ |
+| Customer        | `memberships` with role `customer`, and `customerId` | has a role in that restaurant  | `customer`, with their own id        |
+| Staff           | `memberships` with role `staff`                      | has a role in that restaurant  | `staff`                              |
+| Manager         | `memberships` with role `manager`                    | has a role in that restaurant  | `staff`: only the role check differs |
+| Service account | API key                                              | any (no scopes yet, see below) | `service_account`                    |
+
+- Roles are per restaurant: the token lists one role for each restaurant, and `roleIn` reads the one that matches the request.
+- Today the only ability is `book`. Each new use case with a different audience adds its own (for example, marking a no-show is for staff and managers only), so the role check keeps answering "which role", and never "whose data".
+
 **Environments and tenants:**
 
 - User tokens are checked for issuer and audience, so a token for another API or environment gets a 401.
