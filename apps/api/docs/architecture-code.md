@@ -297,8 +297,7 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
     { "restaurantId": "r-2", "role": "staff" }, // staff in r-2; any other restaurant: customer
   ],
 }
-// becomes: Principal { kind: 'user', userId: 'u-17', customerId: 'c-4', memberships }
-// roleIn: r-1 is manager, r-2 is staff, any other restaurant is customer
+// becomes a user Principal: manager in r-1, staff in r-2, customer in any other restaurant
 ```
 
 A service account brings an API key:
@@ -306,8 +305,7 @@ A service account brings an API key:
 ```text
 xan_<id>_<secret>   # the key: given once to the client
 <id>:<hash>:<name>  # all the config keeps: never the secret
-# becomes: Principal { kind: 'service_account', serviceAccountId, name }
-# roleIn: agent in every restaurant
+# becomes a service account Principal: agent in every restaurant
 ```
 
 **Environments:**
