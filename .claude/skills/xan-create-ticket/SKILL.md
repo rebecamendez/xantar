@@ -10,7 +10,8 @@ Turn an idea or a bug into a ticket that follows the repo's issue template. The 
 ## 1. Before you start
 
 1. Check that `gh` is available and logged in (`gh auth status`). If it is not, draft the issue anyway and hand the text to the user to paste.
-2. Read `.github/issue_template.md` now. It is the source of truth for the sections, their order and their placeholders: never rely on a copy in memory, and never copy its structure into this skill.
+2. Find out whether the ticket comes from a draft card on the board: the user links it or names it, or a draft in `gh project item-list 3 --owner rebecamendez --format json` (content `type` `DraftIssue`) is about the same work. If one may be, ask which. Keep its item id (`PVTI_...`) for step 5 and use its title and body as the starting point of step 2.
+3. Read `.github/issue_template.md` now. It is the source of truth for the sections, their order and their placeholders: never rely on a copy in memory, and never copy its structure into this skill.
 
 ## 2. Gather what the template asks for
 
@@ -40,6 +41,9 @@ Never invent details. If something is unknown, ask, or leave the optional block 
 
 The repo is public, so an issue is visible to everyone. Create it only if the user says so explicitly, e.g. "create it now" or "send it". A plain "create an issue" means write the draft.
 
-1. Create it from the draft: `sed '1,/^$/d' .tmp/issues/<title-in-kebab-case>.md | gh issue create --title "<title>" --label "<labels>" --type "<type>" --assignee @me --body-file - --project "Xantar"`, taking the title, labels and type from the header lines. The `sed` drops the header, up to the first blank line, so the body is sent as is. It lands in the Kanban, assigned to whoever creates it. If `--project` fails, add it afterwards with `gh project item-add 3 --owner rebecamendez --url <issue URL>`.
-2. If the ticket comes from a draft card on the board, tell the user and delete the draft only after they say so: `gh project item-delete 3 --owner rebecamendez --id <item id>`. See [CONTRIBUTING](../../../CONTRIBUTING.md#-tickets).
-3. Report the issue URL and number, and remind that the PR title will carry `(refs #N)` or `(closes #N)`.
+1. **From a draft card:** convert the card, never create a second issue next to it. The card keeps its place on the board, and there is nothing left to delete.
+   1. Convert it: `gh api graphql -f query='mutation($item:ID!,$repo:ID!){ convertProjectV2DraftIssueItemToIssue(input:{itemId:$item, repositoryId:$repo}){ item{ content{ ... on Issue { number url } } } } }' -f item=<item id> -f repo="$(gh repo view rebecamendez/xantar --json id -q .id)"`. It returns the new issue's number.
+   2. Fill it from the draft file: `sed '1,/^$/d' .tmp/issues/<title-in-kebab-case>.md | gh issue edit <N> --title "<title>" --add-label "<labels>" --add-assignee @me --body-file -`, then `gh issue edit <N> --type "<type>"`.
+2. **With no draft:** create it from the draft file: `sed '1,/^$/d' .tmp/issues/<title-in-kebab-case>.md | gh issue create --title "<title>" --label "<labels>" --type "<type>" --assignee @me --body-file - --project "Xantar"`, taking the title, labels and type from the header lines. The `sed` drops the header, up to the first blank line, so the body is sent as is. It lands in the Kanban, assigned to whoever creates it. If `--project` fails, add it afterwards with `gh project item-add 3 --owner rebecamendez --url <issue URL>`.
+3. If the work starts now, move the card to `In progress`, as [CONTRIBUTING](../../../CONTRIBUTING.md#-tickets) says: `gh project item-edit` with the item id, the project id (`gh project view 3 --owner rebecamendez --format json -q .id`) and the `Status` field and option ids (`gh project field-list 3 --owner rebecamendez --format json`).
+4. Report the issue URL and number, and remind that the PR title will carry `(refs #N)` or `(closes #N)`.
