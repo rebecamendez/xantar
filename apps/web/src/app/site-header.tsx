@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { readClaims } from '@/shared/auth/claims';
+import { readClaims, staffRestaurantId } from '@/shared/auth/claims';
 import { useToken } from '@/shared/auth/token-store';
 import { env } from '@/shared/config/env';
 import { Button } from '@/shared/ui/atoms/button';
@@ -13,7 +13,9 @@ import { ThemeToggle } from './theme-toggle';
 export function SiteHeader(): React.JSX.Element {
   const { t } = useTranslation();
   const token = useToken();
-  const signedIn = token !== null && readClaims(token) !== null;
+  const claims = token ? readClaims(token) : null;
+  const signedIn = claims !== null;
+  const isStaff = claims !== null && staffRestaurantId(claims, env.defaultRestaurantId) !== null;
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
       <Link
@@ -26,6 +28,11 @@ export function SiteHeader(): React.JSX.Element {
         {signedIn && (
           <Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/my-reservations" />}>
             {t('nav.reservations')}
+          </Button>
+        )}
+        {isStaff && (
+          <Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/staff/reservations" />}>
+            {t('nav.staff')}
           </Button>
         )}
         <LanguageSwitch />

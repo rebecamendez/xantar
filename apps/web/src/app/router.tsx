@@ -11,6 +11,7 @@ export const router = createBrowserRouter([
       { index: true, lazy: () => import('@/pages/home/home-page') },
       { path: 'restaurants/:restaurantId/book', lazy: () => import('@/pages/book-table/book-table-page') },
       { path: 'my-reservations', lazy: () => import('@/pages/my-reservations/my-reservations-page') },
+      { path: 'staff/reservations', lazy: () => import('@/pages/day-reservations/day-reservations-page') },
       { path: '*', lazy: () => import('@/pages/not-found/not-found-page') },
     ],
   },

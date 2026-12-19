@@ -76,6 +76,26 @@ export const en = {
   'error.code.reservation.not_found': 'We could not find that reservation.',
   'error.code.reservation.not_cancellable': 'That reservation cannot be cancelled.',
   'error.code.reservation.too_late_to_cancel': 'It is too late to cancel: please call the restaurant.',
+  'staff.title': 'Day reservations',
+  'staff.intro': 'Your restaurant, by time. Mark a no-show when a reservation has started and nobody came.',
+  'staff.date': 'Date',
+  'staff.loading': 'Loading…',
+  'staff.empty': 'There are no reservations on this day.',
+  'staff.noRestaurant': 'Your account is not staff of any restaurant.',
+  'staff.markNoShow': 'Mark as no-show',
+  'staff.confirmTitle': 'Mark this reservation as a no-show?',
+  'staff.confirmBody':
+    'The customer goes from {{from}} to {{to}} no-shows. At {{threshold}} they cannot book. This cannot be undone.',
+  'staff.confirmYes': 'Yes, mark as no-show',
+  'staff.confirmNo': 'Leave it as it is',
+  'staff.startedAgoMinutes': 'Started {{count}} min ago.',
+  'staff.startedAgoHours': 'Started {{count}} h ago.',
+  'staff.notStarted': 'It can be marked once the reservation starts.',
+  'staff.cancelled': 'A cancelled reservation cannot be marked.',
+  'staff.alreadyNoShow': 'It already counts against the customer.',
+  'nav.staff': 'Day reservations',
+  'error.code.reservation.not_markable_as_no_show': 'That reservation cannot be marked as a no-show.',
+  'error.code.reservation.not_started': 'It is too early: the reservation has not started yet.',
 } as const;
 
 export type MessageKey = keyof typeof en;

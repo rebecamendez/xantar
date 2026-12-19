@@ -2,3 +2,5 @@
 export const MY_RESERVATIONS_PATH = '/my-reservations';
 
 export const BOOK_TABLE_PATH = '/restaurants/01900000-0000-7000-8000-000000000001/book';
+
+export const STAFF_RESERVATIONS_PATH = '/staff/reservations';

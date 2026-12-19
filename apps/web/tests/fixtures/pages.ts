@@ -5,6 +5,7 @@ import { BookTablePage } from '../pages/book-table.page';
 import { HomePage } from '../pages/home.page';
 import { MyReservationsPage } from '../pages/my-reservations.page';
 import { NotFoundPage } from '../pages/not-found.page';
+import { StaffReservationsPage } from '../pages/staff-reservations.page';
 
 interface Pages {
   readonly appPage: AppPage;
@@ -12,6 +13,7 @@ interface Pages {
   readonly homePage: HomePage;
   readonly myReservationsPage: MyReservationsPage;
   readonly notFoundPage: NotFoundPage;
+  readonly staffReservationsPage: StaffReservationsPage;
 }
 
 /** Every test gets its page objects as fixtures, so a test never writes a locator. */
@@ -30,6 +32,9 @@ export const test = base.extend<Pages>({
   },
   notFoundPage: async ({ page }, use) => {
     await use(new NotFoundPage(page));
+  },
+  staffReservationsPage: async ({ page }, use) => {
+    await use(new StaffReservationsPage(page));
   },
 });
 
