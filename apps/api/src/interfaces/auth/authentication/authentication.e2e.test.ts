@@ -74,10 +74,21 @@ describe('Authentication', () => {
     });
 
     describe('when an id in its claims is not a UUID', () => {
-      it('should refuse it (401 Unauthorized)', async () => {
+      it('should refuse it when the restaurant id is not a UUID (401 Unauthorized)', async () => {
         const malformedId = userToken({
           sub: ANA.userId,
           memberships: [{ restaurantId: 'casa-xantar', role: 'manager' }],
+        });
+
+        const response = await callWith(malformedId);
+
+        expect(response.status).toBe(401);
+      });
+
+      it('should refuse it when the customer id is not a UUID (401 Unauthorized)', async () => {
+        const malformedId = userToken({
+          sub: ANA.userId,
+          customerId: 'ana',
         });
 
         const response = await callWith(malformedId);

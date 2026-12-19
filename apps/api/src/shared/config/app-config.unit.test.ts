@@ -30,6 +30,14 @@ describe('AppConfig', () => {
       });
     });
 
+    describe('when an entry holds a cut-off hash', () => {
+      it('should refuse to start', () => {
+        const { id, hash } = newServiceAccountKey();
+
+        expect(() => configWithKeys(`${id}:${hash.slice(0, -1)}:voice-agent`)).toThrow();
+      });
+    });
+
     describe('when two entries share an id', () => {
       it('should refuse to start', () => {
         const { id, hash } = newServiceAccountKey();
