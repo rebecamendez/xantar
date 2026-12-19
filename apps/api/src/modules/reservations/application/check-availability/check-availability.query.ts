@@ -35,6 +35,8 @@ export interface CheckAvailabilityQuery {
   readonly date: string; // YYYY-MM-DD, restaurant's time zone
   readonly time: string; // HH:mm, restaurant's time zone
   readonly zone?: TableZone | undefined;
+  /** A reservation to leave out when counting busy tables, so one being changed does not compete with itself. */
+  readonly ignoreReservationId?: string | undefined;
 }
 
 export type CheckAvailabilityResult =

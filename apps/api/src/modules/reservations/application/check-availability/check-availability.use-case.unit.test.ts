@@ -150,6 +150,31 @@ describe('check-availability', { tags: ['acceptance'] }, () => {
     });
   });
 
+  describe('given the only table that fits is held by the reservation being changed', () => {
+    const heldId = '01900000-0000-7000-8000-000000003000';
+
+    describe('when that reservation is left out', () => {
+      it('should count its table as free', async () => {
+        tablesTaken('T3', 'P2');
+
+        expect(await check({ partySize: 4, ignoreReservationId: heldId, actor: { kind: 'staff' } })).toStrictEqual({
+          available: true,
+        });
+      });
+    });
+
+    describe("when a customer names another customer's reservation", () => {
+      it('should still count its table as taken', async () => {
+        tablesTaken('T3', 'P2');
+
+        expect(await check({ partySize: 4, ignoreReservationId: heldId })).toStrictEqual({
+          available: false,
+          reason: 'reservation.no_table_available',
+        });
+      });
+    });
+  });
+
   describe('given the dining room is full and the terrace is free', () => {
     describe('when a zone is asked for', () => {
       it('should count only the tables in that zone', async () => {

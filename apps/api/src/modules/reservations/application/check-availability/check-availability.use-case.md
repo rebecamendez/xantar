@@ -1,6 +1,6 @@
 # Check availability
 
-Tells whether a table is free for a party on a date and time, and if not, why. It answers yes or no, never which table, and suggests no other times.
+Tells whether a table is free for a party on a date and time, and if not, why. It answers yes or no, never which table, and suggests no other times. It can leave one reservation out, so a reservation that is being changed does not compete with its own table.
 
 - **Who:** anyone who may book: customers, staff, managers and service accounts.
 - **Entry points:** `GET /restaurants/:restaurantId/availability`, and the MCP tool `check_availability`.
@@ -27,6 +27,8 @@ sequenceDiagram
 ```
 
 It runs the same checks as [create reservation](../create-reservation/create-reservation.use-case.md), but a check that means "no table then" is an answer, not an error: `{ available: false, reason }`, with the `code` creating the reservation would refuse with. Who the customer is plays no part, so the no-show block is left to creating the reservation.
+
+Leaving a reservation out (`ignoreReservationId`) frees its table in the count. A customer can leave out only their own reservation: naming someone else's changes nothing and gets the usual answer, so it never says that the reservation exists. Staff and service accounts can leave out any ([isLeftOut](../../domain/policies/ignored-reservation.policy.ts)).
 
 ## What it checks, in order
 
