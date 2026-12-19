@@ -2,6 +2,8 @@
 
 Architecture decisions specific to the API ([which decisions](../../../../.claude/rules/repo-docs.md#what-goes-where)), numbered independently from the [repo-wide ADRs](../../../../docs/adrs/index.md).
 
+An alternative that could be the better answer later is marked with 🎯 and `(to revisit)`, and says what would trigger the change.
+
 | #                                                         | Decision                                               | Status             |
 | --------------------------------------------------------- | ------------------------------------------------------ | ------------------ |
 | [0001](0001-relational-database.md)                       | Relational database for reservations                   | accepted           |
