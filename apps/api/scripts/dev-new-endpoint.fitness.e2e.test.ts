@@ -12,7 +12,7 @@ import {
   type RenderedFile,
   renderEndpoint,
   type Route,
-} from './new-endpoint.js';
+} from './dev-new-endpoint.js';
 
 const API = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_TIMEOUT = 240_000;
