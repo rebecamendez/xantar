@@ -38,13 +38,14 @@ export abstract class TableUsagePort {
 // restaurants/infrastructure: the adapter takes the use case by plain injection.
 constructor(private readonly getTableUsage: GetTableUsageUseCase) { super(); }
 
-// restaurants/infrastructure: a global module, imported by AppModule, provides the port.
+// restaurants/infrastructure: TableUsageModule, global and imported by AppModule, provides the port.
 @Global()
 @Module({
   imports: [ReservationsModule],
   providers: [{ provide: TableUsagePort, useClass: TableUsageAdapter }],
   exports: [TableUsagePort],
 })
+export class TableUsageModule {}
 ```
 
 - `reservations` exposes `GetTableUsageUseCase`, an internal query that nothing outside the API calls.
