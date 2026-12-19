@@ -13,7 +13,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env['CI']),
   retries: 0, // flaky if it needs one: repo-testing.no-retries
   reporter: [
-    process.env['CI'] ? ['github'] : ['list'],
+    ['list'],
+    ...(process.env['CI'] ? [['github'] as const] : []),
     ['html', { open: 'never', outputFolder: 'node_modules/.playwright-report/e2e' }],
   ],
   use: {
