@@ -194,4 +194,99 @@ describe('ReservationsController over HTTP', () => {
       });
     });
   });
+
+  function checkAvailability(
+    params: Record<string, string>,
+    token = anaToken,
+    restaurant: string = restaurantId,
+  ): Promise<Response> {
+    return api.get(`/restaurants/${restaurant}/availability?${new URLSearchParams(params).toString()}`, { token });
+  }
+
+  // A Saturday no test above books, so every table is free.
+  const freeSaturday = '2027-01-09';
+  const saturdayDinnerForTwo = { partySize: '2', date: freeSaturday, time: SATURDAY_DINNER.time };
+
+  describe('check-availability (GET /restaurants/:restaurantId/availability)', () => {
+    describe('given Casa Xantar with every table free', () => {
+      describe('when a customer checks availability', () => {
+        it('should answer yes (200 OK)', async () => {
+          const response = await checkAvailability(saturdayDinnerForTwo);
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toStrictEqual({ available: true });
+        });
+      });
+
+      describe('when a service account checks availability', () => {
+        it('should answer it (200 OK)', async () => {
+          const response = await checkAvailability(saturdayDinnerForTwo, api.serviceAccountKey);
+
+          expect(response.status).toBe(200);
+        });
+      });
+
+      describe('when the time is outside every open shift', () => {
+        it('should answer no, with the reason (200 OK)', async () => {
+          const response = await checkAvailability({ ...saturdayDinnerForTwo, time: '18:00' });
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toStrictEqual({ available: false, reason: 'reservation.outside_open_shift' });
+        });
+
+        it('should write the wide event with what was asked and the answer (200 OK)', async () => {
+          api.logs.clear();
+
+          await checkAvailability({ ...saturdayDinnerForTwo, time: '18:00' });
+
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'info',
+              msg: 'Check availability',
+              outcome: 'ok',
+              actorKind: 'user',
+              actorId: ANA.userId,
+              partySize: 2,
+              reservationDate: freeSaturday,
+              reservationTime: '18:00',
+              available: false,
+              unavailableReason: 'reservation.outside_open_shift',
+              'http.route': '/restaurants/:restaurantId/availability',
+              'http.response.status_code': 200,
+            },
+          ]);
+        });
+      });
+
+      describe('when the date does not exist', () => {
+        it('should refuse the question (422 Unprocessable Content)', async () => {
+          const response = await checkAvailability({ ...saturdayDinnerForTwo, date: '2026-02-30' });
+
+          await expectProblem(response, 422, 'reservation.invalid_time');
+        });
+      });
+
+      describe('when the restaurant does not exist', () => {
+        it('should report it (404 Not Found)', async () => {
+          const response = await checkAvailability(saturdayDinnerForTwo, anaToken, MISSING_ID);
+
+          await expectProblem(response, 404, 'reservation.restaurant_not_found');
+        });
+      });
+
+      describe('when the input is invalid', () => {
+        it('should list what is wrong (400 Bad Request)', async () => {
+          const response = await checkAvailability({ ...saturdayDinnerForTwo, partySize: '0', time: '9pm' });
+
+          expect(response.status).toBe(400);
+          expect(await response.json()).toMatchObject({
+            errors: expect.arrayContaining([
+              'partySize: Too small: expected number to be >=1',
+              'time: must be HH:mm',
+            ]) as unknown,
+          });
+        });
+      });
+    });
+  });
 });

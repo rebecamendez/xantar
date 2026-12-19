@@ -4,15 +4,19 @@ import {
   Body,
   Controller,
   type ExecutionContext,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 
+import type { CheckAvailabilityQuery } from '../../../../modules/reservations/application/check-availability/check-availability.query.js';
+import { CheckAvailabilityUseCase } from '../../../../modules/reservations/application/check-availability/check-availability.use-case.js';
 import type { CreateReservationCommand } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '../../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
 import { WideEventFields } from '../../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
@@ -22,6 +26,12 @@ import { ServiceAccountKeyProvider } from '../../../auth/authentication/provider
 import { RestaurantAccessPolicy } from '../../../auth/authorization/restaurant-access.policy.js';
 import { ApiProblemResponses } from '../../errors/problem-responses.decorator.js';
 import { ApiSuccessResponse } from '../../responses/success-response.decorator.js';
+import { type CheckAvailabilityRequest, checkAvailabilityRequest } from './dtos/check-availability.request.js';
+import {
+  type CheckAvailabilityResponse,
+  checkAvailabilityResponse,
+  toResponse as toAvailabilityResponse,
+} from './dtos/check-availability.response.js';
 import { type CreateReservationRequest, createReservationRequest } from './dtos/create-reservation.request.js';
 import {
   type CreateReservationResponse,
@@ -37,11 +47,14 @@ function restaurantIdParam(context: ExecutionContext): [string] {
 @ApiTags('reservations')
 @ApiBearerAuth()
 @Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
-@Controller('restaurants/:restaurantId/reservations')
+@Controller('restaurants/:restaurantId')
 export class ReservationsController {
-  constructor(private readonly createReservation: CreateReservationUseCase) {}
+  constructor(
+    private readonly createReservation: CreateReservationUseCase,
+    private readonly checkAvailability: CheckAvailabilityUseCase,
+  ) {}
 
-  @Post()
+  @Post('reservations')
   @HttpCode(HttpStatus.CREATED)
   @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
   @WideEventFields({
@@ -68,6 +81,51 @@ export class ReservationsController {
     const command = this.toCommand(principal, restaurantId, request);
     const result = await this.createReservation.execute(command);
     return toResponse(result);
+  }
+
+  @Get('availability')
+  @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
+  @WideEventFields({
+    request: {
+      schema: checkAvailabilityRequest,
+      fields: (request) => ({
+        partySize: request.partySize,
+        reservationDate: request.date,
+        reservationTime: request.time,
+      }),
+    },
+    response: (response: CheckAvailabilityResponse) => ({
+      available: response.available,
+      ...(response.reason && { unavailableReason: response.reason }),
+    }),
+  })
+  @ApiOperation({ operationId: 'checkAvailability', summary: 'Check availability' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiSuccessResponse(HttpStatus.OK, checkAvailabilityResponse, 'Whether a table is free, and why not.')
+  @ApiProblemResponses(400, 401, 403, 404, 422)
+  public async check(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Query({ schema: checkAvailabilityRequest }) request: CheckAvailabilityRequest,
+    @CurrentUser() principal: Principal,
+  ): Promise<CheckAvailabilityResponse> {
+    const query = this.toQuery(principal, restaurantId, request);
+    const result = await this.checkAvailability.execute(query);
+    return toAvailabilityResponse(result);
+  }
+
+  private toQuery(
+    principal: Principal,
+    restaurantId: string,
+    request: CheckAvailabilityRequest,
+  ): CheckAvailabilityQuery {
+    return {
+      actor: toActor(principal, restaurantId),
+      restaurantId,
+      partySize: request.partySize,
+      date: request.date,
+      time: request.time,
+      zone: request.zone,
+    };
   }
 
   private toCommand(

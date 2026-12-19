@@ -153,4 +153,66 @@ describe('ReservationsTool over MCP', () => {
       });
     });
   });
+
+  const saturdayDinnerForTwo = { restaurantId, partySize: 2, date: SATURDAY_DINNER.date, time: SATURDAY_DINNER.time };
+
+  function checkAvailability(args: Record<string, unknown>, token = anaToken): Promise<CallToolResult> {
+    return api.callTool('check_availability', args, { token });
+  }
+
+  describe('check-availability (check_availability)', () => {
+    describe('given Casa Xantar with every table free', () => {
+      describe('when a customer checks availability', () => {
+        it('should answer yes (result)', async () => {
+          const result = await checkAvailability(saturdayDinnerForTwo);
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toStrictEqual({ available: true });
+        });
+      });
+
+      describe('when a service account checks availability', () => {
+        it('should answer it (result)', async () => {
+          const result = await checkAvailability(saturdayDinnerForTwo, api.serviceAccountKey);
+
+          expect(result.isError).toBeUndefined();
+        });
+      });
+
+      describe('when the party is bigger than every table', () => {
+        it('should answer no, with the reason (result)', async () => {
+          const result = await checkAvailability({ ...saturdayDinnerForTwo, partySize: 99 });
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toStrictEqual({ available: false, reason: 'reservation.party_too_large' });
+        });
+
+        it('should write the wide event with what was asked and the answer (result)', async () => {
+          api.logs.clear();
+
+          await checkAvailability({ ...saturdayDinnerForTwo, partySize: 99 });
+
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'info',
+              msg: 'Check availability',
+              outcome: 'ok',
+              partySize: 99,
+              available: false,
+              unavailableReason: 'reservation.party_too_large',
+              'gen_ai.tool.name': 'check_availability',
+            },
+          ]);
+        });
+      });
+
+      describe('when the date does not exist', () => {
+        it('should refuse the question (tool error reservation.invalid_time)', async () => {
+          const result = await checkAvailability({ ...saturdayDinnerForTwo, date: '2026-02-30' });
+
+          expectToolError(result, 'reservation.invalid_time');
+        });
+      });
+    });
+  });
 });
