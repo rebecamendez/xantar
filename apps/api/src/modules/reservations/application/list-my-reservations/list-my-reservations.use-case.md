@@ -2,7 +2,7 @@
 
 Lists a customer's own reservations, in every restaurant, upcoming and past, so they can see them and cancel one.
 
-- **Who:** a signed-in user with a customer record. Staff and managers use it as customers, with their own reservations only. Service accounts cannot.
+- **Who:** a signed-in user with a customer record. Staff and managers use it as customers, with their own reservations only. A service account's key does not authenticate here: it gets 401.
 - **Entry points:** `GET /reservations`. There is no MCP tool: nothing asks for one yet.
 - **Changes:** nothing. It only reads.
 - **Scenarios:** [list-my-reservations.use-case.unit.test.ts](list-my-reservations.use-case.unit.test.ts), one per acceptance criterion.
