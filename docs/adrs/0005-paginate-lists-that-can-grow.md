@@ -12,7 +12,7 @@ A list that returns everything gets slower as its data grows, and a customer's r
 Every list endpoint is **paginated or declared bounded**, never left open by accident.
 
 - **Paginated:** a list whose size grows with the history of a person or a restaurant.
-- **Bounded:** a list the business itself limits. It is declared in the API's fitness test with the reason, so adding a list forces the choice.
+- **Bounded:** a list the business itself limits. It is declared in the API's [fitness test](../../apps/api/src/interfaces/http/openapi/list-pagination.fitness.e2e.test.ts) with the reason, so adding a list forces the choice.
 
 Pagination is by **cursor**, not by `offset`:
 
@@ -39,7 +39,7 @@ The web loads more as the person scrolls:
 
 ## Consequences
 
-- A new list endpoint cannot ship without the choice: the fitness test fails until it is paginated or declared bounded.
+- A new list endpoint cannot ship without the choice: the [fitness test](../../apps/api/src/interfaces/http/openapi/list-pagination.fitness.e2e.test.ts) fails until it is paginated or declared bounded.
 - No row repeats or is skipped when data changes while someone browses.
 - A client cannot jump to page N or show "page 2 of 7". Nothing here needs it.
 
