@@ -64,7 +64,7 @@ These are the business rules. Each implemented rule lives in a domain policy or 
 1. **[Open shift](../../apps/api/src/modules/reservations/domain/policies/open-shift.policy.ts)**. A reservation's start time must fall inside an open shift of the restaurant. Only the start counts: a 15:30 reservation in a 13:00–16:00 shift is valid even though it ends at 17:00.
 2. **[Smallest table that fits](../../apps/api/src/modules/reservations/domain/policies/table-assignment.policy.ts)**. The reservation gets the smallest free table whose capacity is at least the party size. Ties are broken by table code, ascending. If the customer asked for a zone, only tables in that zone are considered.
 3. **[Who may act](../../apps/api/src/modules/reservations/domain/policies/reservation-ownership.policy.ts)**. A customer acts only on their own reservations; staff, managers and service accounts act for any customer.
-4. **Cancellation window (planned).** A customer can cancel up to 2 hours before the start time.
+4. **[Cancellation window](../../apps/api/src/modules/reservations/domain/policies/cancellation.policy.ts)**. A customer can cancel up to 2 hours before the start time.
 5. **Fixed duration.** Every reservation lasts the restaurant's reservation duration.
 6. **[No-show block](../../apps/api/src/modules/reservations/domain/policies/no-show.policy.ts)**. A customer whose no-show count has reached the threshold cannot book.
 
@@ -77,7 +77,7 @@ Kept deliberately simple for this first iteration. Each one can be revisited. Wh
 - **Shifts.** Weekly and recurring. A shift cannot cross midnight. No holidays or one-off closures yet.
 - **Tables.** Tables are never combined: a party bigger than every table is rejected. No minimum party size per table. No cleanup buffer: a table freed at 14:30 can be booked at 14:30.
 - **Availability.** Answers for one specific date, time and party size: yes or no, and why not.
-- **Cancel.** Customers cancel only their own reservations, within the window. Staff and managers can cancel any reservation at any time.
+- **Cancel.** Customers cancel only their own reservations, within the window. Staff, managers and service accounts can cancel any reservation at any time. Only an active reservation can be cancelled. Another customer's reservation is answered as "not found", the same as one that does not exist.
 - **Modify.** Time and party size can change, within the same 2-hour window. The table is reassigned with the same rules; if nothing fits, the reservation stays as it was.
 - **No-show.** Only staff and managers, only on a `confirmed` reservation, only after its start time. It increments the customer's no-show count.
 - **No-show history.** Counts forever. No expiry yet.
