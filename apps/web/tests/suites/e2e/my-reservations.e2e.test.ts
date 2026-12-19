@@ -6,6 +6,7 @@ import {
   MY_RESERVATIONS,
   NO_RESERVATIONS,
   reservationsThatCancel,
+  reservationsThatChange,
   SECOND_PAGE_FAILS_ONCE,
 } from '../../data/reservations.data';
 import { MY_RESERVATIONS_PATH } from '../../data/routes';
@@ -21,6 +22,20 @@ test.describe('My reservations page', () => {
         await myReservationsPage.cancel();
 
         await expect(myReservationsPage.upcoming.getByText('Cancelled')).toBeVisible();
+      });
+    });
+  });
+
+  test.describe('given an upcoming reservation that can be changed', () => {
+    test.describe('when the customer picks another time and party size', () => {
+      test('should show it changed', async ({ appPage, myReservationsPage, network }) => {
+        network.use(...reservationsThatChange());
+        await appPage.open(MY_RESERVATIONS_PATH);
+
+        await myReservationsPage.change('4', '21:30');
+
+        await expect(myReservationsPage.upcoming.getByText('Done: your reservation has changed.')).toBeVisible();
+        await expect(myReservationsPage.upcoming.getByText('Party of 4 · Dining room · Table T6')).toBeVisible();
       });
     });
   });
