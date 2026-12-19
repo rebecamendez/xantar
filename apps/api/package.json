@@ -34,6 +34,7 @@
     "openapi:check": "node dist/openapi.js && git diff --exit-code -- openapi.yaml",
     "dev:new-endpoint": "tsx scripts/new-endpoint.ts",
     "dev:token": "tsx scripts/dev-token.ts",
+    "dev:bruno": "tsx scripts/dev-bruno.ts",
     "dev:api-key": "tsx scripts/api-key.ts",
     "clean": "rm -rf dist coverage *.tsbuildinfo src/shared/infrastructure/postgres/generated node_modules"
   },
