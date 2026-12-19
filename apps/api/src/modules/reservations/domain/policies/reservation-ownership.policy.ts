@@ -1,4 +1,5 @@
-import type { Actor } from '../../../../shared/domain/actor.js';
+import type { Actor } from '#shared/domain/actor.js';
+
 import { NotYourReservationError } from '../reservation.errors.js';
 
 /** A customer books only for themselves; staff and service accounts book for anyone. */

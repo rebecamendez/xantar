@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 
-import { CustomersModule } from '../customers/customers.module.js';
-import { RestaurantsModule } from '../restaurants/restaurants.module.js';
+import { CustomersModule } from '#modules/customers/customers.module.js';
+import { RestaurantsModule } from '#modules/restaurants/restaurants.module.js';
+
 import { CheckAvailabilityUseCase } from './application/check-availability/check-availability.use-case.js';
 import { CreateReservationUseCase } from './application/create-reservation/create-reservation.use-case.js';
 import { NoShowHistoryPort } from './domain/ports/no-show-history.port.js';

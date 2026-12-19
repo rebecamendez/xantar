@@ -1,6 +1,5 @@
+import type { BookableRestaurant, ShiftWindow } from '#modules/reservations/domain/bookable-restaurant.js';
 import { CASA_XANTAR, CASA_XANTAR_SHIFT_TIMES, exampleTable } from '#test/fixtures/casa-xantar.js';
-
-import type { BookableRestaurant, ShiftWindow } from '../../src/modules/reservations/domain/bookable-restaurant.js';
 
 export const madridShifts: ShiftWindow[] = CASA_XANTAR_SHIFT_TIMES.map((shift) => ({
   weekday: shift.weekday,

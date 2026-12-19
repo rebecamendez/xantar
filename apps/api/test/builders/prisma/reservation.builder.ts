@@ -1,10 +1,7 @@
+import type { Prisma, Reservation as ReservationRow } from '#shared/infrastructure/postgres/generated/client.js';
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER } from '#test/fixtures/casa-xantar.js';
 
-import type {
-  Prisma,
-  Reservation as ReservationRow,
-} from '../../../src/shared/infrastructure/postgres/generated/client.js';
-import type { PrismaService } from '../../../src/shared/infrastructure/postgres/prisma.service.js';
 import type { PrismaBuilder } from './builder.js';
 import { nextUuid } from './ids.js';
 

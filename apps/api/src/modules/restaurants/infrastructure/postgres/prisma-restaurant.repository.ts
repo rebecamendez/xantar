@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Prisma } from '../../../../shared/infrastructure/postgres/generated/client.js';
-import { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
+import type { Prisma } from '#shared/infrastructure/postgres/generated/client.js';
+import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+
 import { RestaurantRepository } from '../../domain/ports/restaurant-repository.port.js';
 import type { Restaurant } from '../../domain/restaurant.js';
 import { TimeZone } from '../../domain/value-objects/time-zone.js';

@@ -15,11 +15,12 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 
-import type { CheckAvailabilityQuery } from '../../../../modules/reservations/application/check-availability/check-availability.query.js';
-import { CheckAvailabilityUseCase } from '../../../../modules/reservations/application/check-availability/check-availability.use-case.js';
-import type { CreateReservationCommand } from '../../../../modules/reservations/application/create-reservation/create-reservation.command.js';
-import { CreateReservationUseCase } from '../../../../modules/reservations/application/create-reservation/create-reservation.use-case.js';
-import { WideEventFields } from '../../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
+import type { CheckAvailabilityQuery } from '#modules/reservations/application/check-availability/check-availability.query.js';
+import { CheckAvailabilityUseCase } from '#modules/reservations/application/check-availability/check-availability.use-case.js';
+import type { CreateReservationCommand } from '#modules/reservations/application/create-reservation/create-reservation.command.js';
+import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
+
 import { type Principal, toActor } from '../../../auth/authentication/principal.js';
 import { JwtUserProvider } from '../../../auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '../../../auth/authentication/providers/service-account-key.provider.js';

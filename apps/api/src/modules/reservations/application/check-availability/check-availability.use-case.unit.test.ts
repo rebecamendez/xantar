@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock, mockReset } from 'vitest-mock-extended';
 
+import type { Clock } from '#shared/domain/clock.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { bookableRestaurant } from '#test/fixtures/bookable-restaurant.fixture.js';
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER, XOAN } from '#test/fixtures/casa-xantar.js';
 
-import type { Clock } from '../../../../shared/domain/clock.js';
 import type { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
 import type { RestaurantCatalogPort } from '../../domain/ports/restaurant-catalog.port.js';
 import {

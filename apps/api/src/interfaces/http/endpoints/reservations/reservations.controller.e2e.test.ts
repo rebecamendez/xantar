@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
 import { MISSING_ID, OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
@@ -15,8 +16,6 @@ import {
 } from '#test/fixtures/casa-xantar.js';
 import { userToken } from '#test/support/credentials.js';
 import { expectProblem, useTestApp } from '#test/support/e2e.js';
-
-import type { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
 
 // The clock is frozen on 2026-12-01; 2026-12-12 is a Saturday, and Madrid is on UTC+1 in December.
 

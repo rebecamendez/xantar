@@ -1,13 +1,14 @@
 import { Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 
-import { outcomeOfStatus } from '../../../shared/domain/log-fields.js';
+import { outcomeOfStatus } from '#shared/domain/log-fields.js';
 import {
   newRequestContext,
   type RequestContext,
   requestContext,
-} from '../../../shared/infrastructure/logging/request-context.js';
-import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
+} from '#shared/infrastructure/logging/request-context.js';
+import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
+
 import { actorFieldsOf } from '../../auth/authentication/principal.js';
 
 const REQUEST_ID = /^[\w.-]{1,64}$/;

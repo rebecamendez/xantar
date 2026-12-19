@@ -1,7 +1,7 @@
+import type { Prisma, Table as TableRow } from '#shared/infrastructure/postgres/generated/client.js';
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { CASA_XANTAR, exampleTable } from '#test/fixtures/casa-xantar.js';
 
-import type { Prisma, Table as TableRow } from '../../../src/shared/infrastructure/postgres/generated/client.js';
-import type { PrismaService } from '../../../src/shared/infrastructure/postgres/prisma.service.js';
 import type { PrismaBuilder } from './builder.js';
 import { nextUuid } from './ids.js';
 

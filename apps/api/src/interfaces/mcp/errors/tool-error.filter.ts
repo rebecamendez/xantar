@@ -2,9 +2,10 @@ import type { CallToolResult } from '@modelcontextprotocol/server';
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '@nestjs/common';
 import { McpExecutionContext } from '@nestjs/mcp';
 
-import { DomainError } from '../../../shared/domain/domain-error.js';
-import { type LogOutcome, outcomeOfStatus } from '../../../shared/domain/log-fields.js';
-import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
+import { DomainError } from '#shared/domain/domain-error.js';
+import { type LogOutcome, outcomeOfStatus } from '#shared/domain/log-fields.js';
+import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
+
 import { AUTH_CODE_BY_STATUS } from '../../auth/auth-error-codes.js';
 import { actorFieldsOf } from '../../auth/authentication/principal.js';
 

@@ -2,11 +2,11 @@ import { type CallHandler, type ExecutionContext, Injectable, type NestIntercept
 import { Reflector } from '@nestjs/core';
 import { type Observable, tap } from 'rxjs';
 
-import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
+import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
 import {
   wideEventRequestFieldsOf,
   wideEventResponseFieldsOf,
-} from '../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
+} from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 @Injectable()
 export class WideEventFieldsInterceptor implements NestInterceptor {

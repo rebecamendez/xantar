@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { OTHER_RESTAURANT_ID, testUuid } from '#test/builders/prisma/ids.js';
 import { PrismaReservationBuilder } from '#test/builders/prisma/reservation.builder.js';
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER } from '#test/fixtures/casa-xantar.js';
 import { startDatabaseContainer, type TestDatabase } from '#test/support/testcontainers.setup.js';
 
-import type { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
 import { SlotAlreadyTakenError } from '../../domain/reservation.errors.js';
 import { Reservation } from '../../domain/reservation.js';
 import { PartySize } from '../../domain/value-objects/party-size.js';

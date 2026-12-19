@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { Clock } from '../../../../shared/domain/clock.js';
-import { DebugLogger } from '../../../../shared/domain/debug-logger.js';
-import { IdGenerator } from '../../../../shared/domain/id-generator.js';
+import { Clock } from '#shared/domain/clock.js';
+import { DebugLogger } from '#shared/domain/debug-logger.js';
+import { IdGenerator } from '#shared/domain/id-generator.js';
+
 import { toRestaurantTime } from '../../domain/bookable-restaurant.js';
 import { assertCustomerCanBook } from '../../domain/policies/no-show.policy.js';
 import { assertWithinOpenShift } from '../../domain/policies/open-shift.policy.js';

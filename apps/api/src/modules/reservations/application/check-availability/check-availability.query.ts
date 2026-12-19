@@ -1,4 +1,5 @@
-import type { Actor } from '../../../../shared/domain/actor.js';
+import type { Actor } from '#shared/domain/actor.js';
+
 import type { TableZone } from '../../domain/bookable-restaurant.js';
 import type {
   MisalignedStartTimeError,

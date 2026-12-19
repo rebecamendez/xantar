@@ -1,5 +1,5 @@
-import type { Actor } from '../../../shared/domain/actor.js';
-import type { LogFields } from '../../../shared/domain/log-fields.js';
+import type { Actor } from '#shared/domain/actor.js';
+import type { LogFields } from '#shared/domain/log-fields.js';
 
 export const RESTAURANT_ROLES = ['customer', 'staff', 'manager'] as const;
 export type RestaurantRole = (typeof RESTAURANT_ROLES)[number];

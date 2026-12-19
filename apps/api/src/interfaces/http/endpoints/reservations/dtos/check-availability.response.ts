@@ -3,7 +3,7 @@ import * as z from 'zod';
 import {
   type CheckAvailabilityResult,
   UNAVAILABLE_REASONS,
-} from '../../../../../modules/reservations/application/check-availability/check-availability.query.js';
+} from '#modules/reservations/application/check-availability/check-availability.query.js';
 
 export const checkAvailabilityResponse = z
   .object({

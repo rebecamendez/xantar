@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Reservation as ReservationRow } from '../../../../shared/infrastructure/postgres/generated/client.js';
-import { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
-import { isConstraintViolation, toDate, toInstant } from '../../../../shared/infrastructure/postgres/prisma-mapping.js';
+import type { Reservation as ReservationRow } from '#shared/infrastructure/postgres/generated/client.js';
+import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+import { isConstraintViolation, toDate, toInstant } from '#shared/infrastructure/postgres/prisma-mapping.js';
+
 import { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
 import { SlotAlreadyTakenError } from '../../domain/reservation.errors.js';
 import { ACTIVE_STATUSES, Reservation } from '../../domain/reservation.js';

@@ -5,7 +5,8 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { McpModule } from '@nestjs/mcp';
 import { ApiExcludeController } from '@nestjs/swagger';
 
-import { ReservationsModule } from '../../modules/reservations/reservations.module.js';
+import { ReservationsModule } from '#modules/reservations/reservations.module.js';
+
 import { JwtUserProvider } from '../auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '../auth/authentication/providers/service-account-key.provider.js';
 import { ToolCallEventInterceptor } from './logging/tool-call-event.interceptor.js';

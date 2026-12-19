@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import { Clock } from '../../../../shared/domain/clock.js';
-import { DomainError } from '../../../../shared/domain/domain-error.js';
+import { Clock } from '#shared/domain/clock.js';
+import { DomainError } from '#shared/domain/domain-error.js';
+
 import { toRestaurantTime } from '../../domain/bookable-restaurant.js';
 import { assertWithinOpenShift } from '../../domain/policies/open-shift.policy.js';
 import { assertBookableTime } from '../../domain/policies/reservation-time.policy.js';

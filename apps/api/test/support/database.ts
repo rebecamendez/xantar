@@ -1,5 +1,6 @@
-import { AppConfig } from '../../src/shared/config/app-config.js';
-import { PrismaService } from '../../src/shared/infrastructure/postgres/prisma.service.js';
+import { AppConfig } from '#shared/config/app-config.js';
+import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+
 import { TEST_JWT } from './credentials.js';
 
 export function createTestPrisma(databaseUrl: string): PrismaService {
