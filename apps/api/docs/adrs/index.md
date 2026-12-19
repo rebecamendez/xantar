@@ -12,3 +12,4 @@ Architecture decisions specific to the API ([which decisions](../../../../.claud
 | [0006](0006-zod-for-every-dto.md)                         | Zod for every DTO                                      | accepted           |
 | [0007](0007-logging-with-wide-events.md)                  | Logging with one wide event per request                | accepted           |
 | [0008](0008-writing-across-modules-in-one-transaction.md) | Writing across modules in one transaction              | accepted           |
+| [0009](0009-modules-that-need-each-other.md)              | Modules that need each other                           | accepted           |

@@ -44,6 +44,58 @@ components:
         - opensAt
         - closesAt
       type: object
+    AddTableRequest:
+      additionalProperties: false
+      properties:
+        capacity:
+          description: The most people it seats.
+          example: 4
+          maximum: 9007199254740991
+          minimum: 1
+          type: integer
+        code:
+          description: Unique in the restaurant, as the staff call the table.
+          example: T1
+          maxLength: 20
+          minLength: 1
+          type: string
+        zone:
+          description: Where it is.
+          enum:
+            - dining_room
+            - terrace
+            - bar
+          example: dining_room
+          type: string
+      required:
+        - code
+        - capacity
+        - zone
+      type: object
+    AddTableResponse:
+      additionalProperties: false
+      properties:
+        capacity:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        code:
+          type: string
+        id:
+          format: uuid
+          type: string
+        zone:
+          enum:
+            - dining_room
+            - terrace
+            - bar
+          type: string
+      required:
+        - id
+        - code
+        - capacity
+        - zone
+      type: object
     CancelReservationResponse:
       additionalProperties: false
       properties:
@@ -437,6 +489,67 @@ components:
           type: string
       required:
         - id
+      type: object
+    RemoveTableResponse:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          type: string
+      required:
+        - id
+      type: object
+    UpdateTableRequest:
+      additionalProperties: false
+      properties:
+        capacity:
+          description: The most people it seats.
+          example: 4
+          maximum: 9007199254740991
+          minimum: 1
+          type: integer
+        code:
+          description: Unique in the restaurant, as the staff call the table.
+          example: T1
+          maxLength: 20
+          minLength: 1
+          type: string
+        zone:
+          description: Where it is.
+          enum:
+            - dining_room
+            - terrace
+            - bar
+          example: dining_room
+          type: string
+      required:
+        - code
+        - capacity
+        - zone
+      type: object
+    UpdateTableResponse:
+      additionalProperties: false
+      properties:
+        capacity:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        code:
+          type: string
+        id:
+          format: uuid
+          type: string
+        zone:
+          enum:
+            - dining_room
+            - terrace
+            - bar
+          type: string
+      required:
+        - id
+        - code
+        - capacity
+        - zone
       type: object
   securitySchemes:
     bearer:
@@ -1097,6 +1210,196 @@ paths:
       security:
         - bearer: []
       summary: Remove a shift
+      tags:
+        - restaurants
+  /restaurants/{restaurantId}/tables:
+    post:
+      operationId: addTable
+      parameters:
+        - in: path
+          name: restaurantId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000001
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddTableRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddTableResponse"
+          description: The table is added.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Something referenced does not exist.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Conflicts with the current state, e.g. no table is free.
+      security:
+        - bearer: []
+      summary: Add a table
+      tags:
+        - restaurants
+  /restaurants/{restaurantId}/tables/{tableId}:
+    delete:
+      operationId: removeTable
+      parameters:
+        - in: path
+          name: restaurantId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000001
+            format: uuid
+            type: string
+        - in: path
+          name: tableId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000002000
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemoveTableResponse"
+          description: The table is removed.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Something referenced does not exist.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Conflicts with the current state, e.g. no table is free.
+      security:
+        - bearer: []
+      summary: Remove a table
+      tags:
+        - restaurants
+    put:
+      operationId: updateTable
+      parameters:
+        - in: path
+          name: restaurantId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000001
+            format: uuid
+            type: string
+        - in: path
+          name: tableId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000002000
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTableRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateTableResponse"
+          description: The table is changed.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Something referenced does not exist.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Conflicts with the current state, e.g. no table is free.
+      security:
+        - bearer: []
+      summary: Change a table
       tags:
         - restaurants
 servers:
