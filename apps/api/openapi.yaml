@@ -143,6 +143,23 @@ components:
       required:
         - reservations
       type: object
+    MarkNoShowResponse:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          type: string
+        status:
+          enum:
+            - pending
+            - confirmed
+            - cancelled
+            - no_show
+          type: string
+      required:
+        - id
+        - status
+      type: object
     MyReservation:
       additionalProperties: false
       properties:
@@ -503,6 +520,74 @@ paths:
       security:
         - bearer: []
       summary: Cancel a reservation
+      tags:
+        - reservations
+  /restaurants/{restaurantId}/reservations/{reservationId}/no-show:
+    post:
+      operationId: markNoShow
+      parameters:
+        - in: path
+          name: restaurantId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000001
+            format: uuid
+            type: string
+        - in: path
+          name: reservationId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000a01
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarkNoShowResponse"
+          description: The reservation is a no-show.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Something referenced does not exist.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Conflicts with the current state, e.g. no table is free.
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Breaks a business rule: `code` says which one."
+      security:
+        - bearer: []
+      summary: Mark a no-show
       tags:
         - reservations
 servers:

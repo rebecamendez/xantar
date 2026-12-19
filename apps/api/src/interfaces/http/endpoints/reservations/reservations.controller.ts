@@ -27,6 +27,8 @@ import type { CheckAvailabilityQuery } from '#modules/reservations/application/c
 import { CheckAvailabilityUseCase } from '#modules/reservations/application/check-availability/check-availability.use-case.js';
 import type { CreateReservationCommand } from '#modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import type { MarkNoShowCommand } from '#modules/reservations/application/mark-no-show/mark-no-show.command.js';
+import { MarkNoShowUseCase } from '#modules/reservations/application/mark-no-show/mark-no-show.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 import {
@@ -46,6 +48,11 @@ import {
   createReservationResponse,
   toResponse,
 } from './dtos/create-reservation.response.js';
+import {
+  type MarkNoShowResponse,
+  markNoShowResponse,
+  toResponse as toNoShowResponse,
+} from './dtos/mark-no-show.response.js';
 
 function restaurantIdParam(context: ExecutionContext): [string] {
   const value = context.switchToHttp().getRequest<Request>().params['restaurantId'];
@@ -61,6 +68,7 @@ export class ReservationsController {
     private readonly createReservation: CreateReservationUseCase,
     private readonly checkAvailability: CheckAvailabilityUseCase,
     private readonly cancelReservation: CancelReservationUseCase,
+    private readonly markNoShow: MarkNoShowUseCase,
   ) {}
 
   @Post('reservations')
@@ -145,6 +153,26 @@ export class ReservationsController {
     };
     const result = await this.cancelReservation.execute(command);
     return toCancelResponse(result);
+  }
+
+  @Post('reservations/:reservationId/no-show')
+  @HttpCode(HttpStatus.OK)
+  @Can(RestaurantAccessPolicy, 'markNoShow', restaurantIdParam)
+  @WideEventFields({
+    response: (response: MarkNoShowResponse) => ({ reservationId: response.id }),
+  })
+  @ApiOperation({ operationId: 'markNoShow', summary: 'Mark a no-show' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiParam({ name: 'reservationId', format: 'uuid', example: '01900000-0000-7000-8000-000000000a01' })
+  @ApiSuccessResponse(HttpStatus.OK, markNoShowResponse, 'The reservation is a no-show.')
+  @ApiProblemResponses(400, 401, 403, 404, 409, 422)
+  public async noShow(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Param('reservationId', ParseUUIDPipe) reservationId: string,
+  ): Promise<MarkNoShowResponse> {
+    const command: MarkNoShowCommand = { restaurantId, reservationId };
+    const result = await this.markNoShow.execute(command);
+    return toNoShowResponse(result);
   }
 
   private toQuery(

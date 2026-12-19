@@ -15,6 +15,7 @@ import {
   SATURDAY_DINNER,
   XOAN,
 } from '#test/fixtures/casa-xantar.js';
+import { MARKABLE_IDS, prepareMarkableReservations } from '#test/fixtures/markable-reservations.js';
 import { userToken } from '#test/support/credentials.js';
 import { expectToolError, useTestApp } from '#test/support/e2e.js';
 
@@ -39,6 +40,7 @@ async function prepareScenario(prisma: PrismaService): Promise<void> {
 
   await Promise.all([...shifts, ...tableSaves, ...customerSaves]);
   await prepareCancellableReservations(prisma);
+  await prepareMarkableReservations(prisma);
 }
 
 describe('ReservationsTool over MCP', () => {
@@ -261,6 +263,44 @@ describe('ReservationsTool over MCP', () => {
       describe('when a customer tries to cancel it', () => {
         it('should answer not found (tool error reservation.not_found)', async () => {
           expectToolError(await cancel(RESERVATION_IDS.xoans), 'reservation.not_found');
+        });
+      });
+    });
+  });
+  describe('mark-no-show (mark_no_show)', () => {
+    function markNoShow(reservationId: string, token = staffToken): Promise<CallToolResult> {
+      return api.callTool('mark_no_show', { restaurantId, reservationId }, { token });
+    }
+
+    describe('given a confirmed reservation that has started', () => {
+      describe('when staff mark it as a no-show', () => {
+        it('should mark it (result)', async () => {
+          const result = await markNoShow(MARKABLE_IDS.started);
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toStrictEqual({ id: MARKABLE_IDS.started, status: 'no_show' });
+        });
+      });
+
+      describe('when it is already a no-show', () => {
+        it('should refuse it (tool error reservation.not_markable_as_no_show)', async () => {
+          expectToolError(await markNoShow(MARKABLE_IDS.noShow), 'reservation.not_markable_as_no_show');
+        });
+      });
+    });
+
+    describe('given a reservation that has not started', () => {
+      describe('when staff try to mark it', () => {
+        it('should say it is too early (tool error reservation.not_started)', async () => {
+          expectToolError(await markNoShow(RESERVATION_IDS.soon), 'reservation.not_started');
+        });
+      });
+    });
+
+    describe('given a customer', () => {
+      describe('when they try to mark a no-show', () => {
+        it('should refuse them (tool error auth.forbidden)', async () => {
+          expectToolError(await markNoShow(MARKABLE_IDS.startedToo, anaToken), 'auth.forbidden');
         });
       });
     });

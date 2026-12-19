@@ -15,6 +15,7 @@ import {
   SATURDAY_DINNER,
   XOAN,
 } from '#test/fixtures/casa-xantar.js';
+import { MARKABLE_IDS, prepareMarkableReservations } from '#test/fixtures/markable-reservations.js';
 import { userToken } from '#test/support/credentials.js';
 import { expectProblem, useTestApp } from '#test/support/e2e.js';
 
@@ -29,6 +30,10 @@ const anaToken = userToken({
 });
 
 const staffToken = userToken({ sub: 'user-staff', memberships: [{ restaurantId, role: 'staff' }] });
+const otherRestaurantStaffToken = userToken({
+  sub: 'user-other-staff',
+  memberships: [{ restaurantId: OTHER_RESTAURANT_ID, role: 'staff' }],
+});
 
 async function prepareScenario(prisma: PrismaService): Promise<void> {
   await new PrismaRestaurantBuilder(prisma).save();
@@ -40,6 +45,7 @@ async function prepareScenario(prisma: PrismaService): Promise<void> {
 
   await Promise.all([...shifts, ...tableSaves, ...customerSaves]);
   await prepareCancellableReservations(prisma);
+  await prepareMarkableReservations(prisma);
 }
 
 describe('ReservationsController over HTTP', () => {
@@ -392,6 +398,103 @@ describe('ReservationsController over HTTP', () => {
       });
     });
   });
+  describe('mark-no-show (POST /restaurants/:restaurantId/reservations/:reservationId/no-show)', () => {
+    function markNoShow(
+      reservationId: string,
+      token = staffToken,
+      restaurant: string = restaurantId,
+    ): Promise<Response> {
+      return api.post(`/restaurants/${restaurant}/reservations/${reservationId}/no-show`, {}, { token });
+    }
+
+    describe('given a confirmed reservation that has started', () => {
+      describe('when staff mark it as a no-show', () => {
+        it('should mark it (200 OK)', async () => {
+          const response = await markNoShow(MARKABLE_IDS.started);
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toStrictEqual({ id: MARKABLE_IDS.started, status: 'no_show' });
+        });
+
+        it('should write the wide event with the reservation (200 OK)', async () => {
+          api.logs.clear();
+
+          await markNoShow(MARKABLE_IDS.startedToo);
+
+          expect(api.logs.wideEvents()).toMatchObject([
+            {
+              level: 'info',
+              msg: 'Mark a no-show',
+              outcome: 'ok',
+              actorKind: 'user',
+              actorId: 'user-staff',
+              reservationId: MARKABLE_IDS.startedToo,
+              'http.route': '/restaurants/:restaurantId/reservations/:reservationId/no-show',
+              'http.response.status_code': 200,
+            },
+          ]);
+        });
+      });
+
+      describe('when staff mark it twice', () => {
+        it('should refuse the second time (409 Conflict)', async () => {
+          const response = await markNoShow(MARKABLE_IDS.noShow);
+
+          await expectProblem(response, 409, 'reservation.not_markable_as_no_show');
+        });
+      });
+    });
+
+    describe('given a reservation that has not started', () => {
+      describe('when staff try to mark it', () => {
+        it('should say it is too early (422 Unprocessable Content)', async () => {
+          const response = await markNoShow(RESERVATION_IDS.soon);
+
+          await expectProblem(response, 422, 'reservation.not_started');
+        });
+      });
+    });
+
+    describe('given a reservation that does not exist in the restaurant', () => {
+      describe('when staff of that restaurant try to mark it', () => {
+        it('should answer not found (404 Not Found)', async () => {
+          const response = await markNoShow(MISSING_ID);
+
+          await expectProblem(response, 404, 'reservation.not_found');
+        });
+      });
+
+      describe('when staff of another restaurant try to mark it', () => {
+        it('should answer the same: not found (404 Not Found)', async () => {
+          const response = await markNoShow(MARKABLE_IDS.startedAgain, otherRestaurantStaffToken, OTHER_RESTAURANT_ID);
+
+          await expectProblem(response, 404, 'reservation.not_found');
+        });
+      });
+    });
+
+    describe('given a customer or a service account', () => {
+      describe('when they try to mark a no-show', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          await expectProblem(await markNoShow(MARKABLE_IDS.startedAgain, anaToken), 403, 'auth.forbidden');
+          await expectProblem(
+            await markNoShow(MARKABLE_IDS.startedAgain, api.serviceAccountKey),
+            403,
+            'auth.forbidden',
+          );
+        });
+      });
+    });
+
+    describe('when the reservation id is not a UUID', () => {
+      it('should refuse it (400 Bad Request)', async () => {
+        const response = await markNoShow('not-a-uuid');
+
+        expect(response.status).toBe(400);
+      });
+    });
+  });
+
   describe('list-my-reservations (GET /reservations)', () => {
     describe('given a customer with reservations', () => {
       describe('when they list them', () => {

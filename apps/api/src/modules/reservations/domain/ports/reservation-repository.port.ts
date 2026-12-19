@@ -5,6 +5,9 @@ export abstract class ReservationRepository {
   /** A reservation of the restaurant, in any status. */
   public abstract findById(restaurantId: string, reservationId: string): Promise<Reservation | null>;
 
+  /** Locks the row until the transaction ends, so a second caller waits. */
+  public abstract findByIdForUpdate(restaurantId: string, reservationId: string): Promise<Reservation | null>;
+
   /** Every reservation of the customer, in any restaurant and status, the earliest first. */
   public abstract findByCustomer(customerId: string): Promise<Reservation[]>;
 

@@ -49,4 +49,27 @@ describe('PrismaCustomerRepository', () => {
       });
     });
   });
+  describe('incrementNoShowCount', () => {
+    describe('given a stored customer', () => {
+      it('should add one and return the new count', async () => {
+        const first = await repository.incrementNoShowCount(CUSTOMER_ID);
+        const second = await repository.incrementNoShowCount(CUSTOMER_ID);
+
+        expect([first, second]).toStrictEqual([3, 4]);
+        expect((await repository.findById(CUSTOMER_ID))?.noShowCount).toBe(4);
+      });
+
+      it('should count every one when several come at once', async () => {
+        const counts = await Promise.all([1, 2, 3].map(() => repository.incrementNoShowCount(CUSTOMER_ID)));
+
+        expect([...counts].sort()).toStrictEqual([5, 6, 7]);
+      });
+    });
+
+    describe('given no customer with the requested id', () => {
+      it('should return null', async () => {
+        expect(await repository.incrementNoShowCount(UNKNOWN_CUSTOMER_ID)).toBeNull();
+      });
+    });
+  });
 });

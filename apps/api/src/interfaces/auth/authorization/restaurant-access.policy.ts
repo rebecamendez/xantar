@@ -4,6 +4,7 @@ import { type Principal, type Role, roleIn } from '../authentication/principal.j
 
 const MAY_BOOK: readonly Role[] = ['customer', 'staff', 'manager', 'agent'];
 const MAY_CANCEL: readonly Role[] = ['customer', 'staff', 'manager', 'agent'];
+const MAY_MARK_NO_SHOW: readonly Role[] = ['staff', 'manager'];
 
 @Policy()
 export class RestaurantAccessPolicy {
@@ -15,5 +16,10 @@ export class RestaurantAccessPolicy {
   public cancel(principal: Principal | null, restaurantId: string): boolean {
     if (!principal) return false;
     return MAY_CANCEL.includes(roleIn(principal, restaurantId));
+  }
+
+  public markNoShow(principal: Principal | null, restaurantId: string): boolean {
+    if (!principal) return false;
+    return MAY_MARK_NO_SHOW.includes(roleIn(principal, restaurantId));
   }
 }

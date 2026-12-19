@@ -49,4 +49,36 @@ describe('RestaurantAccessPolicy', () => {
       });
     });
   });
+  describe('markNoShow', () => {
+    describe('given a user with a role in the restaurant', () => {
+      it.each([
+        ['staff', true],
+        ['manager', true],
+        ['customer', false],
+      ] as const)('should answer for the %s role: %s', (role, allowed) => {
+        expect(policy.markNoShow(userWithRole(CASA_XANTAR.id, role), CASA_XANTAR.id)).toBe(allowed);
+      });
+    });
+
+    describe('given a staff member of another restaurant', () => {
+      it('should deny them: they are a customer here', () => {
+        expect(policy.markNoShow(userWithRole(OTHER_RESTAURANT_ID, 'staff'), CASA_XANTAR.id)).toBe(false);
+      });
+    });
+
+    describe('given a service account or no caller', () => {
+      it('should deny them', () => {
+        const voiceAgent: Principal = {
+          kind: 'service_account',
+          serviceAccountId: VOICE_AGENT.id,
+          name: VOICE_AGENT.name,
+        };
+
+        expect([policy.markNoShow(voiceAgent, CASA_XANTAR.id), policy.markNoShow(null, CASA_XANTAR.id)]).toStrictEqual([
+          false,
+          false,
+        ]);
+      });
+    });
+  });
 });
