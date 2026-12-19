@@ -11,7 +11,7 @@ const userClaims = z.object({
 });
 
 /** Roles travel in the token and cannot be revoked, so a token older than this is refused, whatever its `exp` says. */
-const MAX_TOKEN_AGE = '1h';
+const MAX_TOKEN_AGE = '8h';
 
 /** Key, issuer and audience come from AuthenticationModule's `accessToken` option. */
 @Injectable()

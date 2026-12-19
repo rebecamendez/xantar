@@ -50,7 +50,7 @@ describe('Authentication', () => {
       });
     });
 
-    describe('when it was issued more than an hour ago, even if it has not expired', () => {
+    describe('when it was issued more than 8 hours ago, even if it has not expired', () => {
       it('should refuse it (401 Unauthorized)', async () => {
         const oldToken = userToken({ sub: ANA.userId }, { issuedAt: ISSUED_LONG_AGO, ttl: A_CENTURY });
 
