@@ -12,12 +12,12 @@ sequenceDiagram
     participant U as Use case
     participant R as ReservationRepository
     participant H as NoShowHistoryPort
-    participant C as customers (RecordNoShowUseCase)
+    participant C as customers (AddNoShowToHistoryUseCase)
     Note over U,C: one transaction
     U->>R: findByIdForUpdate (locks the reservation)
     U->>U: assertMayMarkNoShow
     U->>R: save (no_show)
-    U->>H: recordNoShow
+    U->>H: addNoShow
     H->>C: execute
 ```
 

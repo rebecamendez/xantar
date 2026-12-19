@@ -58,7 +58,7 @@ describe('mark-no-show', { tags: ['acceptance'] }, () => {
 
         expect(result).toStrictEqual({ reservationId: RESERVATION_ID, status: 'no_show' });
         expect(reservations.save.mock.calls.map(([saved]) => saved.status)).toStrictEqual(['no_show']);
-        expect(noShowHistory.recordNoShow.mock.calls).toStrictEqual([[ANA.id]]);
+        expect(noShowHistory.addNoShow.mock.calls).toStrictEqual([[ANA.id]]);
       });
     });
   });
@@ -70,7 +70,7 @@ describe('mark-no-show', { tags: ['acceptance'] }, () => {
 
         await expect(useCase.execute(staffMark)).rejects.toThrow(ReservationNotStartedError);
         expect(reservations.save.mock.calls).toHaveLength(0);
-        expect(noShowHistory.recordNoShow.mock.calls).toHaveLength(0);
+        expect(noShowHistory.addNoShow.mock.calls).toHaveLength(0);
       });
     });
   });
@@ -88,7 +88,7 @@ describe('mark-no-show', { tags: ['acceptance'] }, () => {
           .mockResolvedValue(anasDinner.markNoShow());
         await expect(useCase.execute(staffMark)).rejects.toThrow(ReservationNotMarkableError);
 
-        expect(noShowHistory.recordNoShow.mock.calls).toHaveLength(0);
+        expect(noShowHistory.addNoShow.mock.calls).toHaveLength(0);
       });
     });
   });

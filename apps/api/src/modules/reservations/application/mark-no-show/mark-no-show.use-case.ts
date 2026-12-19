@@ -26,7 +26,7 @@ export class MarkNoShowUseCase {
 
       const marked = reservation.markNoShow();
       await this.reservations.save(marked);
-      await this.noShowHistory.recordNoShow(marked.customerId);
+      await this.noShowHistory.addNoShow(marked.customerId);
 
       return { reservationId: marked.id, status: marked.status };
     });

@@ -15,7 +15,7 @@ Everything lives in one Postgres database ([API ADR 0001: Relational database fo
 - **Repositories write through `PrismaService.client`.** It is the open transaction when there is one, and the plain client when there is not, so a repository does not know whether it is inside one. A nested `run` joins the open transaction.
 - **The reservation is locked while it is marked** (`SELECT ... FOR UPDATE`), so two staff marking it at once cannot both count: the second waits and finds it already a no-show.
 - **The count goes up with one atomic `UPDATE ... SET no_show_count = no_show_count + 1`**, never read and written back, so two no-shows of one customer at once both count.
-- **Modules stay apart:** `reservations` calls `customers` only through its use case (`RecordNoShowUseCase`), behind the `NoShowHistoryPort` it already had.
+- **Modules stay apart:** `reservations` calls `customers` only through its use case (`AddNoShowToHistoryUseCase`), behind the `NoShowHistoryPort` it already had.
 
 ## Consequences
 

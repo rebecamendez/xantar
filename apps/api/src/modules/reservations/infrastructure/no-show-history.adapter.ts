@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { AddNoShowToHistoryUseCase } from '#modules/customers/application/add-no-show-to-history/add-no-show-to-history.use-case.js';
 import { GetCustomerUseCase } from '#modules/customers/application/get-customer/get-customer.use-case.js';
-import { RecordNoShowUseCase } from '#modules/customers/application/record-no-show/record-no-show.use-case.js';
 
 import { NoShowHistoryPort } from '../domain/ports/no-show-history.port.js';
 import { CustomerNotFoundError } from '../domain/reservation.errors.js';
@@ -10,7 +10,7 @@ import { CustomerNotFoundError } from '../domain/reservation.errors.js';
 export class NoShowHistoryAdapter extends NoShowHistoryPort {
   constructor(
     private readonly getCustomer: GetCustomerUseCase,
-    private readonly recordCustomerNoShow: RecordNoShowUseCase,
+    private readonly addNoShowToHistory: AddNoShowToHistoryUseCase,
   ) {
     super();
   }
@@ -20,8 +20,8 @@ export class NoShowHistoryAdapter extends NoShowHistoryPort {
     return customer ? customer.noShowCount : null;
   }
 
-  public async recordNoShow(customerId: string): Promise<void> {
-    const result = await this.recordCustomerNoShow.execute({ customerId });
+  public async addNoShow(customerId: string): Promise<void> {
+    const result = await this.addNoShowToHistory.execute({ customerId });
     if (!result) throw new CustomerNotFoundError(customerId);
   }
 }

@@ -5,11 +5,11 @@ import type { CustomerRepository } from '#modules/customers/domain/ports/custome
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { ANA } from '#test/fixtures/casa-xantar.js';
 
-import { RecordNoShowUseCase } from './record-no-show.use-case.js';
+import { AddNoShowToHistoryUseCase } from './add-no-show-to-history.use-case.js';
 
-describe('record-no-show', { tags: ['acceptance'] }, () => {
+describe('add-no-show-to-history', { tags: ['acceptance'] }, () => {
   const customers = mock<CustomerRepository>();
-  const useCase = new RecordNoShowUseCase(customers);
+  const useCase = new AddNoShowToHistoryUseCase(customers);
 
   beforeEach(() => {
     mockReset(customers);
