@@ -53,3 +53,18 @@ export const Cancelled: Story = {
     await expect(canvas.queryByRole('button', { name: 'Cancel' })).toBeNull();
   },
 };
+
+export const Changeable: Story = {
+  args: { onChange: fn() },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Change' }));
+    await expect(args.onChange).toHaveBeenCalledWith(UPCOMING_DINNER);
+  },
+};
+
+export const JustChanged: Story = {
+  args: { notice: 'Done: your reservation has changed.' },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Done: your reservation has changed.');
+  },
+};

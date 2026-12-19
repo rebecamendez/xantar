@@ -9,6 +9,7 @@ import { LoadMore } from '@/shared/ui/molecules/load-more';
 import { useCancelMyReservation } from '../api/use-cancel-reservation';
 import { useMyReservations } from '../api/use-my-reservations';
 import type { ReservationTiming } from '../model/my-reservation';
+import { ChangeReservationPanel } from './change-reservation-panel';
 import { ReservationCard } from './reservation-card';
 
 interface ListProps {
@@ -22,6 +23,8 @@ function ReservationList({ when, title, children }: ListProps): React.JSX.Elemen
   const { t } = useTranslation();
   const list = useMyReservations(when);
   const cancel = useCancelMyReservation();
+  const [changingId, setChangingId] = useState<string>();
+  const [changedId, setChangedId] = useState<string>();
 
   if (list.error) return <ErrorText>{errorMessage(list.error, t)}</ErrorText>;
   if (!list.reservations) return <p role="status">{t('reservations.loading')}</p>;
@@ -38,6 +41,29 @@ function ReservationList({ when, title, children }: ListProps): React.JSX.Elemen
             key={reservation.id}
             reservation={reservation}
             onCancel={when === 'upcoming' ? cancel.cancel : undefined}
+            onChange={
+              when === 'upcoming'
+                ? ({ id }) => {
+                    setChangedId(undefined);
+                    setChangingId(id);
+                  }
+                : undefined
+            }
+            changePanel={
+              changingId === reservation.id ? (
+                <ChangeReservationPanel
+                  reservation={reservation}
+                  onChanged={() => {
+                    setChangingId(undefined);
+                    setChangedId(reservation.id);
+                  }}
+                  onClose={() => {
+                    setChangingId(undefined);
+                  }}
+                />
+              ) : undefined
+            }
+            notice={changedId === reservation.id ? t('reservations.change.done') : undefined}
             isCancelling={cancel.pendingId === reservation.id}
             error={cancel.errorId === reservation.id && cancel.error ? errorMessage(cancel.error, t) : undefined}
           />

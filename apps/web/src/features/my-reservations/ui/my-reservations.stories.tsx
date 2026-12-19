@@ -9,6 +9,7 @@ import {
   MY_RESERVATIONS,
   NO_RESERVATIONS,
   reservationsThatCancel,
+  reservationsThatChange,
   SECOND_PAGE_FAILS_ONCE,
 } from '../../../../tests/data/reservations.data';
 import { MyReservations } from './my-reservations';
@@ -140,5 +141,22 @@ export const NotCancellable: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Cancel' }));
     await expect(await canvas.findByRole('alert')).toHaveTextContent('That reservation cannot be cancelled.');
+  },
+};
+
+export const ChangesTheReservation: Story = {
+  beforeEach: ({ msw }) => {
+    msw.use(...reservationsThatChange());
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Change' }));
+    await userEvent.click(await canvas.findByRole('button', { name: '21:30' }));
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Party size' }));
+    await userEvent.click(await within(document.body).findByRole('option', { name: '4' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Save changes' })).toBeEnabled());
+    await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
+    await expect(await canvas.findByText('Done: your reservation has changed.')).toBeVisible();
+    await expect(canvas.getByText('Party of 4 · Dining room · Table T6')).toBeVisible();
   },
 };
