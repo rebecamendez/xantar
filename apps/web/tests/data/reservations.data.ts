@@ -111,8 +111,9 @@ export const NOT_CANCELLABLE: ProblemDetailsResponse = {
 
 export const MY_RESERVATIONS = getListMyReservationsMockHandler({
   reservations: [UPCOMING_DINNER, PAST_CANCELLED_LUNCH],
+  nextCursor: null,
 });
-export const NO_RESERVATIONS = getListMyReservationsMockHandler({ reservations: [] });
+export const NO_RESERVATIONS = getListMyReservationsMockHandler({ reservations: [], nextCursor: null });
 export const LIST_SESSION_EXPIRED = getListMyReservationsMockHandler401(SESSION_NOT_VALID);
 export const CANCEL_TOO_LATE = getCancelReservationMockHandler422(TOO_LATE_TO_CANCEL);
 export const CANCEL_NOT_CANCELLABLE = getCancelReservationMockHandler409(NOT_CANCELLABLE);
@@ -123,6 +124,7 @@ export function reservationsThatCancel(): ReturnType<typeof getListMyReservation
   return [
     getListMyReservationsMockHandler(() => ({
       reservations: [cancelled ? CANCELLED_DINNER : UPCOMING_DINNER, PAST_CANCELLED_LUNCH],
+      nextCursor: null,
     })),
     getCancelReservationMockHandler(() => {
       cancelled = true;
