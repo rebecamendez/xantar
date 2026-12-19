@@ -10,8 +10,7 @@ export interface ListMyReservationsQuery {
   readonly customerId: string;
   readonly when: ReservationTiming;
   readonly limit: number;
-  /** What a previous page answered as `nextCursor`, or `null` for the first page. */
-  readonly cursor: string | null;
+  readonly cursor: string | null; // The previous page's `nextCursor`; `null` for the first
 }
 
 export interface MyReservation {
@@ -28,6 +27,5 @@ export interface MyReservation {
 
 export interface ListMyReservationsResult {
   readonly reservations: readonly MyReservation[];
-  /** `null` on the last page. */
-  readonly nextCursor: string | null;
+  readonly nextCursor: string | null; // `null` on the last page
 }
