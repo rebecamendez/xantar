@@ -20,6 +20,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It ta
    - Which channels a use case has, when the ticket does not say. Not every use case is an endpoint or a tool, and a tool puts the operation within reach of any model with a token.
    - For a list, whether it is paginated or bounded, and why ([repo-api-architecture.paginate-or-bound](../../rules/repo-api-architecture.md)). A paginated one follows [repo-api-architecture.cursor-pagination](../../rules/repo-api-architecture.md) and is paginated in the database: ask first if you think it has to be in memory ([repo-api-architecture.paginate-in-database](../../rules/repo-api-architecture.md)).
    - Who may call it, when no method of the access policy fits, and opening a route or tool to anonymous callers.
+   - If the ticket has a screen, whether the API already gives it every read and action it needs: a screen that has to list what it edits needs a read, and a write alone leaves the web blocked. Add the missing one to the plan now, never leave it for the web PR.
    - What a refusal reveals: whether a caller who is refused learns that the thing exists (a 403 does, a 404 does not).
    - Anything the ticket's criteria do not decide and you would have to guess.
    - A change to the architecture docs ([architecture-system](../../../docs/architecture-system.md), [architecture-code](../../../apps/api/docs/architecture-code.md)) or to the testing strategy ([architecture-testing](../../../apps/api/docs/architecture-testing.md)).
