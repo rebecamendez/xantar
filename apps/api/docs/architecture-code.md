@@ -290,21 +290,21 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
 
 ```jsonc
 {
-  "sub": "u-17", // the user
-  "customerId": "c-4", // their customer record; none means they cannot book for anyone
+  "sub": "user-ana", // the user
+  "customerId": "customer-ana", // their customer record; none means they cannot book for anyone
   "memberships": [
-    { "restaurantId": "r-1", "role": "manager" }, // manager in r-1
-    { "restaurantId": "r-2", "role": "staff" }, // staff in r-2; any other restaurant: customer
+    { "restaurantId": "casa-xantar", "role": "manager" }, // manager in Casa Xantar
+    { "restaurantId": "taberna-sur", "role": "staff" }, // staff in Taberna Sur; any other restaurant: customer
   ],
 }
-// becomes a user Principal: manager in r-1, staff in r-2, customer in any other restaurant
+// becomes a user Principal: manager in casa-xantar, staff in taberna-sur, customer in any other restaurant
 ```
 
 A service account brings an API key:
 
 ```text
-xan_<id>_<secret>   # the key: given once to the client
-<id>:<hash>:<name>  # all the config keeps: never the secret
+xan_voice01_<secret>             # the key: given once to the client
+voice01:<hash>:voice-agent       # all the config keeps: never the secret
 # becomes a service account Principal: agent in every restaurant
 ```
 
