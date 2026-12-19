@@ -1,4 +1,4 @@
-import { ApiKeyProvider, type GeneratedApiKey, JwtSigner } from '@nestjs/authentication';
+import { ApiKeyProvider, type Duration, type GeneratedApiKey, JwtSigner } from '@nestjs/authentication';
 
 import type { Membership } from '../../src/interfaces/auth/authentication/principal.js';
 import { API_KEY_PREFIX } from '../../src/interfaces/auth/authentication/providers/service-account-key.provider.js';
@@ -21,11 +21,19 @@ export interface TokenSigning {
   readonly secret?: string;
   readonly issuer?: string;
   readonly audience?: string;
+  readonly issuedAt?: Date;
+  readonly ttl?: Duration;
 }
 
 export function userToken(claims: UserTokenClaims, signedWith: TokenSigning = {}): string {
-  const { secret, issuer, audience } = { ...TEST_JWT, ...signedWith };
-  const signer = new JwtSigner({ key: secret, issuer, audience });
+  const { secret, issuer, audience, issuedAt, ttl } = { ...TEST_JWT, ...signedWith };
+  const signer = new JwtSigner({
+    key: secret,
+    issuer,
+    audience,
+    ...(ttl && { ttl }),
+    ...(issuedAt && { now: (): number => issuedAt.getTime() }),
+  });
   return signer.sign({ ...claims, memberships: claims.memberships ?? [] });
 }
 

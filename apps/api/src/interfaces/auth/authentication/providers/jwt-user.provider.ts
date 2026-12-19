@@ -10,11 +10,14 @@ const userClaims = z.object({
   memberships: z.array(z.object({ restaurantId: z.string(), role: z.enum(RESTAURANT_ROLES) })).default([]),
 });
 
+/** Roles travel in the token and cannot be revoked, so a token older than this is refused, whatever its `exp` says. */
+const MAX_TOKEN_AGE = '1h';
+
 /** Key, issuer and audience come from AuthenticationModule's `accessToken` option. */
 @Injectable()
 export class JwtUserProvider extends JwtBearerProvider<Principal> {
   constructor(registry: AuthenticationRegistry) {
-    super();
+    super({ maxAge: MAX_TOKEN_AGE });
     registry.registerProvider(this, { order: 1 });
   }
 

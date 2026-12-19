@@ -7,6 +7,8 @@ import { useTestApp } from '#test/support/e2e.js';
 // An accepted credential gets past authentication and @Can, and stops at body validation (400). No call reaches the database, so no container.
 
 const SECRET_FROM_ANOTHER_ISSUER = 'another-identity-provider-secret-0123456789';
+const ISSUED_LONG_AGO = new Date('2026-01-01T00:00:00Z');
+const A_CENTURY = '5200w';
 
 describe('Authentication', () => {
   const api = useTestApp();
@@ -43,6 +45,16 @@ describe('Authentication', () => {
     describe('when it is signed with another key', () => {
       it('should refuse it (401 Unauthorized)', async () => {
         const response = await callWith(userToken({ sub: ANA.userId }, { secret: SECRET_FROM_ANOTHER_ISSUER }));
+
+        expect(response.status).toBe(401);
+      });
+    });
+
+    describe('when it was issued more than an hour ago, even if it has not expired', () => {
+      it('should refuse it (401 Unauthorized)', async () => {
+        const oldToken = userToken({ sub: ANA.userId }, { issuedAt: ISSUED_LONG_AGO, ttl: A_CENTURY });
+
+        const response = await callWith(oldToken);
 
         expect(response.status).toBe(401);
       });
