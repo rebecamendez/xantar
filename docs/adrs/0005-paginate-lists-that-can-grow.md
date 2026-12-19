@@ -21,6 +21,16 @@ Pagination is by **cursor**, not by `offset`:
 - The cursor is opaque to the client. It holds the sort key plus the id, so the order is stable. An invalid one is a 400 with its own `code`.
 - When a list has two natural orders, it takes a filter and each side has its own order and cursor.
 
+A first page, and the next one with the `nextCursor` it returned:
+
+```http
+GET /reservations?limit=2
+200 { "reservations": [{ "id": "r1" }, { "id": "r2" }], "nextCursor": "eyJzIjoiMjAzMC0wNi0xNVQxOTowMDowMFoiLCJpIjoicjIifQ" }
+
+GET /reservations?limit=2&cursor=eyJzIjoiMjAzMC0wNi0xNVQxOTowMDowMFoiLCJpIjoicjIifQ
+200 { "reservations": [{ "id": "r3" }], "nextCursor": null }
+```
+
 The web loads more as the person scrolls:
 
 - It loads the next page when the end of the list comes into view.
