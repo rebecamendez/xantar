@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
-  getListMyReservationsQueryKey,
+  getListMyReservationsInfiniteQueryKey,
   useCreateReservation,
 } from '@/shared/api/generated/endpoints/reservations/reservations';
 import type { ApiError } from '@/shared/api/problem';
@@ -24,7 +24,7 @@ interface BookTable {
 export function useBookTable({ restaurantId, customerId }: Params): BookTable {
   const queryClient = useQueryClient();
   const mutation = useCreateReservation<ApiError>({
-    mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMyReservationsQueryKey() }) },
+    mutation: { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMyReservationsInfiniteQueryKey() }) },
   });
   const response = mutation.data;
   return {
