@@ -52,4 +52,27 @@ describe('Reservation', () => {
       });
     });
   });
+
+  describe('given a confirmed reservation', () => {
+    describe('when it is modified', () => {
+      it('should take the new party, slot and table and keep the rest', () => {
+        const slot = TimeSlot.starting(Temporal.Instant.from('2026-12-12T20:30:00Z'), 90);
+        const modified = Reservation.create(props).modify({
+          partySize: PartySize.of(4),
+          slot,
+          tableId: exampleTable('T3').id,
+        });
+
+        expect(modified).toStrictEqual(
+          Reservation.restore({
+            ...props,
+            partySize: PartySize.of(4),
+            slot,
+            tableId: exampleTable('T3').id,
+            status: 'confirmed',
+          }),
+        );
+      });
+    });
+  });
 });
