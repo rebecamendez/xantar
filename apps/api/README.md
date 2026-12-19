@@ -60,7 +60,7 @@ pnpm test                # every test level (test:unit, test:integration, test:e
 pnpm arch:fitness        # the architecture rules and the fitness functions, in one go
 pnpm dev:token           # a user JWT: --sub, --customer, --restaurant, --role
 pnpm dev:bruno           # the Bruno collection in .tmp/bruno, with a fresh token: same options as dev:token
-pnpm dev:new-endpoint    # what the xan-build-api-endpoint skill runs: --module, --name, --kind, --channels
+pnpm dev:new-endpoint    # what the xan-build-api-endpoint skill runs: --module, --name, --kind, --channels, and --list for a list
 pnpm openapi:export      # regenerates openapi.yaml from the code (commit it)
 pnpm db:migration:new    # a migration from schema changes, without applying it
 pnpm db:reset            # drops everything, reapplies migrations and seeds
