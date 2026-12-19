@@ -53,6 +53,30 @@ describe('RestaurantsController over HTTP', () => {
 
   const mondayLunch = { weekday: MONDAY, ...LUNCH_SHIFT };
 
+  describe('get-restaurant-setup (GET /restaurants/:restaurantId)', () => {
+    describe('given Casa Xantar with its shifts and two tables', () => {
+      describe('when its manager reads it', () => {
+        it('should answer with the shifts and the tables (200 OK)', async () => {
+          const response = await api.get(`/restaurants/${restaurantId}`, { token: managerToken });
+
+          expect(response.status).toBe(200);
+          const body = (await response.json()) as { name: string; shifts: unknown[]; tables: { code: string }[] };
+          expect(body).toMatchObject({ id: restaurantId, name: CASA_XANTAR.name });
+          expect(body.shifts).toHaveLength(CASA_XANTAR_SHIFT_TIMES.length);
+          expect(body.tables.map((table) => table.code).sort()).toStrictEqual([T1.code, T2.code]);
+        });
+      });
+
+      describe('when someone who is not its manager reads it', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          const response = await api.get(`/restaurants/${restaurantId}`, { token: staffToken });
+
+          expect(response.status).toBe(403);
+        });
+      });
+    });
+  });
+
   describe('add-shift (POST /restaurants/:restaurantId/shifts)', () => {
     describe('given Casa Xantar closed on Mondays', () => {
       describe('when its manager adds a lunch shift on Monday', () => {

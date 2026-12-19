@@ -11,6 +11,7 @@ import type { AddShiftCommand } from '#modules/restaurants/application/add-shift
 import { AddShiftUseCase } from '#modules/restaurants/application/add-shift/add-shift.use-case.js';
 import type { AddTableCommand } from '#modules/restaurants/application/add-table/add-table.command.js';
 import { AddTableUseCase } from '#modules/restaurants/application/add-table/add-table.use-case.js';
+import { GetRestaurantSetupUseCase } from '#modules/restaurants/application/get-restaurant-setup/get-restaurant-setup.use-case.js';
 import { RemoveShiftUseCase } from '#modules/restaurants/application/remove-shift/remove-shift.use-case.js';
 import { RemoveTableUseCase } from '#modules/restaurants/application/remove-table/remove-table.use-case.js';
 import type { UpdateTableCommand } from '#modules/restaurants/application/update-table/update-table.command.js';
@@ -25,6 +26,12 @@ import {
   addTableResponse,
   toResponse as toAddTableResponse,
 } from './dtos/add-table.response.js';
+import { type GetRestaurantSetupRequest, getRestaurantSetupRequest } from './dtos/get-restaurant-setup.request.js';
+import {
+  type GetRestaurantSetupResponse,
+  getRestaurantSetupResponse,
+  toResponse as toSetupResponse,
+} from './dtos/get-restaurant-setup.response.js';
 import { type RemoveShiftRequest, removeShiftRequest } from './dtos/remove-shift.request.js';
 import {
   type RemoveShiftResponse,
@@ -53,12 +60,28 @@ function restaurantIdInput(context: ExecutionContext): [string] {
 @Injectable()
 export class RestaurantsTool {
   constructor(
+    private readonly getSetup: GetRestaurantSetupUseCase,
     private readonly addShift: AddShiftUseCase,
     private readonly removeShift: RemoveShiftUseCase,
     private readonly addTable: AddTableUseCase,
     private readonly updateTable: UpdateTableUseCase,
     private readonly removeTable: RemoveTableUseCase,
   ) {}
+
+  @Tool({
+    name: 'get_restaurant_setup',
+    title: "Read a restaurant's shifts and tables",
+    description:
+      "Reads a restaurant's weekly shifts and its tables, each with its id. Only a manager of the restaurant can. " +
+      'A refusal comes back as an error with a stable `code`, such as `restaurant.not_found`.',
+    inputSchema: getRestaurantSetupRequest,
+    outputSchema: getRestaurantSetupResponse,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  })
+  @Can(RestaurantAccessPolicy, 'manageRestaurant', restaurantIdInput)
+  public async getOne(input: GetRestaurantSetupRequest): Promise<GetRestaurantSetupResponse> {
+    return toSetupResponse(await this.getSetup.execute({ restaurantId: input.restaurantId }));
+  }
 
   @Tool({
     name: 'add_shift',

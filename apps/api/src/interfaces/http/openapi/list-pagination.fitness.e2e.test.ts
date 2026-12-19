@@ -11,6 +11,7 @@ import { createOpenApiDocument } from './openapi.js';
 /** A list the business itself limits: say why. */
 const BOUNDED_LISTS: Record<string, string> = {
   listDayReservations: 'one restaurant day: tens of rows',
+  getRestaurantSetup: 'one restaurant: a few shifts and tables',
 };
 
 function isList(document: OpenAPIObject, operation: Operation): boolean {
