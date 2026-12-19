@@ -37,7 +37,7 @@ If a component is missing, add it to `shared/ui` before any screen uses it. Copy
 
 ### 2.2 Feature
 
-The web has no scaffold script: copy the Hook, Form schema, Model and Screen rows of the golden sample. `api/` for the hook and the form schema, `model/` for plain types, `ui/` for the screen ([repo-web-architecture.feature-folders](../../rules/repo-web-architecture.md)). Call the API only through the generated hooks, and take a form's validation from the generated schema.
+The web has no scaffold script: copy the Hook, Form schema, Model and Screen rows of the golden sample. `api/` for the hook and the form schema, `model/` for plain types, `ui/` for the screen ([repo-web-architecture.feature-folders](../../rules/repo-web-architecture.md)). Call the API only through the generated hooks, and take a form's validation from the generated schema. For a paginated list, add its operation to `operations` in `orval.config.ts` to get the infinite hook, and load it as [repo-web-ui.load-more](../../rules/repo-web-ui.md) says.
 
 ### 2.3 Texts and errors
 
