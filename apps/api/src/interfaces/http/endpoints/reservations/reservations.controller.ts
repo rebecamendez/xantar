@@ -27,6 +27,7 @@ import type { CheckAvailabilityQuery } from '#modules/reservations/application/c
 import { CheckAvailabilityUseCase } from '#modules/reservations/application/check-availability/check-availability.use-case.js';
 import type { CreateReservationCommand } from '#modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import { ListDayReservationsUseCase } from '#modules/reservations/application/list-day-reservations/list-day-reservations.use-case.js';
 import type { MarkNoShowCommand } from '#modules/reservations/application/mark-no-show/mark-no-show.command.js';
 import { MarkNoShowUseCase } from '#modules/reservations/application/mark-no-show/mark-no-show.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
@@ -48,6 +49,12 @@ import {
   createReservationResponse,
   toResponse,
 } from './dtos/create-reservation.response.js';
+import { type ListDayReservationsRequest, listDayReservationsRequest } from './dtos/list-day-reservations.request.js';
+import {
+  type ListDayReservationsResponse,
+  listDayReservationsResponse,
+  toResponse as toDayResponse,
+} from './dtos/list-day-reservations.response.js';
 import {
   type MarkNoShowResponse,
   markNoShowResponse,
@@ -69,7 +76,25 @@ export class ReservationsController {
     private readonly checkAvailability: CheckAvailabilityUseCase,
     private readonly cancelReservation: CancelReservationUseCase,
     private readonly markNoShow: MarkNoShowUseCase,
+    private readonly listDayReservations: ListDayReservationsUseCase,
   ) {}
+
+  @Get('reservations')
+  @Can(RestaurantAccessPolicy, 'listReservations', restaurantIdParam)
+  @WideEventFields({
+    request: { schema: listDayReservationsRequest, fields: (request) => ({ reservationDate: request.date }) },
+  })
+  @ApiOperation({ operationId: 'listDayReservations', summary: "List a restaurant's reservations of a day" })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiSuccessResponse(HttpStatus.OK, listDayReservationsResponse, 'The reservations that start that day.')
+  @ApiProblemResponses(400, 401, 403, 404, 422)
+  public async listDay(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Query({ schema: listDayReservationsRequest }) request: ListDayReservationsRequest,
+  ): Promise<ListDayReservationsResponse> {
+    const result = await this.listDayReservations.execute({ restaurantId, date: request.date });
+    return toDayResponse(result);
+  }
 
   @Post('reservations')
   @HttpCode(HttpStatus.CREATED)

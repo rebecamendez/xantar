@@ -398,6 +398,94 @@ describe('ReservationsController over HTTP', () => {
       });
     });
   });
+  describe('list-day-reservations (GET /restaurants/:restaurantId/reservations)', () => {
+    function listDay(date: string, token = staffToken, restaurant: string = restaurantId): Promise<Response> {
+      return api.request('GET', `/restaurants/${restaurant}/reservations?date=${date}`, { token });
+    }
+
+    describe('given a cancelled reservation of Ana on 5 February 2027', () => {
+      describe('when staff list that day', () => {
+        it('should answer it with who booked, in the local time (200 OK)', async () => {
+          const response = await listDay('2027-02-05');
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toStrictEqual({
+            date: '2027-02-05',
+            noShowThreshold: 3,
+            reservations: [
+              {
+                id: RESERVATION_IDS.cancelled,
+                time: '21:00',
+                partySize: 2,
+                status: 'cancelled',
+                tableCode: 'T1',
+                zone: 'dining_room',
+                customerName: ANA.name,
+                customerPhone: ANA.phone,
+                customerNoShowCount: 0,
+              },
+            ],
+          });
+        });
+      });
+
+      describe('when staff list a day with no reservations', () => {
+        it('should answer an empty list (200 OK)', async () => {
+          const response = await listDay('2027-03-01');
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toMatchObject({ reservations: [] });
+        });
+      });
+    });
+
+    describe('given a customer or a service account', () => {
+      describe('when they list a day', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          await expectProblem(await listDay('2027-02-05', anaToken), 403, 'auth.forbidden');
+          await expectProblem(await listDay('2027-02-05', api.serviceAccountKey), 403, 'auth.forbidden');
+        });
+      });
+    });
+
+    describe('given a staff member of another restaurant', () => {
+      describe('when they list a day here', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          await expectProblem(await listDay('2027-02-05', otherRestaurantStaffToken), 403, 'auth.forbidden');
+        });
+      });
+    });
+
+    describe('given a restaurant that does not exist', () => {
+      describe('when its staff list a day', () => {
+        it('should answer not found (404 Not Found)', async () => {
+          const missingStaff = userToken({
+            sub: 'user-staff',
+            memberships: [{ restaurantId: MISSING_ID, role: 'staff' }],
+          });
+
+          await expectProblem(
+            await listDay('2027-02-05', missingStaff, MISSING_ID),
+            404,
+            'reservation.restaurant_not_found',
+          );
+        });
+      });
+    });
+
+    describe('given a date that is malformed or not on the calendar', () => {
+      describe('when staff list it', () => {
+        it('should refuse a malformed one (400 Bad Request)', async () => {
+          expect((await listDay('tomorrow')).status).toBe(400);
+        });
+
+        it('should refuse an impossible one (422 Unprocessable Content)', async () => {
+          await expectProblem(await listDay('2027-02-31'), 422, 'reservation.invalid_time');
+        });
+      });
+    });
+  });
+
   describe('mark-no-show (POST /restaurants/:restaurantId/reservations/:reservationId/no-show)', () => {
     function markNoShow(
       reservationId: string,

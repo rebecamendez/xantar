@@ -122,6 +122,58 @@ components:
         - startsAt
         - endsAt
       type: object
+    DayReservation:
+      additionalProperties: false
+      properties:
+        customerName:
+          example: Ana García
+          type: string
+        customerNoShowCount:
+          description: Counting every no-show, this reservation included.
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        customerPhone:
+          example: "+34600000101"
+          type: string
+        id:
+          format: uuid
+          type: string
+        partySize:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        status:
+          enum:
+            - pending
+            - confirmed
+            - cancelled
+            - no_show
+          type: string
+        tableCode:
+          example: T1
+          type: string
+        time:
+          description: In the restaurant time zone.
+          example: "21:00"
+          type: string
+        zone:
+          enum:
+            - dining_room
+            - terrace
+            - bar
+          type: string
+      required:
+        - id
+        - time
+        - partySize
+        - status
+        - tableCode
+        - zone
+        - customerName
+        - customerPhone
+        - customerNoShowCount
+      type: object
     HealthResponse:
       additionalProperties: false
       properties:
@@ -131,6 +183,27 @@ components:
           type: string
       required:
         - status
+      type: object
+    ListDayReservationsResponse:
+      additionalProperties: false
+      properties:
+        date:
+          format: date
+          type: string
+        noShowThreshold:
+          description: No-shows after which a customer cannot book.
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        reservations:
+          description: The earliest first.
+          items:
+            $ref: "#/components/schemas/DayReservation"
+          type: array
+      required:
+        - date
+        - noShowThreshold
+        - reservations
       type: object
     ListMyReservationsResponse:
       additionalProperties: false
@@ -388,6 +461,69 @@ paths:
       tags:
         - reservations
   /restaurants/{restaurantId}/reservations:
+    get:
+      operationId: listDayReservations
+      parameters:
+        - in: path
+          name: restaurantId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000001
+            format: uuid
+            type: string
+        - description: Local date, in the restaurant's time zone.
+          in: query
+          name: date
+          required: true
+          schema:
+            description: Local date, in the restaurant's time zone.
+            example: "2030-06-15"
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListDayReservationsResponse"
+          description: The reservations that start that day.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Something referenced does not exist.
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Breaks a business rule: `code` says which one."
+      security:
+        - bearer: []
+      summary: List a restaurant's reservations of a day
+      tags:
+        - reservations
     post:
       operationId: createReservation
       parameters:
