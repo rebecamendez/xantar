@@ -20,6 +20,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the web. It ta
    - Anything new that Base UI, shadcn or a library the repo already uses provides. Use that, as [repo-web-ui.start-from-shadcn](../../rules/repo-web-ui.md) says, and no custom mapping, hardcoded value or workaround. If you think it does not fit, say why and ask first.
    - A new token, or a color, size or font the design needs that the tokens do not have.
    - What the API does not offer yet: the web never edits the generated client, so the API gets its own ticket first ([repo-web-architecture.generated-is-not-ours](../../rules/repo-web-architecture.md)).
+   - A change to the architecture docs ([architecture-code](../../../apps/web/docs/architecture-code.md)) or to the testing strategy ([architecture-testing](../../../apps/web/docs/architecture-testing.md)).
    - A business word the glossary does not have ([repo-language.define-new](../../rules/repo-language.md)).
    - Anything the ticket's criteria or the design do not decide and you would have to guess.
 
