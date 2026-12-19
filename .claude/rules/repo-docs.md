@@ -32,13 +32,17 @@ Builds on the global documentation rules, which set the skeleton and the writing
 
 Each kind of doc holds one kind of fact, and is touched only when that fact changes.
 
-| Kind              | Holds                            | Touch it when                                         | Not for                                |
-| ----------------- | -------------------------------- | ----------------------------------------------------- | -------------------------------------- |
-| ADR               | An architecture decision and why | A layer, channel, key tool or module boundary changes | Conventions, wording, a doc's language |
-| Rule              | What to follow when writing      | Something must always be done the same way            | A one-off, or what a linter says alone |
-| Architecture docs | How it is built today            | The structure they describe changes                   | Changes inside a module                |
-| README            | Setup, commands, where to go     | A command, the setup or a part changes                | Explaining: link instead               |
-| `domain.md`       | Actors, business rules, glossary | A business rule, actor or term changes                | Technical details                      |
+| Kind              | Holds                               | Touch it when                                         | Not for                                |
+| ----------------- | ----------------------------------- | ----------------------------------------------------- | -------------------------------------- |
+| ADR               | An architecture decision and why    | A layer, channel, key tool or module boundary changes | Conventions, wording, a doc's language |
+| Rule              | What to follow when writing         | Something must always be done the same way            | A one-off, or what a linter says alone |
+| Architecture docs | How it is built today               | The structure they describe changes                   | Changes inside a module                |
+| README            | Setup, commands, where to go        | A command, the setup or a part changes                | Explaining: link instead               |
+| `domain.md`       | Actors, business rules, glossary    | A business rule, actor or term changes                | Technical details                      |
+| `CONTRIBUTING.md` | How we work: flow, tickets, checks  | The way of working or a check changes                 | What to follow when writing: a rule    |
+| `AGENTS.md`       | What an agent reads first, as links | A doc or rule it must read is added or moved          | Explaining: link instead               |
+| Skill             | The steps of one procedure          | A step changes                                        | The standards: link to them            |
+| App guide         | How to work on one part of an app   | That way of working changes                           | A decision: an ADR                     |
 
 - [MUST] write an ADR only for an architecture decision, as the table says. When in doubt, it is not one: it goes in the architecture docs, or in the PR if it is a one-off. { repo-docs.adr-for-architecture }
 - [MUST] touch each kind of doc only for what the table says it holds. { repo-docs.what-goes-where }
