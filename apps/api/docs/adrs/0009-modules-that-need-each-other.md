@@ -12,7 +12,7 @@ If `restaurants` imported `ReservationsModule` while `reservations` imports `Res
 ## Decision
 
 ```mermaid
-flowchart TB
+flowchart LR
   subgraph Before["Without this ADR: both import each other (a circle)"]
     direction TB
     R1[reservations] -->|imports| S1[restaurants]
@@ -23,6 +23,7 @@ flowchart TB
     R2[reservations] -->|imports| S2[restaurants]
     S2 -.->|"no import: finds the use case when it runs"| R2
   end
+  Before ~~~ Now
 ```
 
 The dependency stays one way in the code and the rest happens at runtime:
