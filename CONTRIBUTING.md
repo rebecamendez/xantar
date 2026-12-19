@@ -62,7 +62,7 @@ flowchart LR
 ```
 
 1. **Draft:** the idea sits in the Backlog with no issue behind it. Its title starts with its kind: `feat:` for a feature, `tech:` for something technical. The `💡 Ideas to look into` card is a special one: it has the 💡 instead of a prefix, because it is not work.
-2. **Ticket:** when the approach is clear and the work starts, open it as a ticket with the `xan-create-ticket` skill (it fills the [issue template](.github/issue_template.md)), without the prefix, and delete the draft.
+2. **Ticket:** when the approach is clear and the work starts, open it as a ticket with the `xan-create-ticket` skill (it fills the [issue template](.github/issue_template.md)), without the prefix. The skill converts the draft into the ticket, so the card stays where it was and the board never shows both.
 3. **PR:** open it linked to the ticket. The title ends with `(closes #N)` when this PR finishes it, as explained below.
 4. **Done:** merging a PR that closes the ticket closes it, and the board moves it to Done by itself.
 
