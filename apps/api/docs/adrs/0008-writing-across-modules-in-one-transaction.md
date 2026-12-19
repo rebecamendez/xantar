@@ -11,39 +11,37 @@ Everything lives in one Postgres database ([API ADR 0001: Relational database fo
 
 ## Decision
 
-- **A `UnitOfWork` port in `shared`.** A use case that must change two modules together runs its work inside `unitOfWork.run(...)`. The Prisma adapter opens one transaction and keeps it in an `AsyncLocalStorage`.
-- **Repositories write through `PrismaService.client`.** It is the open transaction when there is one, and the plain client when there is not, so a repository does not know whether it is inside one. A nested `run` joins the open transaction.
-- **The reservation is locked while it is marked** (`SELECT ... FOR UPDATE`), so two staff marking it at once cannot both count: the second waits and finds it already a no-show.
-- **The count goes up with one atomic `UPDATE ... SET no_show_count = no_show_count + 1`**, never read and written back, so two no-shows of one customer at once both count.
-- **Modules stay apart:** `reservations` calls `customers` only through its use case (`AddNoShowToHistoryUseCase`), behind the `NoShowHistoryPort` it already had.
-
-### How it works
+A `UnitOfWork` port in `shared` runs a use case's work in one Postgres transaction. Repositories join it without knowing:
 
 ```ts
-// The use case: everything inside `run` is one transaction.
+// Use case: one transaction around both writes.
 return this.unitOfWork.run(async () => {
   const reservation = await this.reservations.findByIdForUpdate(id); // locks the row
-  await this.reservations.save(reservation.markNoShow());            // reservations table
-  await this.noShowHistory.addNoShow(customerId);                    // customers table, via its use case
-}); // commit here, or rollback if anything above threw
+  await this.reservations.save(reservation.markNoShow());
+  await this.noShowHistory.addNoShow(customerId); // customers, through its use case
+}); // commit, or rollback if anything threw
 
-// PrismaService: opens the transaction and remembers it for the whole async call.
+// PrismaService: remembers the transaction for the whole async call.
 public runInTransaction<T>(work: () => Promise<T>): Promise<T> {
-  if (this.transaction.getStore()) return work(); // already inside one: join it
-  return this.$transaction((tx) => this.transaction.run(tx, work)); // AsyncLocalStorage
+  if (this.transaction.getStore()) return work(); // nested: join it
+  return this.$transaction((tx) => this.transaction.run(tx, work));
 }
 
-// Every repository: asks for the client, never opens a transaction itself.
+// Repositories only ask for the client, so they never open a transaction.
 get client() {
-  return this.transaction.getStore() ?? this.self; // the open transaction, or the plain client
+  return this.transaction.getStore() ?? this.self;
 }
 ```
 
+- **The reservation is locked** while it is marked, so two staff marking it at once cannot both count: the second waits and finds it already a no-show.
+- **The count goes up with one atomic `UPDATE ... SET no_show_count = no_show_count + 1`**, so two no-shows of one customer at once both count.
+- **Modules stay apart:** `reservations` reaches `customers` only through `AddNoShowToHistoryUseCase`, behind its `NoShowHistoryPort`.
+
 ## Consequences
 
-- Two modules can change together without sharing tables, as long as they share the database. Moving a module to its own database later means replacing this use with an outbox or a saga, and this ADR with another.
-- Only a use case that needs it opens a unit of work. The rest keep writing as before.
-- The transaction is implicit (`AsyncLocalStorage`): a repository called outside `run` writes alone, so a use case that needs atomicity must call `run`. Its integration test proves the rollback.
+- Two modules can change together without sharing tables, as long as they share the database. Moving one to its own database means an outbox or a saga, and another ADR.
+- Only a use case that needs it opens a unit of work. The rest write as before.
+- The transaction is implicit: a repository called outside `run` writes alone. The integration test proves the rollback.
 
 ## Alternatives
 
