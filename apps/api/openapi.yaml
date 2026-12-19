@@ -50,7 +50,7 @@ components:
         capacity:
           description: The most people it seats.
           example: 4
-          maximum: 9007199254740991
+          maximum: 1000
           minimum: 1
           type: integer
         code:
@@ -505,7 +505,7 @@ components:
         capacity:
           description: The most people it seats.
           example: 4
-          maximum: 9007199254740991
+          maximum: 1000
           minimum: 1
           type: integer
         code:

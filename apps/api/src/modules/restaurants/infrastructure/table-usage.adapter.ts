@@ -6,7 +6,7 @@ import { GetTableUsageUseCase } from '#modules/reservations/application/get-tabl
 import { TableUsagePort } from '../domain/ports/table-usage.port.js';
 import type { TableUsage } from '../domain/table-usage.js';
 
-/** Finds the use case when it runs: importing `ReservationsModule` would close a circle ([API ADR 0009](../../../../docs/adrs/0009-modules-that-need-each-other.md)). */
+/** Looks the use case up when called: importing its module would close a circle. */
 @Injectable()
 export class TableUsageAdapter extends TableUsagePort {
   constructor(private readonly moduleRef: ModuleRef) {

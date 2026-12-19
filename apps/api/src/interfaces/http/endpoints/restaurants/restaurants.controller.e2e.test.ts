@@ -213,6 +213,10 @@ describe('RestaurantsController over HTTP', () => {
 
           expect(response.status).toBe(400);
         });
+
+        it('should refuse a capacity the database cannot hold (400 Bad Request)', async () => {
+          expect((await addTable({ ...newTable, capacity: 5_000_000_000 })).status).toBe(400);
+        });
       });
 
       describe('given someone who is not a manager of the restaurant', () => {
