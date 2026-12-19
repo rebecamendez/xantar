@@ -284,7 +284,7 @@ export class HealthController {}
 
 The snippet follows the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
 
-**What each caller looks like.** A user brings a JWT signed by the identity provider. Its payload:
+**What each caller looks like.** A user brings a JWT signed by the identity provider. Its payload, with the ids (UUIDs) shortened to read:
 
 ```jsonc
 {
@@ -306,10 +306,12 @@ voice01:<hash>:voice-agent       # all the config keeps: never the secret
 # becomes a service account Principal: agent in every restaurant
 ```
 
-**Environments:**
+**What else gets a 401:**
 
-- User tokens are checked for issuer and audience, so a token for another API or environment gets a 401.
-- API keys are per deployment (`SERVICE_ACCOUNT_KEYS`), so a key from another environment is unknown there: also 401.
+- A user token for another API or environment: issuer and audience are checked.
+- A user token issued more than an hour ago, whatever its `exp` says. Its roles cannot be revoked ([ADR 0002](adrs/0002-verify-tokens-no-user-management.md)), so this bounds how long a removed role keeps working.
+- A user token whose ids are not UUIDs.
+- An API key from another environment: keys are per deployment (`SERVICE_ACCOUNT_KEYS`). The API does not start if an entry is not what `pnpm dev:api-key` prints, or if an id repeats.
 
 ### Authorization: may you do this?
 
