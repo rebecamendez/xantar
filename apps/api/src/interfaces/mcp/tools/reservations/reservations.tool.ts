@@ -76,10 +76,9 @@ export class ReservationsTool {
     name: 'check_availability',
     title: 'Check availability',
     description:
-      'Tells whether a restaurant has a free table for a party on a date and time in its local time zone. ' +
-      'Answers `available`, and when it is not, the `reason`, such as `reservation.outside_open_shift`: ' +
-      'the same `code` create_reservation would refuse with. ' +
-      'An invalid question comes back as an error with a stable `code`, such as `reservation.invalid_time`.',
+      'Tells whether a restaurant has a free table for a party at a local date and time. ' +
+      'If not, `reason` is the `code` create_reservation would refuse with. ' +
+      'An invalid question is an error with a stable `code`.',
     inputSchema: checkAvailabilityRequest,
     outputSchema: checkAvailabilityResponse,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
