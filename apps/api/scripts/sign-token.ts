@@ -1,3 +1,5 @@
+// Not a command: dev-token.ts and dev-bruno.ts import it.
+
 import { existsSync } from 'node:fs';
 
 import { JwtSigner } from '@nestjs/authentication';
