@@ -5,6 +5,7 @@ import { BookTablePage } from '../pages/book-table.page';
 import { HomePage } from '../pages/home.page';
 import { MyReservationsPage } from '../pages/my-reservations.page';
 import { NotFoundPage } from '../pages/not-found.page';
+import { RestaurantSetupPage } from '../pages/restaurant-setup.page';
 import { StaffReservationsPage } from '../pages/staff-reservations.page';
 
 interface Pages {
@@ -13,6 +14,7 @@ interface Pages {
   readonly homePage: HomePage;
   readonly myReservationsPage: MyReservationsPage;
   readonly notFoundPage: NotFoundPage;
+  readonly restaurantSetupPage: RestaurantSetupPage;
   readonly staffReservationsPage: StaffReservationsPage;
 }
 
@@ -32,6 +34,9 @@ export const test = base.extend<Pages>({
   },
   notFoundPage: async ({ page }, use) => {
     await use(new NotFoundPage(page));
+  },
+  restaurantSetupPage: async ({ page }, use) => {
+    await use(new RestaurantSetupPage(page));
   },
   staffReservationsPage: async ({ page }, use) => {
     await use(new StaffReservationsPage(page));
