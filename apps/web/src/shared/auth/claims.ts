@@ -28,3 +28,9 @@ export function staffRestaurantId(claims: Claims, preferredId: string): string |
   const works = claims.memberships.filter((membership) => STAFF_ROLES.has(membership.role));
   return (works.find((membership) => membership.restaurantId === preferredId) ?? works[0])?.restaurantId ?? null;
 }
+
+export function isManagerOf(claims: Claims, restaurantId: string): boolean {
+  return claims.memberships.some(
+    (membership) => membership.restaurantId === restaurantId && membership.role === 'manager',
+  );
+}
