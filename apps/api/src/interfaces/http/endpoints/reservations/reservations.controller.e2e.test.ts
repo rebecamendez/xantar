@@ -16,6 +16,7 @@ import {
   XOAN,
 } from '#test/fixtures/casa-xantar.js';
 import { MARKABLE_IDS, prepareMarkableReservations } from '#test/fixtures/markable-reservations.js';
+import { MODIFIABLE_IDS, prepareModifiableReservations } from '#test/fixtures/modifiable-reservations.js';
 import { userToken } from '#test/support/credentials.js';
 import { expectProblem, useTestApp } from '#test/support/e2e.js';
 
@@ -46,6 +47,7 @@ async function prepareScenario(prisma: PrismaService): Promise<void> {
   await Promise.all([...shifts, ...tableSaves, ...customerSaves]);
   await prepareCancellableReservations(prisma);
   await prepareMarkableReservations(prisma);
+  await prepareModifiableReservations(prisma);
 }
 
 describe('ReservationsController over HTTP', () => {
@@ -359,7 +361,7 @@ describe('ReservationsController over HTTP', () => {
       });
     });
 
-    describe('given a reservation that starts in an hour', () => {
+    describe('given a reservation that has already started', () => {
       describe('when its customer tries to cancel it', () => {
         it('should say it is too late (422 Unprocessable Content)', async () => {
           const response = await cancel(RESERVATION_IDS.soon);
@@ -500,6 +502,86 @@ describe('ReservationsController over HTTP', () => {
         it('should refuse an impossible one (422 Unprocessable Content)', async () => {
           await expectProblem(await listDay('2027-02-31'), 422, 'reservation.invalid_time');
         });
+      });
+    });
+  });
+
+  describe('modify-reservation (PATCH /restaurants/:restaurantId/reservations/:reservationId)', () => {
+    function modify(reservationId: string, body: Record<string, unknown>, token = anaToken): Promise<Response> {
+      return api.request('PATCH', `/restaurants/${restaurantId}/reservations/${reservationId}`, { body, token });
+    }
+
+    describe('given a reservation of the customer that starts in two months', () => {
+      describe('when the customer changes its time and party size', () => {
+        it('should change it (200 OK)', async () => {
+          const response = await modify(MODIFIABLE_IDS.mine, { partySize: 3, time: '21:30' });
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toStrictEqual({
+            id: MODIFIABLE_IDS.mine,
+            tableCode: 'T3',
+            status: 'confirmed',
+            date: '2027-03-02',
+            time: '21:30',
+            timeZone: 'Europe/Madrid',
+            startsAt: '2027-03-02T20:30:00Z',
+            endsAt: '2027-03-02T22:00:00Z',
+          });
+        });
+      });
+
+      describe('when the time is not HH:mm', () => {
+        it('should refuse it (400 Bad Request)', async () => {
+          const response = await modify(MODIFIABLE_IDS.mine, { partySize: 2, time: '9pm' });
+
+          expect(response.status).toBe(400);
+        });
+      });
+    });
+
+    describe('given the reservation of another customer', () => {
+      describe('when a customer tries to change it', () => {
+        it('should answer not found (404 Not Found, reservation.not_found)', async () => {
+          const response = await modify(MODIFIABLE_IDS.xoans, { partySize: 2, time: '21:30' });
+
+          await expectProblem(response, 404, 'reservation.not_found');
+        });
+      });
+    });
+
+    describe('given a reservation that is cancelled', () => {
+      describe('when its customer tries to change it', () => {
+        it('should refuse it (409 Conflict, reservation.not_modifiable)', async () => {
+          const response = await modify(MODIFIABLE_IDS.cancelled, { partySize: 2, time: '21:30' });
+
+          await expectProblem(response, 409, 'reservation.not_modifiable');
+        });
+      });
+    });
+
+    describe('given a reservation that has already started', () => {
+      describe('when its customer tries to change it', () => {
+        it('should say it is too late (422 Unprocessable Content, reservation.too_late_to_modify)', async () => {
+          const response = await modify(MODIFIABLE_IDS.soon, { partySize: 2, time: '13:30' });
+
+          await expectProblem(response, 422, 'reservation.too_late_to_modify');
+        });
+      });
+
+      describe('when staff change it', () => {
+        it('should change it (200 OK)', async () => {
+          const response = await modify(MODIFIABLE_IDS.soonForStaff, { partySize: 2, time: '13:30' }, staffToken);
+
+          expect(response.status).toBe(200);
+        });
+      });
+    });
+
+    describe('when a service account calls it', () => {
+      it('should refuse it (403 Forbidden)', async () => {
+        const response = await modify(MODIFIABLE_IDS.mine, { partySize: 2, time: '21:30' }, api.serviceAccountKey);
+
+        await expectProblem(response, 403, 'auth.forbidden');
       });
     });
   });

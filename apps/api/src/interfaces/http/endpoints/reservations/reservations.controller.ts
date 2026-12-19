@@ -9,6 +9,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -30,6 +31,8 @@ import { CreateReservationUseCase } from '#modules/reservations/application/crea
 import { ListDayReservationsUseCase } from '#modules/reservations/application/list-day-reservations/list-day-reservations.use-case.js';
 import type { MarkNoShowCommand } from '#modules/reservations/application/mark-no-show/mark-no-show.command.js';
 import { MarkNoShowUseCase } from '#modules/reservations/application/mark-no-show/mark-no-show.use-case.js';
+import type { ModifyReservationCommand } from '#modules/reservations/application/modify-reservation/modify-reservation.command.js';
+import { ModifyReservationUseCase } from '#modules/reservations/application/modify-reservation/modify-reservation.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 import {
@@ -60,6 +63,12 @@ import {
   markNoShowResponse,
   toResponse as toNoShowResponse,
 } from './dtos/mark-no-show.response.js';
+import { type ModifyReservationRequest, modifyReservationRequest } from './dtos/modify-reservation.request.js';
+import {
+  type ModifyReservationResponse,
+  modifyReservationResponse,
+  toResponse as toModifyResponse,
+} from './dtos/modify-reservation.response.js';
 
 function restaurantIdParam(context: ExecutionContext): [string] {
   const value = context.switchToHttp().getRequest<Request>().params['restaurantId'];
@@ -75,6 +84,7 @@ export class ReservationsController {
     private readonly createReservation: CreateReservationUseCase,
     private readonly checkAvailability: CheckAvailabilityUseCase,
     private readonly cancelReservation: CancelReservationUseCase,
+    private readonly modifyReservation: ModifyReservationUseCase,
     private readonly markNoShow: MarkNoShowUseCase,
     private readonly listDayReservations: ListDayReservationsUseCase,
   ) {}
@@ -178,6 +188,38 @@ export class ReservationsController {
     };
     const result = await this.cancelReservation.execute(command);
     return toCancelResponse(result);
+  }
+
+  @Patch('reservations/:reservationId')
+  @HttpCode(HttpStatus.OK)
+  @Can(RestaurantAccessPolicy, 'modify', restaurantIdParam)
+  @WideEventFields({
+    request: {
+      schema: modifyReservationRequest,
+      fields: (request) => ({ partySize: request.partySize, reservationTime: request.time }),
+    },
+    response: (response: ModifyReservationResponse) => ({ reservationId: response.id }),
+  })
+  @ApiOperation({ operationId: 'modifyReservation', summary: 'Modify a reservation' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiParam({ name: 'reservationId', format: 'uuid', example: '01900000-0000-7000-8000-000000000a01' })
+  @ApiSuccessResponse(HttpStatus.OK, modifyReservationResponse, 'The reservation is changed.')
+  @ApiProblemResponses(400, 401, 403, 404, 409, 422)
+  public async modify(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Param('reservationId', ParseUUIDPipe) reservationId: string,
+    @Body({ schema: modifyReservationRequest }) request: ModifyReservationRequest,
+    @CurrentUser() principal: Principal,
+  ): Promise<ModifyReservationResponse> {
+    const command: ModifyReservationCommand = {
+      actor: toActor(principal, restaurantId),
+      restaurantId,
+      reservationId,
+      partySize: request.partySize,
+      time: request.time,
+    };
+    const result = await this.modifyReservation.execute(command);
+    return toModifyResponse(result);
   }
 
   @Post('reservations/:reservationId/no-show')

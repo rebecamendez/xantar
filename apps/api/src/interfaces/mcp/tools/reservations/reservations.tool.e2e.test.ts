@@ -16,6 +16,7 @@ import {
   XOAN,
 } from '#test/fixtures/casa-xantar.js';
 import { MARKABLE_IDS, prepareMarkableReservations } from '#test/fixtures/markable-reservations.js';
+import { MODIFIABLE_IDS, prepareModifiableReservations } from '#test/fixtures/modifiable-reservations.js';
 import { userToken } from '#test/support/credentials.js';
 import { expectToolError, useTestApp } from '#test/support/e2e.js';
 
@@ -41,6 +42,7 @@ async function prepareScenario(prisma: PrismaService): Promise<void> {
   await Promise.all([...shifts, ...tableSaves, ...customerSaves]);
   await prepareCancellableReservations(prisma);
   await prepareMarkableReservations(prisma);
+  await prepareModifiableReservations(prisma);
 }
 
 describe('ReservationsTool over MCP', () => {
@@ -243,7 +245,7 @@ describe('ReservationsTool over MCP', () => {
       });
     });
 
-    describe('given a reservation that starts in an hour', () => {
+    describe('given a reservation that has already started', () => {
       describe('when its customer tries to cancel it', () => {
         it('should say it is too late (tool error reservation.too_late_to_cancel)', async () => {
           expectToolError(await cancel(RESERVATION_IDS.soon), 'reservation.too_late_to_cancel');
@@ -267,6 +269,51 @@ describe('ReservationsTool over MCP', () => {
       });
     });
   });
+  describe('modify-reservation (modify_reservation)', () => {
+    function modify(reservationId: string, args: Record<string, unknown>, token = anaToken): Promise<CallToolResult> {
+      return api.callTool('modify_reservation', { restaurantId, reservationId, ...args }, { token });
+    }
+
+    describe('given a reservation of the customer that starts in two months', () => {
+      describe('when the customer changes its time and party size', () => {
+        it('should change it (result)', async () => {
+          const result = await modify(MODIFIABLE_IDS.mineOverMcp, { partySize: 3, time: '21:30' });
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toStrictEqual({
+            id: MODIFIABLE_IDS.mineOverMcp,
+            tableCode: 'T3',
+            status: 'confirmed',
+            date: '2027-03-09',
+            time: '21:30',
+            timeZone: 'Europe/Madrid',
+            startsAt: '2027-03-09T20:30:00Z',
+            endsAt: '2027-03-09T22:00:00Z',
+          });
+        });
+      });
+    });
+
+    describe('given the reservation of another customer', () => {
+      describe('when a customer tries to change it', () => {
+        it('should answer not found (tool error reservation.not_found)', async () => {
+          expectToolError(await modify(MODIFIABLE_IDS.xoans, { partySize: 2, time: '21:30' }), 'reservation.not_found');
+        });
+      });
+    });
+
+    describe('given a reservation that has already started', () => {
+      describe('when its customer tries to change it', () => {
+        it('should say it is too late (tool error reservation.too_late_to_modify)', async () => {
+          expectToolError(
+            await modify(MODIFIABLE_IDS.soon, { partySize: 2, time: '13:30' }),
+            'reservation.too_late_to_modify',
+          );
+        });
+      });
+    });
+  });
+
   describe('mark-no-show (mark_no_show)', () => {
     function markNoShow(reservationId: string, token = staffToken): Promise<CallToolResult> {
       return api.callTool('mark_no_show', { restaurantId, reservationId }, { token });
