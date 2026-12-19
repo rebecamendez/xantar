@@ -267,17 +267,23 @@ Both guards deny by default: a forgotten `@Can` closes an endpoint instead of op
 
 A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
 
-| Decorator                      | Use it to                                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `@Authenticate({ providers })` | Say which credentials a controller, tool or method accepts                    |
-| `@Public()`                    | Open a route with no credentials: only for operational ones such as `/health` |
-| `@CurrentUser()`               | Inject the `Principal` into a handler's parameter: it protects nothing        |
+```ts
+// On the class: who may authenticate. Every controller and tool declares it.
+@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
+@Controller('restaurants/:restaurantId/reservations')
+export class ReservationsController {
+  // On a method it merges over the class, field by field.
+  // For machines only: @Authenticate({ providers: [ServiceAccountKeyProvider] })
+  public async create(
+    @CurrentUser() principal: Principal, // who called; it protects nothing
+  ) {}
+}
 
-| Where                 | Rule                                                       |
-| --------------------- | ---------------------------------------------------------- |
-| Global (`AuthModule`) | Every route needs a caller; both providers accepted        |
-| Controller/tool class | `@Authenticate({ providers: [...] })`, or `@Public()`      |
-| Endpoint (method)     | `@Authenticate(...)` merges over the class, field by field |
+// No credentials at all, only for operational routes
+@Public()
+@Controller('health')
+export class HealthController {}
+```
 
 Every controller and tool declares its providers at class level, even when they match the default, so it reads on its own: see the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
 
@@ -311,17 +317,28 @@ Two steps, and either can answer 403:
 1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
 2. **Data check**, in the domain: `toActor(principal)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
 
-| Decorator                       | Use it to                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| `@Can(Policy, 'ability', args)` | Check the role before the handler: several add up, and all must pass                 |
-| `@Can.Anyone()`                 | Let any identified caller through without a role check, as the `/mcp` transport does |
-| `@Policy()`                     | Mark the class that holds the abilities, such as `RestaurantAccessPolicy`            |
+```ts
+@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
+@Controller('restaurants/:restaurantId/reservations')
+export class ReservationsController {
+  // The role check runs before the handler: a policy, an ability and the restaurant id.
+  // Several @Can add up and all must pass. A handler with no @Can is denied.
+  @Post()
+  @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
+  public async create(/* ... */) {}
+}
 
-| Where                 | Rule                                                                           |
-| --------------------- | ------------------------------------------------------------------------------ |
-| Global (`AuthModule`) | Every route needs a `@Can`                                                     |
-| Controller/tool class | A class `@Can` applies to every handler                                        |
-| Endpoint (method)     | Method `@Can`s add to the class ones; `@Public()` or `@Can.Anyone()` lift them |
+// Any identified caller, with no role check: the /mcp transport, whose tools declare their own @Can
+Can.Anyone();
+
+// The class that holds the abilities
+@Policy()
+export class RestaurantAccessPolicy {
+  public book(principal: Principal | null, restaurantId: string): boolean {
+    /* ... */
+  }
+}
+```
 
 **Roles:** who does what is business, so it lives in [the actors of the domain](../../../docs/context/domain.md#who-is-involved) and in the "Who" column of [modules](context/modules.md); this page does not repeat it. This is how each caller reaches the two checks:
 
