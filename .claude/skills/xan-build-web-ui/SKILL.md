@@ -72,6 +72,7 @@ The second half of [the sync point](../../../apps/web/docs/design-system.md#the-
 - Compare each screen with its sketch at phone, tablet and desktop width, and each new piece with its story in Storybook.
 - If the ticket changes a token or a `shared/ui` piece, also check the identity boards of the document against the code.
 - Each difference is a decision for the person: fix the code, or update the sketch to match it. Never leave one open.
+- A difference on another screen, one this ticket does not touch, is not fixed here: tell the person when you find it, and offer to settle it in its own PR or session, so this PR stays on its ticket.
 - Once they match, mark the sketch `Built ·` in the design document, and say in the PR's Evidence that you did, and which differences you settled.
 
 ## 3. Stage `review`

@@ -36,6 +36,8 @@ The document lives outside the repo, so nothing but us notices when it and the w
 | Tokens or `shared/ui` change     | The identity boards (color, type, logo, illustration, motion) still say what [theme.css](../src/shared/ui/theme.css) and Storybook say          | Update the board in the same PR                                                   |
 | Every few tickets, or on request | Each `Built ·` sketch against the running web, and the identity boards against the code: a full audit of the document                           | List the differences, then settle each one as above                               |
 
+A difference found on a screen the ticket does not touch is only reported, never fixed in the same PR: the person decides whether it gets its own PR or session.
+
 A difference found while building is a decision, not a detail: if the code is the better answer, the sketch is updated to match it before it is marked `Built ·`, so the document never describes a screen that does not exist.
 
 Why Claude Design and not Figma: [Web ADR 0003: Design in Claude, without Figma](adrs/0003-design-in-claude-without-figma.md).
