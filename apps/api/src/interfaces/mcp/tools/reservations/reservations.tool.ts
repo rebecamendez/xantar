@@ -96,7 +96,7 @@ export class ReservationsTool {
     },
     response: (response: CheckAvailabilityResponse) => ({
       available: response.available,
-      ...(response.reason && { unavailableReason: response.reason }),
+      unavailableReason: response.reason,
     }),
   })
   public async check(

@@ -97,7 +97,7 @@ export class ReservationsController {
     },
     response: (response: CheckAvailabilityResponse) => ({
       available: response.available,
-      ...(response.reason && { unavailableReason: response.reason }),
+      unavailableReason: response.reason,
     }),
   })
   @ApiOperation({ operationId: 'checkAvailability', summary: 'Check availability' })

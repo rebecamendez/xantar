@@ -34,7 +34,7 @@ export interface LogFields {
   readonly reservationDate?: string;
   readonly reservationTime?: string;
   readonly available?: boolean;
-  readonly unavailableReason?: string;
+  readonly unavailableReason?: string | undefined;
 }
 
 export function outcomeOfStatus(status: number): LogOutcome {
