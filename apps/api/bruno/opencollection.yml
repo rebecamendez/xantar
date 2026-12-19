@@ -1,0 +1,23 @@
+opencollection: 1.0.0
+
+info:
+  name: Xantar API
+  version: '1'
+request:
+  auth:
+    type: bearer
+    token: '{{token}}'
+
+docs:
+  content: Restaurant reservations. Errors are application/problem+json (RFC 9457).
+  type: text/markdown
+extensions:
+  bruno:
+    defaultEnvironment: local
+    openapi:
+      - sourceUrl: ../../openapi.yaml
+        groupBy: tags
+        authPlacement: collection
+        requestNameSource: summary
+        autoCheck: true
+        autoCheckInterval: 5
