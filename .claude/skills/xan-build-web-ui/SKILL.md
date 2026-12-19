@@ -31,7 +31,7 @@ Build from the design down: the piece of the design system, then the feature, th
 
 ### 2.1 Design system
 
-If a component is missing, add it to `shared/ui` before any screen uses it, in the place [repo-web-ui.where](../../rules/repo-web-ui.md) says, with a story per variant and tokens only. A new token goes in `theme.css` with a light and a dark value. Never build it on the spot in a feature or a page.
+If a component is missing, add it to `shared/ui` before any screen uses it, in the place [repo-web-ui.where](../../rules/repo-web-ui.md) says, with its stories and tokens only ([repo-web-ui](../../rules/repo-web-ui.md)). Never build it on the spot in a feature or a page.
 
 ### 2.2 Feature
 
@@ -39,11 +39,11 @@ Copy the golden sample: `api/` for the hook and the form schema, `model/` for pl
 
 ### 2.3 Texts and errors
 
-Every text goes in `en.ts` and in `es.ts`, with the same keys, never in a component. A new error `code` gets its sentence in both languages in this change ([repo-web-ui.error-by-code](../../rules/repo-web-ui.md)). Use the glossary's words.
+Every text and every new error `code` goes in both languages, as [repo-web-ui](../../rules/repo-web-ui.md#text-and-languages) says. Use the glossary's words.
 
 ### 2.4 Page and route
 
-A page only reads the URL and the session and composes features, and exports `Component`. Register the route in `router.tsx`.
+Add the page as [repo-web-architecture.thin-pages](../../rules/repo-web-architecture.md) says, and register its route in `router.tsx`.
 
 ### 2.5 Tests
 
