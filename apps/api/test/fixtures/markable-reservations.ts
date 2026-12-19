@@ -9,7 +9,6 @@ const RESERVATIONS = {
   started: { id: testUuid(401), table: 'T1', start: '2026-12-01T08:00:00Z' },
   startedToo: { id: testUuid(402), table: 'T3', start: '2026-12-01T08:00:00Z' },
   startedAgain: { id: testUuid(403), table: 'T1', start: '2026-11-30T08:00:00Z' },
-  /** Already marked: it cannot be marked twice. */
   noShow: { id: testUuid(411), table: 'T1', start: '2026-11-29T08:00:00Z', status: 'no_show' },
 } as const;
 
