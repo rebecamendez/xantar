@@ -2,9 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 
 import {
   CANCEL_TOO_LATE,
+  MANY_RESERVATIONS,
   MY_RESERVATIONS,
   NO_RESERVATIONS,
   reservationsThatCancel,
+  SECOND_PAGE_FAILS_ONCE,
 } from '../../data/reservations.data';
 import { MY_RESERVATIONS_PATH } from '../../data/routes';
 import { expect, test } from '../../fixtures/e2e';
@@ -18,8 +20,7 @@ test.describe('My reservations page', () => {
 
         await myReservationsPage.cancel();
 
-        await expect(myReservationsPage.upcoming).toHaveCount(0);
-        await expect(myReservationsPage.past.getByText('Cancelled')).toHaveCount(2);
+        await expect(myReservationsPage.upcoming.getByText('Cancelled')).toBeVisible();
       });
     });
   });
@@ -44,7 +45,48 @@ test.describe('My reservations page', () => {
 
         await appPage.open(MY_RESERVATIONS_PATH);
 
-        await expect(myReservationsPage.empty).toHaveText('You have no reservations yet.');
+        await expect(myReservationsPage.empty).toHaveText('You have no upcoming reservations.');
+      });
+    });
+  });
+
+  test.describe('given more upcoming reservations than one page', () => {
+    test.describe('when the end of the list comes into view', () => {
+      test('should load the next page', async ({ appPage, myReservationsPage, network }) => {
+        network.use(MANY_RESERVATIONS);
+
+        await appPage.open(MY_RESERVATIONS_PATH);
+
+        await expect(myReservationsPage.upcoming.getByRole('article')).toHaveCount(4);
+      });
+    });
+
+    test.describe('when the customer asks for the past ones', () => {
+      test('should load them as well, page by page', async ({ appPage, myReservationsPage, network }) => {
+        network.use(MANY_RESERVATIONS);
+        await appPage.open(MY_RESERVATIONS_PATH);
+
+        await myReservationsPage.showPast();
+        await expect(myReservationsPage.past.getByRole('article')).not.toHaveCount(0);
+        await myReservationsPage.scrollToTheEnd();
+
+        await expect(myReservationsPage.past.getByRole('article')).toHaveCount(3);
+      });
+    });
+  });
+
+  test.describe('given a page that fails to load', () => {
+    test.describe('when the customer tries again', () => {
+      test('should keep what was shown and then load it', async ({ appPage, myReservationsPage, network }) => {
+        network.use(SECOND_PAGE_FAILS_ONCE);
+        await appPage.open(MY_RESERVATIONS_PATH);
+        await expect(myReservationsPage.loadMoreError).toContainText('We could not load more reservations');
+        await expect(myReservationsPage.upcoming.getByRole('article')).toHaveCount(2);
+
+        await myReservationsPage.retry();
+
+        await expect(myReservationsPage.upcoming.getByRole('article')).toHaveCount(4);
+        await expect(myReservationsPage.loadMoreError).toHaveCount(0);
       });
     });
   });

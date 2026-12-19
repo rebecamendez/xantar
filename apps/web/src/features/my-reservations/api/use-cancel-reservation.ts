@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
-  getListMyReservationsQueryKey,
+  getListMyReservationsInfiniteQueryKey,
   useCancelReservation,
 } from '@/shared/api/generated/endpoints/reservations/reservations';
 import type { ApiError } from '@/shared/api/problem';
@@ -22,7 +22,7 @@ export function useCancelMyReservation(): CancelReservation {
   const queryClient = useQueryClient();
   const mutation = useCancelReservation<ApiError>({
     mutation: {
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMyReservationsQueryKey() }),
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMyReservationsInfiniteQueryKey() }),
     },
   });
   return {

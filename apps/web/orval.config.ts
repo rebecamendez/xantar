@@ -17,6 +17,9 @@ export default defineConfig({
       override: {
         mutator: { path: 'src/shared/api/http-client.ts', name: 'httpClient' },
         mock: { required: true },
+        operations: {
+          listMyReservations: { query: { useQuery: true, useInfinite: true, useInfiniteQueryParam: 'cursor' } },
+        },
       },
     },
   },

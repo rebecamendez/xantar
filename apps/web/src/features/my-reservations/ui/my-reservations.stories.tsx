@@ -5,9 +5,11 @@ import {
   CANCEL_NOT_CANCELLABLE,
   CANCEL_TOO_LATE,
   LIST_SESSION_EXPIRED,
+  MANY_RESERVATIONS,
   MY_RESERVATIONS,
   NO_RESERVATIONS,
   reservationsThatCancel,
+  SECOND_PAGE_FAILS_ONCE,
 } from '../../../../tests/data/reservations.data';
 import { MyReservations } from './my-reservations';
 
@@ -19,7 +21,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const UpcomingAndPast: Story = {
+export const UpcomingFirst: Story = {
   beforeEach: ({ msw }) => {
     msw.use(MY_RESERVATIONS);
   },
@@ -27,7 +29,63 @@ export const UpcomingAndPast: Story = {
     const canvas = within(canvasElement);
     const upcoming = await canvas.findByRole('region', { name: 'Upcoming' });
     await expect(within(upcoming).getByText('Confirmed')).toBeVisible();
-    await expect(within(canvas.getByRole('region', { name: 'Past' })).getByText('Cancelled')).toBeVisible();
+    await expect(canvas.queryByRole('region', { name: 'Past' })).toBeNull();
+  },
+};
+
+export const PastOnRequest: Story = {
+  beforeEach: ({ msw }) => {
+    msw.use(MY_RESERVATIONS);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Show past reservations' }));
+    await expect(within(await canvas.findByRole('region', { name: 'Past' })).getByText('Cancelled')).toBeVisible();
+    await expect(canvas.getByText('That is all: you have no more reservations.')).toBeVisible();
+  },
+};
+
+export const LoadsMoreAsYouScroll: Story = {
+  beforeEach: ({ msw }) => {
+    msw.use(MANY_RESERVATIONS);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const upcoming = await canvas.findByRole('region', { name: 'Upcoming' });
+    await waitFor(() => expect(within(upcoming).getAllByRole('article')).toHaveLength(4));
+    await expect(canvas.getByText('2 more reservations loaded')).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Show more' })).toBeNull();
+  },
+};
+
+export const MorePastOnes: Story = {
+  beforeEach: ({ msw }) => {
+    msw.use(MANY_RESERVATIONS);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Show past reservations' }));
+    const past = await canvas.findByRole('region', { name: 'Past' });
+    await waitFor(async () => {
+      const more = within(past).queryByRole('button', { name: 'Show more' });
+      if (more) await userEvent.click(more);
+      await expect(within(past).getAllByRole('article')).toHaveLength(3);
+    });
+  },
+};
+
+export const APageFailsAndIsRetried: Story = {
+  beforeEach: ({ msw }) => {
+    msw.use(SECOND_PAGE_FAILS_ONCE);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const upcoming = await canvas.findByRole('region', { name: 'Upcoming' });
+    await expect(await canvas.findByRole('alert')).toHaveTextContent('We could not load more reservations');
+    await expect(within(upcoming).getAllByRole('article')).toHaveLength(2);
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(within(upcoming).getAllByRole('article')).toHaveLength(4));
+    await expect(canvas.queryByRole('alert')).toBeNull();
   },
 };
 
@@ -36,7 +94,7 @@ export const Empty: Story = {
     msw.use(NO_RESERVATIONS);
   },
   play: async ({ canvasElement }) => {
-    await expect(await within(canvasElement).findByText('You have no reservations yet.')).toBeVisible();
+    await expect(await within(canvasElement).findByText('You have no upcoming reservations.')).toBeVisible();
   },
 };
 
@@ -56,8 +114,8 @@ export const Cancel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Cancel' }));
-    const past = await canvas.findByRole('region', { name: 'Past' });
-    await waitFor(() => expect(within(past).getAllByText('Cancelled')).toHaveLength(2));
+    const upcoming = await canvas.findByRole('region', { name: 'Upcoming' });
+    await waitFor(() => expect(within(upcoming).getByText('Cancelled')).toBeVisible());
     await expect(canvas.queryByRole('button', { name: 'Cancel' })).toBeNull();
   },
 };
