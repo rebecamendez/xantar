@@ -267,6 +267,12 @@ Both guards deny by default: a forgotten `@Can` closes an endpoint instead of op
 
 A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
 
+| Decorator                      | Use it to                                                                     |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `@Authenticate({ providers })` | Say which credentials a controller, tool or method accepts                    |
+| `@Public()`                    | Open a route with no credentials: only for operational ones such as `/health` |
+| `@CurrentUser()`               | Inject the `Principal` into a handler's parameter: it protects nothing        |
+
 | Where                 | Rule                                                       |
 | --------------------- | ---------------------------------------------------------- |
 | Global (`AuthModule`) | Every route needs a caller; both providers accepted        |
@@ -288,6 +294,12 @@ Two steps, and either can answer 403:
 
 1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
 2. **Data check**, in the domain: `toActor(principal)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
+
+| Decorator                       | Use it to                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `@Can(Policy, 'ability', args)` | Check the role before the handler: several add up, and all must pass                 |
+| `@Can.Anyone()`                 | Let any identified caller through without a role check, as the `/mcp` transport does |
+| `@Policy()`                     | Mark the class that holds the abilities, such as `RestaurantAccessPolicy`            |
 
 | Where                 | Rule                                                                           |
 | --------------------- | ------------------------------------------------------------------------------ |
