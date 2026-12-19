@@ -33,6 +33,8 @@ export interface LogFields {
   readonly maxCapacity?: number;
   readonly reservationDate?: string;
   readonly reservationTime?: string;
+  readonly available?: boolean;
+  readonly unavailableReason?: string;
 }
 
 export function outcomeOfStatus(status: number): LogOutcome {

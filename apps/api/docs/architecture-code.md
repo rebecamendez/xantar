@@ -269,7 +269,7 @@ A global guard: the controller's (or tool's) providers try the credential. `JwtU
 
 ```ts
 @Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] }) // who may log in here; every class declares it
-@Controller('restaurants/:restaurantId/reservations')
+@Controller('restaurants/:restaurantId')
 export class ReservationsController {
   // @Authenticate on a method: merges over the class; machines only: { providers: [ServiceAccountKeyProvider] }
   public async create(
@@ -321,9 +321,9 @@ Two steps, and either can answer 403:
 2. **Data check**, in the domain: `toActor(principal, restaurantId)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
 
 ```ts
-@Controller('restaurants/:restaurantId/reservations')
+@Controller('restaurants/:restaurantId')
 export class ReservationsController {
-  @Post()
+  @Post('reservations')
   @Can(RestaurantAccessPolicy, 'book', restaurantIdParam) // role check before the handler; several add up; none means denied
   public async create(/* ... */) {}
 }

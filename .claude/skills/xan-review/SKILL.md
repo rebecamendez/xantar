@@ -84,6 +84,7 @@ For each one:
 
 - Note which rule or ADR each problem breaks, by its id: the severity is set in step 7.
 - A change that contradicts an accepted ADR is a finding: either the code or the ADR has to change.
+- List every comment the diff adds and check each against the comment rules of [repo-code](../../rules/repo-code.md): needed, or remove it; as short as it can be, or condense it. Each one that fails is its own finding.
 - Check the diff against the ticket and, if there is one, the PR description: what, why and how match, the warning is there when there are env vars, migrations or an architecture change, and the ADR is linked.
 
 ### Standards first, and skills in sync with them
