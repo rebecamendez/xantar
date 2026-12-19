@@ -30,5 +30,6 @@ Code should explain itself. Explicit visibility and return types make a contract
 - [MUST] comment only what the code cannot say: why it is done this way, a contract or constraint a type cannot express (`code` must never be renamed, the slot is half-open), or a workaround for a tool. { repo-code.why-not-what }
 - [MUST] not comment what a name, a type or a signature already says: no `Null when not found` on a `T | null`, no `Persistence of X` on `XRepositoryPort`. Rename instead. { repo-code.rename-first }
 - [MUST] not repeat in code what lives in `.claude/rules/` or `docs/` (layers, module boundaries, file shapes); link to it if a reader needs it. { repo-code.no-duplication }
+- [MUST] write a comment as short as it can be: the reason alone, without the words the code around it already says. `/** Reservation refusals answered as a reason, not an error. */`, not `/** The refusals of creating a reservation that mean "no table then", answered as a reason instead of an error. */`. { repo-code.shortest }
 - [SHOULD] keep a comment to one line, and use `/** */` only on a declaration, so editors show it on hover. { repo-code.one-line }
 - [MUST] not leave plans or history in comments ("read side only for now", "used to..."): they belong in tickets and commits. { repo-code.no-history }
