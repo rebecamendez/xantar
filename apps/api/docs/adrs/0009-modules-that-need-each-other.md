@@ -26,7 +26,7 @@ flowchart LR
   Before ~~~ Now
 ```
 
-The dependency stays one way in the code and the rest happens at runtime:
+The imports stay one way, and Nest wires the other way through a global module that only the app imports:
 
 ```ts
 // restaurants/domain: the port, in its own words.
@@ -34,17 +34,25 @@ export abstract class TableUsagePort {
   public abstract findUpcomingUsage(restaurantId: string, tableId: string): Promise<TableUsage>;
 }
 
-// restaurants/infrastructure: the adapter finds the use case when the app starts.
-this.getTableUsage = this.moduleRef.get(GetTableUsageUseCase, { strict: false });
+// restaurants/infrastructure: the adapter takes the use case by plain injection.
+constructor(private readonly getTableUsage: GetTableUsageUseCase) { super(); }
+
+// restaurants/infrastructure: a global module, imported by AppModule, provides the port.
+@Global()
+@Module({
+  imports: [ReservationsModule],
+  providers: [{ provide: TableUsagePort, useClass: TableUsageAdapter }],
+  exports: [TableUsagePort],
+})
 ```
 
 - `reservations` exposes `GetTableUsageUseCase`, an internal query that nothing outside the API calls.
-- `restaurants` defines `TableUsagePort` and an adapter that asks `ModuleRef` for that use case. It does not import `ReservationsModule`, so the imports never close a circle.
+- `restaurants` defines `TableUsagePort` and an adapter that injects that use case. `RestaurantsModule` never imports `ReservationsModule`: a global `TableUsageModule`, imported by `AppModule`, provides the port, so the imports never close a circle.
 - The rule of [repo-api-architecture.adapter-calls-use-case](../../../../.claude/rules/repo-api-architecture.md) holds: only an adapter in `infrastructure` calls another module's use case.
 
 ## Consequences
 
-- A wrong wiring stops the app at startup, not when a manager removes a table: the adapter looks the use case up in `onModuleInit`. The end-to-end tests of the tables prove it works.
+- A missing wiring stops the app at startup with Nest's usual "can't resolve `TableUsagePort`" error, not when a manager removes a table. The end-to-end tests boot the whole app, so they would fail.
 - A third module that needs the same two-way link follows the same shape. If it happens often, a shared event or a separate module would be the next step, with its own ADR.
 - Checking the table and removing it are two steps. A reservation booked in between could land on a table that is just gone. Managers change tables rarely, so this is accepted.
 

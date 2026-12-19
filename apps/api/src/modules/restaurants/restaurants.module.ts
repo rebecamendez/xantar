@@ -7,9 +7,7 @@ import { RemoveShiftUseCase } from './application/remove-shift/remove-shift.use-
 import { RemoveTableUseCase } from './application/remove-table/remove-table.use-case.js';
 import { UpdateTableUseCase } from './application/update-table/update-table.use-case.js';
 import { RestaurantRepository } from './domain/ports/restaurant-repository.port.js';
-import { TableUsagePort } from './domain/ports/table-usage.port.js';
 import { PrismaRestaurantRepository } from './infrastructure/postgres/prisma-restaurant.repository.js';
-import { TableUsageAdapter } from './infrastructure/table-usage.adapter.js';
 
 @Module({
   providers: [
@@ -20,7 +18,6 @@ import { TableUsageAdapter } from './infrastructure/table-usage.adapter.js';
     UpdateTableUseCase,
     RemoveTableUseCase,
     { provide: RestaurantRepository, useClass: PrismaRestaurantRepository },
-    { provide: TableUsagePort, useClass: TableUsageAdapter },
   ],
   exports: [
     GetRestaurantUseCase,
