@@ -55,7 +55,7 @@ Atomic Conventional Commits scoped `web` ([repo-git](../../rules/repo-git.md)), 
 
 ### 2.7 Try it
 
-Run `pnpm lint` and `pnpm test` in `apps/web`. Then look at it for real, because tests do not cover how it looks:
+Run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md#-checks): the web's component and e2e tests need Chromium. Then look at it for real, because tests do not cover how it looks:
 
 - Start the API and the web as in the [web README](../../../apps/web/README.md), and use the screen like a person: the success case and each error of the ticket.
 - Compare it with the approved sketch, in **light and dark**, in **English and Spanish**, and with **reduced motion** if the design moves.
