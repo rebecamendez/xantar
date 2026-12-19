@@ -7,6 +7,8 @@ import { useTestApp } from '#test/support/e2e.js';
 // An accepted credential gets past authentication and @Can, and stops at body validation (400). No call reaches the database, so no container.
 
 const SECRET_FROM_ANOTHER_ISSUER = 'another-identity-provider-secret-0123456789';
+const ISSUED_LONG_AGO = new Date('2026-01-01T00:00:00Z');
+const A_CENTURY = '5200w';
 
 describe('Authentication', () => {
   const api = useTestApp();
@@ -48,6 +50,16 @@ describe('Authentication', () => {
       });
     });
 
+    describe('when it was issued more than 8 hours ago, even if it has not expired', () => {
+      it('should refuse it (401 Unauthorized)', async () => {
+        const oldToken = userToken({ sub: ANA.userId }, { issuedAt: ISSUED_LONG_AGO, ttl: A_CENTURY });
+
+        const response = await callWith(oldToken);
+
+        expect(response.status).toBe(401);
+      });
+    });
+
     describe('when its claims are not the ones Xantar expects', () => {
       it('should refuse it (401 Unauthorized)', async () => {
         const unknownRole = userToken({
@@ -56,6 +68,30 @@ describe('Authentication', () => {
         });
 
         const response = await callWith(unknownRole);
+
+        expect(response.status).toBe(401);
+      });
+    });
+
+    describe('when an id in its claims is not a UUID', () => {
+      it('should refuse it when the restaurant id is not a UUID (401 Unauthorized)', async () => {
+        const malformedId = userToken({
+          sub: ANA.userId,
+          memberships: [{ restaurantId: 'casa-xantar', role: 'manager' }],
+        });
+
+        const response = await callWith(malformedId);
+
+        expect(response.status).toBe(401);
+      });
+
+      it('should refuse it when the customer id is not a UUID (401 Unauthorized)', async () => {
+        const malformedId = userToken({
+          sub: ANA.userId,
+          customerId: 'ana',
+        });
+
+        const response = await callWith(malformedId);
 
         expect(response.status).toBe(401);
       });
