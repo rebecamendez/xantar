@@ -90,6 +90,17 @@ export class PrismaReservationRepository extends ReservationRepository {
     return rows.map((row) => this.toDomain(row));
   }
 
+  public async findActiveOfTableEndingAfter(
+    restaurantId: string,
+    tableId: string,
+    after: Temporal.Instant,
+  ): Promise<Reservation[]> {
+    const rows = await this.prisma.reservation.findMany({
+      where: { restaurantId, tableId, status: { in: [...ACTIVE_STATUSES] }, endsAt: { gt: toDate(after) } },
+    });
+    return rows.map((row) => this.toDomain(row));
+  }
+
   public async save(reservation: Reservation): Promise<void> {
     const data = this.toPersistence(reservation);
     try {

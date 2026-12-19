@@ -6,6 +6,7 @@ import { RestaurantsModule } from '#modules/restaurants/restaurants.module.js';
 import { CancelReservationUseCase } from './application/cancel-reservation/cancel-reservation.use-case.js';
 import { CheckAvailabilityUseCase } from './application/check-availability/check-availability.use-case.js';
 import { CreateReservationUseCase } from './application/create-reservation/create-reservation.use-case.js';
+import { GetTableUsageUseCase } from './application/get-table-usage/get-table-usage.use-case.js';
 import { ListDayReservationsUseCase } from './application/list-day-reservations/list-day-reservations.use-case.js';
 import { ListMyReservationsUseCase } from './application/list-my-reservations/list-my-reservations.use-case.js';
 import { MarkNoShowUseCase } from './application/mark-no-show/mark-no-show.use-case.js';
@@ -29,6 +30,7 @@ import { RestaurantCatalogAdapter } from './infrastructure/restaurant-catalog.ad
     ListMyReservationsUseCase,
     MarkNoShowUseCase,
     ListDayReservationsUseCase,
+    GetTableUsageUseCase,
     { provide: ReservationRepository, useClass: PrismaReservationRepository },
     { provide: RestaurantCatalogPort, useClass: RestaurantCatalogAdapter },
     { provide: CustomerContactsPort, useClass: CustomerContactsAdapter },
@@ -42,6 +44,7 @@ import { RestaurantCatalogAdapter } from './infrastructure/restaurant-catalog.ad
     ListMyReservationsUseCase,
     MarkNoShowUseCase,
     ListDayReservationsUseCase,
+    GetTableUsageUseCase,
   ],
 })
 export class ReservationsModule {}

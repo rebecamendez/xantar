@@ -253,6 +253,34 @@ describe('PrismaReservationRepository', () => {
     });
   });
 
+  describe('findActiveOfTableEndingAfter', () => {
+    describe('given a saved dinner reservation of a table, ending at 21:30', () => {
+      it('should find it until it ends', async () => {
+        const before = Temporal.Instant.from(SATURDAY_DINNER.startsAt).subtract({ hours: 1 });
+
+        const found = await repository.findActiveOfTableEndingAfter(CASA_XANTAR.id, defaultTable.id, before);
+
+        expect(found.map((reservation) => reservation.id)).toContain(DINNER_ID);
+      });
+
+      it('should not find it once it has ended', async () => {
+        const ended = Temporal.Instant.from(SATURDAY_DINNER.endsAt);
+
+        const found = await repository.findActiveOfTableEndingAfter(CASA_XANTAR.id, defaultTable.id, ended);
+
+        expect(found.map((reservation) => reservation.id)).not.toContain(DINNER_ID);
+      });
+
+      it('should not find it for another table', async () => {
+        const before = Temporal.Instant.from(SATURDAY_DINNER.startsAt).subtract({ hours: 1 });
+
+        const found = await repository.findActiveOfTableEndingAfter(CASA_XANTAR.id, ANOTHER_TABLE_ID, before);
+
+        expect(found.map((reservation) => reservation.id)).not.toContain(DINNER_ID);
+      });
+    });
+  });
+
   describe('save', () => {
     describe('given a new reservation', () => {
       it('should store every field, so loading it returns the same reservation', async () => {
