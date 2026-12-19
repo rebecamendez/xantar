@@ -25,6 +25,8 @@ Code should explain itself. Explicit visibility and return types make a contract
 - [MUST] declare an explicit return type on every class method and function declaration. { repo-code.explicit-return-type }
 - [MUST] expose state as `public readonly` fields, and add a getter or setter only when it is needed: it computes, validates, or gives read access to a private field that methods change. Never keep state in a `props` object mirrored by getters: ESLint rejects that. { repo-code.readonly-over-getters }
 
+- [MUST] in `apps/api`, import across `shared`, `modules` and `interfaces` with the aliases `#shared/*`, `#modules/*` and `#interfaces/*`, and inside the same one (the same module, for `modules`) with a relative path. { repo-code.import-aliases }
+
 ### Comments
 
 - [MUST] comment only what the code cannot say: why it is done this way, a contract or constraint a type cannot express (`code` must never be renamed, the slot is half-open), or a workaround for a tool. { repo-code.why-not-what }
