@@ -6,11 +6,16 @@ import {
   getCreateReservationMockHandler,
   getCreateReservationMockHandler401,
   getCreateReservationMockHandler409,
+  getListDayReservationsMockHandler,
   getListMyReservationsMockHandler,
   getListMyReservationsMockHandler401,
+  getMarkNoShowMockHandler,
+  getMarkNoShowMockHandler409,
+  getMarkNoShowMockHandler422,
 } from '../../src/shared/api/generated/endpoints/reservations/reservations.msw';
 import type {
   CreateReservationResponse,
+  DayReservation,
   MyReservation,
   ProblemDetailsResponse,
 } from '../../src/shared/api/generated/models';
@@ -122,6 +127,97 @@ export function reservationsThatCancel(): ReturnType<typeof getListMyReservation
     getCancelReservationMockHandler(() => {
       cancelled = true;
       return { id: UPCOMING_DINNER.id, status: 'cancelled' };
+    }),
+  ];
+}
+
+export const STAFF_DAY = '2030-06-15';
+
+export const STAFF_NOW = new Date('2030-06-15T13:25:00');
+
+export const STARTED_LUNCH: DayReservation = {
+  id: '01900000-0000-7000-8000-000000000b01',
+  time: '13:00',
+  partySize: 2,
+  status: 'confirmed',
+  tableCode: 'T4',
+  zone: 'terrace',
+  customerName: 'Ana García',
+  customerPhone: '+34600000101',
+  customerNoShowCount: 1,
+};
+
+export const LATER_DINNER: DayReservation = {
+  ...STARTED_LUNCH,
+  id: '01900000-0000-7000-8000-000000000b02',
+  time: '21:00',
+  partySize: 6,
+  tableCode: 'T12',
+  zone: 'dining_room',
+  customerName: 'Xoán Pérez',
+  customerPhone: '+34600000102',
+  customerNoShowCount: 0,
+};
+
+export const CANCELLED_BRUNCH: DayReservation = {
+  ...STARTED_LUNCH,
+  id: '01900000-0000-7000-8000-000000000b03',
+  time: '11:00',
+  status: 'cancelled',
+};
+
+export const NO_SHOW_BREAKFAST: DayReservation = {
+  ...STARTED_LUNCH,
+  id: '01900000-0000-7000-8000-000000000b04',
+  time: '09:00',
+  status: 'no_show',
+  customerNoShowCount: 2,
+};
+
+const NO_SHOW_THRESHOLD = 3;
+
+export const DAY_RESERVATIONS = getListDayReservationsMockHandler({
+  date: STAFF_DAY,
+  noShowThreshold: NO_SHOW_THRESHOLD,
+  reservations: [NO_SHOW_BREAKFAST, CANCELLED_BRUNCH, STARTED_LUNCH, LATER_DINNER],
+});
+export const NO_DAY_RESERVATIONS = getListDayReservationsMockHandler({
+  date: STAFF_DAY,
+  noShowThreshold: NO_SHOW_THRESHOLD,
+  reservations: [],
+});
+
+export const TOO_EARLY_FOR_NO_SHOW: ProblemDetailsResponse = {
+  status: 422,
+  title: 'Unprocessable Entity',
+  type: 'urn:xantar:problem:reservation.not_started',
+  code: 'reservation.not_started',
+};
+
+export const NOT_MARKABLE: ProblemDetailsResponse = {
+  status: 409,
+  title: 'Conflict',
+  type: 'urn:xantar:problem:reservation.not_markable_as_no_show',
+  code: 'reservation.not_markable_as_no_show',
+};
+
+export const MARK_TOO_EARLY = getMarkNoShowMockHandler422(TOO_EARLY_FOR_NO_SHOW);
+export const MARK_NOT_MARKABLE = getMarkNoShowMockHandler409(NOT_MARKABLE);
+
+export function dayThatMarks(): ReturnType<typeof getListDayReservationsMockHandler>[] {
+  let marked = false;
+  return [
+    getListDayReservationsMockHandler(() => ({
+      date: STAFF_DAY,
+      noShowThreshold: NO_SHOW_THRESHOLD,
+      reservations: [
+        marked ? { ...STARTED_LUNCH, status: 'no_show', customerNoShowCount: 2 } : STARTED_LUNCH,
+        LATER_DINNER,
+      ],
+    })),
+    getMarkNoShowMockHandler(() => {
+      marked = true;
+      return { id: STARTED_LUNCH.id, status: 'no_show' };
     }),
   ];
 }

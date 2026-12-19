@@ -10,7 +10,7 @@ export function userToken(claims: UserTokenClaims = {}): string {
   const payload = {
     sub: 'user-test',
     customerId: '01900000-0000-7000-8000-000000000101',
-    memberships: [{ restaurantId: '01900000-0000-7000-8000-000000000001', role: 'customer' }],
+    memberships: [{ restaurantId: '01900000-0000-7000-8000-000000000001', role: 'staff' }],
     ...claims,
   };
   return `${encode({ alg: 'none' })}.${encode(payload)}.signature`;
