@@ -41,11 +41,9 @@ export class ModifyReservationUseCase {
 
     const slot = TimeSlot.starting(start.toInstant(), restaurant.reservationDurationMinutes);
     const overlapping = await this.reservations.findActiveOverlapping(restaurant.id, slot);
-    const currentTable = restaurant.tables.find((table) => table.id === reservation.tableId);
     const table = chooseTable({
       tables: restaurant.tables,
       partySize,
-      zone: currentTable?.zone,
       busyTableIds: new Set(overlapping.filter((other) => other.id !== reservation.id).map((other) => other.tableId)),
     });
     this.log.debug('Table chosen', { tableId: table.id });

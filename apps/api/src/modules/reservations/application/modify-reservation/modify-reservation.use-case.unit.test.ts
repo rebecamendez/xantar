@@ -26,7 +26,6 @@ import { ModifyReservationUseCase } from './modify-reservation.use-case.js';
 // The clock is frozen on 2026-12-01; 2026-12-12 is a Saturday, and dinner is at 21:00 in Madrid.
 
 const RESERVATION_ID = '01900000-0000-7000-8000-000000003000';
-const OTHER_RESERVATION_ID = '01900000-0000-7000-8000-000000003001';
 
 const casaXantar = bookableRestaurant({ tables: ['T1', 'T2', 'T3', 'P2'].map((code) => exampleTable(code)) });
 
@@ -65,22 +64,26 @@ describe('modify-reservation', { tags: ['acceptance'] }, () => {
     reservations.findActiveOverlapping.mockResolvedValue([anasDinner]);
   });
 
-  function occupy(code: string): void {
-    const other = Reservation.restore({
-      id: OTHER_RESERVATION_ID,
-      restaurantId: CASA_XANTAR.id,
-      tableId: exampleTable(code).id,
-      customerId: XOAN.id,
-      partySize: PartySize.of(2),
-      slot: TimeSlot.starting(Temporal.Instant.from('2026-12-12T20:30:00Z'), 90),
-      status: 'confirmed',
-    });
-    reservations.findActiveOverlapping.mockResolvedValue([anasDinner, other]);
+  function occupy(...codes: string[]): void {
+    const others = codes.map((code, index) =>
+      Reservation.restore({
+        id: `01900000-0000-7000-8000-00000000310${String(index)}`,
+        restaurantId: CASA_XANTAR.id,
+        tableId: exampleTable(code).id,
+        customerId: XOAN.id,
+        partySize: PartySize.of(2),
+        slot: TimeSlot.starting(Temporal.Instant.from('2026-12-12T20:30:00Z'), 90),
+        status: 'confirmed',
+      }),
+    );
+    reservations.findActiveOverlapping.mockResolvedValue([anasDinner, ...others]);
   }
 
   describe('given an active reservation of the customer that starts in more than 2 hours', () => {
     describe('when they change its time and party size and a table fits', () => {
       it('should assign the table again and save the change', async () => {
+        occupy('P2');
+
         const result = await useCase.execute(anaChangesIt);
 
         expect(result).toStrictEqual({
@@ -108,9 +111,17 @@ describe('modify-reservation', { tags: ['acceptance'] }, () => {
       });
     });
 
+    describe('when only a table of another zone fits the new party', () => {
+      it('should move it there: the zone is not kept', async () => {
+        const result = await useCase.execute(anaChangesIt);
+
+        expect(result.tableCode).toBe('P2');
+      });
+    });
+
     describe('when no table fits the new time and party size', () => {
       it('should refuse it and leave the reservation as it was', async () => {
-        occupy('T3');
+        occupy('T3', 'P2');
 
         await expect(useCase.execute(anaChangesIt)).rejects.toThrow(NoTableAvailableError);
         expect(reservations.save.mock.calls).toHaveLength(0);
@@ -141,7 +152,7 @@ describe('modify-reservation', { tags: ['acceptance'] }, () => {
       it('should change it', async () => {
         const result = await useCase.execute({ ...anaChangesIt, actor: { kind: 'staff' } });
 
-        expect(result.tableCode).toBe('T3');
+        expect(result.status).toBe('confirmed');
       });
     });
   });

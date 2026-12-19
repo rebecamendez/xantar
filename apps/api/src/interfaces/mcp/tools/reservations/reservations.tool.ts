@@ -167,7 +167,7 @@ export class ReservationsTool {
     name: 'modify_reservation',
     title: 'Modify a reservation',
     description:
-      'Changes the time and the party size of a reservation; the date and the zone stay, and the table is assigned again. ' +
+      'Changes the time and the party size of a reservation; the date stays, and the table is assigned again. ' +
       'A customer can modify their own up to 2 hours before it starts; staff and managers, at any time. ' +
       'If nothing fits, the reservation stays as it was. ' +
       'A refusal comes back as an error with a stable `code`, such as `reservation.no_table_available`.',

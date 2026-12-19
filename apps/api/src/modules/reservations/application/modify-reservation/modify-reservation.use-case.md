@@ -1,6 +1,6 @@
 # Modify reservation
 
-Changes the time and the party size of a reservation. The date and the zone stay, and the table is assigned again with the same rules as creating one. If nothing fits, the reservation stays as it was.
+Changes the time and the party size of a reservation. The date stays, and the table is assigned again with the same rules as creating one. If nothing fits, the reservation stays as it was.
 
 - **Who:** customers (their own, up to 2 hours before it starts), staff and managers (any, at any time). Service accounts may not: they get a 403.
 - **Entry points:** `PATCH /restaurants/:restaurantId/reservations/:reservationId`, and the MCP tool `modify_reservation`.
@@ -23,7 +23,7 @@ The first check that fails gives the answer. Over HTTP an error is `application/
 | The new time is in the future                            | `reservation.in_the_past`           | 422    | [assertBookableTime](../../domain/policies/reservation-time.policy.ts) |
 | The new time is on the restaurant's slot interval        | `reservation.misaligned_start_time` | 422    | [assertBookableTime](../../domain/policies/reservation-time.policy.ts) |
 | The new time is inside an open shift                     | `reservation.outside_open_shift`    | 422    | [assertWithinOpenShift](../../domain/policies/open-shift.policy.ts)    |
-| Some table in the same zone fits the party               | `reservation.party_too_large`       | 422    | [chooseTable](../../domain/policies/table-assignment.policy.ts)        |
+| Some table fits the party                                | `reservation.party_too_large`       | 422    | [chooseTable](../../domain/policies/table-assignment.policy.ts)        |
 | One of those tables is free for the whole new slot       | `reservation.no_table_available`    | 409    | [chooseTable](../../domain/policies/table-assignment.policy.ts)        |
 
 Someone else's reservation gets the same `reservation.not_found` as one that does not exist, so nobody can tell which ids exist.
