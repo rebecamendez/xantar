@@ -6,14 +6,14 @@ Restaurants lose money on two things: empty tables nobody could book, and booked
 
 ## Who is involved
 
-| Actor               | What they do                                                                                                            |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Customer**        | Checks availability, books, changes and cancels their own reservations.                                                 |
-| **Staff**           | Works the floor: books for any customer, cancels any reservation, marks no-shows.                                       |
-| **Manager**         | Everything staff does, plus managing shifts and tables.                                                                 |
-| **Service account** | A machine client (MCP client, voice agent) acting on behalf of a customer, as an `agent` in the restaurants of its key. |
+| Actor               | What they do                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Customer**        | Checks availability, books, changes and cancels their own reservations.                                              |
+| **Staff**           | Works the floor: books for any customer, cancels any reservation, marks no-shows.                                    |
+| **Manager**         | Everything staff does, plus managing shifts and tables.                                                              |
+| **Service account** | A machine client (MCP client, voice agent) acting on behalf of a customer. Its role is `agent`, in every restaurant. |
 
-Roles are per restaurant: the same person can be a manager in one restaurant and a customer in another.
+The roles are `customer`, `staff`, `manager` and `agent`. Staff and manager belong to one restaurant: the same person can be a manager in one and a customer in another. Everyone else is a customer in every restaurant.
 
 ## Glossary
 
