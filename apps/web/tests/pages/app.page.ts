@@ -21,7 +21,7 @@ export class AppPage {
   }
 
   public async chooseLanguage(name: 'ES' | 'EN'): Promise<void> {
-    await this.header.getByRole('button', { name }).click();
+    await this.header.getByRole('button', { name, exact: true }).click();
   }
 
   /** Makes the API see a token it refuses, whatever the web holds. */

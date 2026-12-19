@@ -1,0 +1,37 @@
+import type { Locator, Page } from '@playwright/test';
+
+/** The my reservations page, written for the base language, English. */
+export class MyReservationsPage {
+  public readonly title: Locator;
+  public readonly upcoming: Locator;
+  public readonly past: Locator;
+  public readonly alert: Locator;
+  public readonly empty: Locator;
+  private readonly main: Locator;
+
+  constructor(private readonly page: Page) {
+    this.main = page.getByRole('main');
+    this.title = page.getByRole('heading', { level: 1 });
+    this.upcoming = this.main.getByRole('region', { name: 'Upcoming' });
+    this.past = this.main.getByRole('region', { name: 'Past' });
+    this.alert = page.getByRole('alert');
+    this.empty = page.getByRole('status');
+  }
+
+  public async cancel(): Promise<void> {
+    await this.main.getByRole('button', { name: 'Cancel' }).click();
+  }
+
+  /** The card of the reservation on a day, written as the page shows it, such as "January 2, 2032". */
+  public reservationOn(day: string): Locator {
+    return this.main.getByRole('article').filter({ hasText: day }).first();
+  }
+
+  public async cancelOn(day: string): Promise<void> {
+    await this.reservationOn(day).getByRole('button', { name: 'Cancel' }).click();
+  }
+
+  public async goThroughTheHeader(): Promise<void> {
+    await this.page.getByRole('banner').getByRole('button', { name: 'My reservations' }).click();
+  }
+}
