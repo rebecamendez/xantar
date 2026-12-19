@@ -1,6 +1,7 @@
 // Not a command: dev-token.ts and dev-bruno.ts import it.
 
 import { existsSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 
 import { JwtSigner } from '@nestjs/authentication';
 
@@ -18,6 +19,25 @@ export const ANA: DevTokenClaims = {
   restaurantId: '01900000-0000-7000-8000-000000000001',
   role: 'customer',
 };
+
+/** Reads --sub, --customer, --restaurant and --role, Ana's by default. */
+export function claimsFromArgs(): DevTokenClaims {
+  const { values } = parseArgs({
+    strict: false,
+    options: {
+      sub: { type: 'string', default: ANA.sub },
+      customer: { type: 'string', default: ANA.customerId },
+      restaurant: { type: 'string', default: ANA.restaurantId },
+      role: { type: 'string', default: ANA.role },
+    },
+  });
+  return {
+    sub: String(values.sub),
+    customerId: String(values.customer),
+    restaurantId: String(values.restaurant),
+    role: String(values.role),
+  };
+}
 
 /** Signs a user JWT with JWT_SECRET from .env, as the API expects it. */
 export function signDevToken(claims: DevTokenClaims, ttl: `${number}h`): string {
