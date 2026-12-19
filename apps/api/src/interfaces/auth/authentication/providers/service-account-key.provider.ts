@@ -22,6 +22,9 @@ export class ServiceAccountKeyProvider extends ApiKeyProvider<Principal> {
     const key = this.config.serviceAccountKeys.find((candidate) => candidate.id === id);
     if (!key) return null;
 
-    return { hash: key.hash, user: { kind: 'service_account', serviceAccountId: key.id, name: key.name } };
+    return {
+      hash: key.hash,
+      user: { kind: 'service_account', serviceAccountId: key.id, name: key.name, restaurantIds: key.restaurantIds },
+    };
   }
 }

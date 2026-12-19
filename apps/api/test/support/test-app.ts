@@ -5,6 +5,7 @@ import { AppModule } from '../../src/app.module.js';
 import { setupApiDocs } from '../../src/interfaces/http/openapi/openapi.js';
 import { Clock } from '../../src/shared/domain/clock.js';
 import { LOG_DESTINATION } from '../../src/shared/infrastructure/logging/log-destination.js';
+import { CASA_XANTAR } from '../fixtures/casa-xantar.js';
 import { newServiceAccountKey, TEST_JWT } from './credentials.js';
 import { TestLogs } from './logs.js';
 
@@ -33,7 +34,7 @@ export async function startTestApp(options: TestAppOptions): Promise<TestApp> {
   process.env['JWT_SECRET'] = TEST_JWT.secret;
   process.env['JWT_ISSUER'] = TEST_JWT.issuer;
   process.env['JWT_AUDIENCE'] = TEST_JWT.audience;
-  process.env['SERVICE_ACCOUNT_KEYS'] = `${serviceAccount.id}:${serviceAccount.hash}:voice-agent`;
+  process.env['SERVICE_ACCOUNT_KEYS'] = `${serviceAccount.id}:${serviceAccount.hash}:voice-agent:${CASA_XANTAR.id}`;
   if (options.apiDocsEnabled === undefined) delete process.env['API_DOCS_ENABLED'];
   else process.env['API_DOCS_ENABLED'] = String(options.apiDocsEnabled);
 

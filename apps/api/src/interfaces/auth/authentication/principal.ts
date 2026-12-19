@@ -9,6 +9,9 @@ export interface Membership {
   readonly role: RestaurantRole;
 }
 
+/** What a caller is in a restaurant. Service accounts are always `agent`; people have one of the others. */
+export type Role = RestaurantRole | 'agent';
+
 export interface UserPrincipal {
   readonly kind: 'user';
   readonly userId: string;
@@ -20,6 +23,7 @@ export interface ServiceAccountPrincipal {
   readonly kind: 'service_account';
   readonly serviceAccountId: string;
   readonly name: string;
+  readonly restaurantIds: readonly string[];
 }
 
 export type Principal = UserPrincipal | ServiceAccountPrincipal;
@@ -27,9 +31,13 @@ export type Principal = UserPrincipal | ServiceAccountPrincipal;
 /** Matches no customer, so the domain rejects a user without a customer record. */
 const NO_CUSTOMER = '';
 
-export function roleIn(principal: UserPrincipal, restaurantId: string): RestaurantRole | null {
-  const membership = principal.memberships.find((each) => each.restaurantId === restaurantId);
-  return membership?.role ?? null;
+export function roleIn(principal: Principal, restaurantId: string): Role | null {
+  switch (principal.kind) {
+    case 'service_account':
+      return principal.restaurantIds.includes(restaurantId) ? 'agent' : null;
+    case 'user':
+      return principal.memberships.find((each) => each.restaurantId === restaurantId)?.role ?? null;
+  }
 }
 
 export function toActor(principal: Principal, restaurantId: string): Actor {

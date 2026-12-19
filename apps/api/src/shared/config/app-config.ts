@@ -6,6 +6,8 @@ export interface ServiceAccountKey {
   readonly id: string;
   readonly hash: string; // SHA-256 of the whole key, base64url: never the key itself.
   readonly name: string;
+  /** The restaurants where this key acts as an agent. */
+  readonly restaurantIds: readonly string[];
 }
 
 const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const;
@@ -14,8 +16,13 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
 const serviceAccountKey = z
   .string()
   .transform((entry) => entry.split(':').map((part) => part.trim()))
-  .pipe(z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]))
-  .transform(([id, hash, name]): ServiceAccountKey => ({ id, hash, name }));
+  .pipe(z.tuple([z.string().min(1), z.string().min(1), z.string().min(1), z.string().min(1)]))
+  .transform(([id, hash, name, restaurants]): ServiceAccountKey => ({
+    id,
+    hash,
+    name,
+    restaurantIds: restaurants.split(',').map((restaurantId) => restaurantId.trim()),
+  }));
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
