@@ -18,7 +18,7 @@ type UnavailableError =
   | PartyTooLargeError
   | NoTableAvailableError;
 
-/** The refusals of creating a reservation that mean "no table then", answered as a reason instead of an error. */
+/** Reservation refusals answered as a reason, not an error. */
 export const UNAVAILABLE_REASONS = [
   'reservation.in_the_past',
   'reservation.misaligned_start_time',
