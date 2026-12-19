@@ -2,6 +2,7 @@ import type { OpenAPIObject } from '@nestjs/swagger';
 import { describe, expect, it } from 'vitest';
 
 import { useTestApp } from '#test/support/e2e.js';
+import { type Operation, operationsOf, resolveSchema } from '#test/support/openapi.js';
 
 import { createOpenApiDocument } from './openapi.js';
 
@@ -17,27 +18,11 @@ const TO_PAGINATE: Record<string, string> = {
   listMyReservations: 'ticket #76',
 };
 
-interface Schema {
-  readonly $ref?: string;
-  readonly type?: string;
-  readonly properties?: Record<string, Schema>;
-}
-
-interface Operation {
-  readonly operationId: string;
-  readonly parameters?: readonly { readonly name?: string }[];
-  readonly responses: Record<string, { readonly content?: Record<string, { readonly schema?: Schema }> }>;
-}
-
-function resolve(document: OpenAPIObject, schema: Schema | undefined): Schema | undefined {
-  const name = schema?.$ref?.split('/').pop();
-  return name ? (document.components?.schemas?.[name] as Schema | undefined) : schema;
-}
-
 function isList(document: OpenAPIObject, operation: Operation): boolean {
-  const body = resolve(document, operation.responses['200']?.content?.['application/json']?.schema);
-  if (body?.type === 'array') return true;
-  return Object.values(body?.properties ?? {}).some((property) => resolve(document, property)?.type === 'array');
+  if (operation.success?.type === 'array') return true;
+  return Object.values(operation.success?.properties ?? {}).some(
+    (property) => resolveSchema(document, property)?.type === 'array',
+  );
 }
 
 describe('Every list endpoint', () => {
@@ -45,14 +30,14 @@ describe('Every list endpoint', () => {
 
   function lists(): { operation: Operation; paginated: boolean }[] {
     const document = createOpenApiDocument(api.app);
-    const operations = Object.values(document.paths)
-      .flatMap((path) => (path.get ? [path.get as unknown as Operation] : []))
-      .filter((operation) => isList(document, operation));
+    const operations = operationsOf(document).filter(
+      (operation) => operation.method === 'GET' && isList(document, operation),
+    );
     // An empty walk would make every check below pass without checking anything.
     expect(operations.length).toBeGreaterThan(0);
     return operations.map((operation) => {
-      const names = (operation.parameters ?? []).map(({ name }) => name);
-      return { operation, paginated: names.includes('limit') && names.includes('cursor') };
+      const { parameters } = operation;
+      return { operation, paginated: parameters.includes('limit') && parameters.includes('cursor') };
     });
   }
 
