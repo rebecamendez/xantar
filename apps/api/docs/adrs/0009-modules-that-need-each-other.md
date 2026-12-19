@@ -8,7 +8,7 @@
 - **Today:** `reservations` depends on `restaurants`. It reads shifts and tables through `RestaurantCatalogAdapter`.
 - **The new need:** `restaurants` has to ask `reservations`. A manager **cannot remove a table, or make it too small, while active reservations still use it**.
 - **The database does not help:** a reservation keeps only the id of its table, with **no foreign key**.
-- **The catch:** if `restaurants` imported `ReservationsModule` while `reservations` imports `RestaurantsModule`, **the two modules would depend on each other**. dependency-cruiser's `no-circular` rejects that, and `forwardRef` only hides it.
+- **The catch:** if `restaurants` imported `ReservationsModule` while `reservations` imports `RestaurantsModule`, **the two modules would depend on each other: a cycle**. dependency-cruiser's `no-circular` rejects that, and `forwardRef` only hides it.
 
 ## Decision
 
