@@ -31,7 +31,6 @@ export function useMyReservations(when: ReservationTiming): MyReservations {
       query: {
         initialPageParam: undefined,
         getNextPageParam: (last) => (last.status === 200 ? (last.data.nextCursor ?? undefined) : undefined),
-        select: (data) => data,
       },
     },
   );
