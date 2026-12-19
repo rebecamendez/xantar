@@ -62,7 +62,7 @@ export class TableUsageModule {}
 
 ## Alternatives
 
-- **`forwardRef` between the two modules (Nest tolerates the cycle, it does not remove it):** the app starts, but the import cycle stays and `no-circular` fails.
+- **`forwardRef`:** it tells Nest to tolerate the cycle between the two modules, not to remove it. The app starts, but the import cycle stays and `no-circular` fails.
 - **Put the table use cases in `reservations`:** no cycle, but tables belong to the restaurant, and `reservations` would own what it should only read.
 - **Let `restaurants` read the reservations table:** breaks the module boundary that dependency-cruiser enforces.
 - **A database foreign key from reservations to tables:** it would also stop the removal, but it blocks tables with past reservations too, hides the rule in the schema and gives a raw constraint error instead of a clear `code`.
