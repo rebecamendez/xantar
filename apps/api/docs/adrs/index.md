@@ -2,6 +2,8 @@
 
 Architecture decisions specific to the API ([which decisions](../../../../.claude/rules/repo-docs.md#what-goes-where)), numbered independently from the [repo-wide ADRs](../../../../docs/adrs/index.md).
 
+An alternative that could be the better answer later is marked with 🎯 and `(to revisit)`, and says what would trigger the change.
+
 | #                                                         | Decision                                               | Status             |
 | --------------------------------------------------------- | ------------------------------------------------------ | ------------------ |
 | [0001](0001-relational-database.md)                       | Relational database for reservations                   | accepted           |
@@ -12,3 +14,4 @@ Architecture decisions specific to the API ([which decisions](../../../../.claud
 | [0006](0006-zod-for-every-dto.md)                         | Zod for every DTO                                      | accepted           |
 | [0007](0007-logging-with-wide-events.md)                  | Logging with one wide event per request                | accepted           |
 | [0008](0008-writing-across-modules-in-one-transaction.md) | Writing across modules in one transaction              | accepted           |
+| [0009](0009-modules-that-need-each-other.md)              | Modules that need each other                           | accepted           |

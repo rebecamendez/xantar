@@ -27,6 +27,7 @@ const PATTERNED_STRINGS: Record<string, string> = {
   time: '21:00',
   opensAt: '13:00',
   closesAt: '16:00',
+  code: 'T1',
 };
 
 interface JsonSchema {

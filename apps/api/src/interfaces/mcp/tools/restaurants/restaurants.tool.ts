@@ -9,17 +9,40 @@ import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restauran
 import { ToolErrorFilter } from '#interfaces/mcp/errors/tool-error.filter.js';
 import type { AddShiftCommand } from '#modules/restaurants/application/add-shift/add-shift.command.js';
 import { AddShiftUseCase } from '#modules/restaurants/application/add-shift/add-shift.use-case.js';
+import type { AddTableCommand } from '#modules/restaurants/application/add-table/add-table.command.js';
+import { AddTableUseCase } from '#modules/restaurants/application/add-table/add-table.use-case.js';
 import { RemoveShiftUseCase } from '#modules/restaurants/application/remove-shift/remove-shift.use-case.js';
+import { RemoveTableUseCase } from '#modules/restaurants/application/remove-table/remove-table.use-case.js';
+import type { UpdateTableCommand } from '#modules/restaurants/application/update-table/update-table.command.js';
+import { UpdateTableUseCase } from '#modules/restaurants/application/update-table/update-table.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 import { type AddShiftRequest, addShiftRequest } from './dtos/add-shift.request.js';
 import { type AddShiftResponse, addShiftResponse, toResponse } from './dtos/add-shift.response.js';
+import { type AddTableRequest, addTableRequest } from './dtos/add-table.request.js';
+import {
+  type AddTableResponse,
+  addTableResponse,
+  toResponse as toAddTableResponse,
+} from './dtos/add-table.response.js';
 import { type RemoveShiftRequest, removeShiftRequest } from './dtos/remove-shift.request.js';
 import {
   type RemoveShiftResponse,
   removeShiftResponse,
   toResponse as toRemoveResponse,
 } from './dtos/remove-shift.response.js';
+import { type RemoveTableRequest, removeTableRequest } from './dtos/remove-table.request.js';
+import {
+  type RemoveTableResponse,
+  removeTableResponse,
+  toResponse as toRemoveTableResponse,
+} from './dtos/remove-table.response.js';
+import { type UpdateTableRequest, updateTableRequest } from './dtos/update-table.request.js';
+import {
+  toResponse as toUpdateTableResponse,
+  type UpdateTableResponse,
+  updateTableResponse,
+} from './dtos/update-table.response.js';
 
 function restaurantIdInput(context: ExecutionContext): [string] {
   return [McpExecutionContext.create(context).getInput<{ restaurantId: string }>().restaurantId];
@@ -32,6 +55,9 @@ export class RestaurantsTool {
   constructor(
     private readonly addShift: AddShiftUseCase,
     private readonly removeShift: RemoveShiftUseCase,
+    private readonly addTable: AddTableUseCase,
+    private readonly updateTable: UpdateTableUseCase,
+    private readonly removeTable: RemoveTableUseCase,
   ) {}
 
   @Tool({
@@ -79,5 +105,70 @@ export class RestaurantsTool {
   public async remove(input: RemoveShiftRequest): Promise<RemoveShiftResponse> {
     const result = await this.removeShift.execute({ restaurantId: input.restaurantId, shiftId: input.shiftId });
     return toRemoveResponse(result);
+  }
+
+  @Tool({
+    name: 'add_table',
+    title: 'Add a table',
+    description:
+      'Adds a table to a restaurant, with its code, capacity and zone. Only a manager of the restaurant can. ' +
+      'A refusal comes back as an error with a stable `code`, such as `table.code_taken`.',
+    inputSchema: addTableRequest,
+    outputSchema: addTableResponse,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  })
+  @Can(RestaurantAccessPolicy, 'manageRestaurant', restaurantIdInput)
+  @WideEventFields({ response: (response: AddTableResponse) => ({ tableId: response.id }) })
+  public async addOneTable(input: AddTableRequest): Promise<AddTableResponse> {
+    const command: AddTableCommand = {
+      restaurantId: input.restaurantId,
+      code: input.code,
+      capacity: input.capacity,
+      zone: input.zone,
+    };
+    return toAddTableResponse(await this.addTable.execute(command));
+  }
+
+  @Tool({
+    name: 'update_table',
+    title: 'Change a table',
+    description:
+      "Changes a table's code, capacity and zone. Only a manager of the restaurant can. " +
+      'A capacity below a party with an active reservation to come is refused. ' +
+      'A refusal comes back as an error with a stable `code`, such as `table.too_small_for_reservations`.',
+    inputSchema: updateTableRequest,
+    outputSchema: updateTableResponse,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  })
+  @Can(RestaurantAccessPolicy, 'manageRestaurant', restaurantIdInput)
+  @WideEventFields({ response: (response: UpdateTableResponse) => ({ tableId: response.id }) })
+  public async updateOneTable(input: UpdateTableRequest): Promise<UpdateTableResponse> {
+    const command: UpdateTableCommand = {
+      restaurantId: input.restaurantId,
+      tableId: input.tableId,
+      code: input.code,
+      capacity: input.capacity,
+      zone: input.zone,
+    };
+    return toUpdateTableResponse(await this.updateTable.execute(command));
+  }
+
+  @Tool({
+    name: 'remove_table',
+    title: 'Remove a table',
+    description:
+      'Removes a table from a restaurant. Only a manager of the restaurant can. ' +
+      'A table with active reservations to come is refused. ' +
+      'A refusal comes back as an error with a stable `code`, such as `table.has_upcoming_reservations`.',
+    inputSchema: removeTableRequest,
+    outputSchema: removeTableResponse,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  })
+  @Can(RestaurantAccessPolicy, 'manageRestaurant', restaurantIdInput)
+  @WideEventFields({ response: (response: RemoveTableResponse) => ({ tableId: response.id }) })
+  public async removeOneTable(input: RemoveTableRequest): Promise<RemoveTableResponse> {
+    return toRemoveTableResponse(
+      await this.removeTable.execute({ restaurantId: input.restaurantId, tableId: input.tableId }),
+    );
   }
 }

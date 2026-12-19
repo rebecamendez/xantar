@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
 import { MISSING_ID, OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
+import { PrismaReservationBuilder } from '#test/builders/prisma/reservation.builder.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
 import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
-import { CASA_XANTAR, CASA_XANTAR_SHIFT_TIMES, LUNCH_SHIFT } from '#test/fixtures/casa-xantar.js';
+import { PrismaTableBuilder } from '#test/builders/prisma/table.builder.js';
+import { CASA_XANTAR, CASA_XANTAR_SHIFT_TIMES, exampleTable, LUNCH_SHIFT } from '#test/fixtures/casa-xantar.js';
 import { userToken } from '#test/support/credentials.js';
 import { expectProblem, useTestApp } from '#test/support/e2e.js';
 
@@ -21,13 +24,20 @@ const otherRestaurantManagerToken = userToken({
 const MONDAY = 1;
 const TUESDAY_LUNCH = CASA_XANTAR_SHIFT_TIMES[0];
 
+// T1 has the Saturday dinner reservation to come; T2 has none.
+const T1 = exampleTable('T1');
+const T2 = exampleTable('T2');
+
 async function prepareScenario(prisma: PrismaService): Promise<void> {
   await new PrismaRestaurantBuilder(prisma).save();
   await Promise.all(CASA_XANTAR_SHIFT_TIMES.map((shift) => new PrismaShiftBuilder(prisma).save(shift)));
+  await Promise.all([new PrismaTableBuilder(prisma).save(T1), new PrismaTableBuilder(prisma).save(T2)]);
+  await new PrismaCustomerBuilder(prisma).save();
+  await new PrismaReservationBuilder(prisma).save();
 }
 
 describe('RestaurantsController over HTTP', () => {
-  const api = useTestApp({ database: 'restaurants', prepare: prepareScenario });
+  const api = useTestApp({ database: 'restaurants', now: '2026-12-01T10:00:00Z', prepare: prepareScenario });
 
   function addShift(
     body: Record<string, unknown>,
@@ -157,6 +167,144 @@ describe('RestaurantsController over HTTP', () => {
           const response = await removeShift(wednesdayLunch.id, staffToken);
 
           expect(response.status).toBe(403);
+        });
+      });
+    });
+  });
+
+  describe('tables', () => {
+    const newTable = { code: 'P9', capacity: 4, zone: 'terrace' };
+
+    function addTable(body: Record<string, unknown>, token = managerToken): Promise<Response> {
+      return api.post(`/restaurants/${restaurantId}/tables`, body, { token });
+    }
+
+    function updateTable(tableId: string, body: Record<string, unknown>, token = managerToken): Promise<Response> {
+      return api.request('PUT', `/restaurants/${restaurantId}/tables/${tableId}`, { token, body });
+    }
+
+    function removeTable(tableId: string, token = managerToken): Promise<Response> {
+      return api.request('DELETE', `/restaurants/${restaurantId}/tables/${tableId}`, { token });
+    }
+
+    describe('add-table (POST /restaurants/:restaurantId/tables)', () => {
+      describe('when the manager adds a new table', () => {
+        it('should add it (201 Created)', async () => {
+          const response = await addTable(newTable);
+
+          expect(response.status).toBe(201);
+          const body = (await response.json()) as { id: string };
+          expect(body).toStrictEqual({ id: expect.stringMatching(UUID_V7) as unknown, ...newTable });
+          expect(await api.prisma.table.count({ where: { id: body.id, restaurantId } })).toBe(1);
+        });
+      });
+
+      describe('given a table with the code T1', () => {
+        describe('when the manager adds another one with that code', () => {
+          it('should refuse it (409 Conflict, table.code_taken)', async () => {
+            await expectProblem(await addTable({ ...newTable, code: 'T1' }), 409, 'table.code_taken');
+          });
+        });
+      });
+
+      describe('when the input is invalid', () => {
+        it('should list what is wrong (400 Bad Request)', async () => {
+          const response = await addTable({ code: '', capacity: 0, zone: 'garden' });
+
+          expect(response.status).toBe(400);
+        });
+
+        it('should refuse a capacity the database cannot hold (400 Bad Request)', async () => {
+          expect((await addTable({ ...newTable, capacity: 5_000_000_000 })).status).toBe(400);
+        });
+      });
+
+      describe('given someone who is not a manager of the restaurant', () => {
+        it.each([
+          ['staff', staffToken],
+          ['a manager of another restaurant', otherRestaurantManagerToken],
+        ])('should refuse %s (403 Forbidden)', async (_who, token) => {
+          expect((await addTable(newTable, token)).status).toBe(403);
+        });
+      });
+    });
+
+    describe('update-table (PUT /restaurants/:restaurantId/tables/:tableId)', () => {
+      describe('given T2, with no reservations to come', () => {
+        describe('when the manager changes its code, capacity and zone', () => {
+          it('should change it (200 OK)', async () => {
+            const response = await updateTable(T2.id, { code: 'B9', capacity: 1, zone: 'bar' });
+
+            expect(response.status).toBe(200);
+            expect(await response.json()).toStrictEqual({ id: T2.id, code: 'B9', capacity: 1, zone: 'bar' });
+          });
+        });
+      });
+
+      describe('given T1, with a party of 2 to come', () => {
+        describe('when the manager lowers its capacity below that party', () => {
+          it('should refuse it (409 Conflict, table.too_small_for_reservations)', async () => {
+            const response = await updateTable(T1.id, { code: T1.code, capacity: 1, zone: T1.zone });
+
+            await expectProblem(response, 409, 'table.too_small_for_reservations');
+          });
+        });
+      });
+
+      describe('given T1 and T2', () => {
+        describe('when the manager gives T2 the code of T1', () => {
+          it('should refuse it (409 Conflict, table.code_taken)', async () => {
+            const response = await updateTable(T2.id, { code: 'T1', capacity: 2, zone: 'dining_room' });
+
+            await expectProblem(response, 409, 'table.code_taken');
+          });
+        });
+      });
+
+      describe('given a table that does not exist', () => {
+        it('should answer not found (404 Not Found, table.not_found)', async () => {
+          const response = await updateTable(MISSING_ID, newTable);
+
+          await expectProblem(response, 404, 'table.not_found');
+        });
+      });
+
+      describe('given staff', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          expect((await updateTable(T2.id, newTable, staffToken)).status).toBe(403);
+        });
+      });
+    });
+
+    describe('remove-table (DELETE /restaurants/:restaurantId/tables/:tableId)', () => {
+      describe('given T1, with a reservation to come', () => {
+        describe('when the manager removes it', () => {
+          it('should refuse it and keep the table (409 Conflict, table.has_upcoming_reservations)', async () => {
+            await expectProblem(await removeTable(T1.id), 409, 'table.has_upcoming_reservations');
+            expect(await api.prisma.table.count({ where: { id: T1.id } })).toBe(1);
+          });
+        });
+      });
+
+      describe('given T2, with no reservations to come', () => {
+        describe('when the manager removes it', () => {
+          it('should remove it (200 OK)', async () => {
+            const response = await removeTable(T2.id);
+
+            expect(response.status).toBe(200);
+            expect(await response.json()).toStrictEqual({ id: T2.id });
+            expect(await api.prisma.table.count({ where: { id: T2.id } })).toBe(0);
+          });
+
+          it('should say it does not exist when asked again (404 Not Found, table.not_found)', async () => {
+            await expectProblem(await removeTable(T2.id), 404, 'table.not_found');
+          });
+        });
+      });
+
+      describe('given staff', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          expect((await removeTable(T2.id, staffToken)).status).toBe(403);
         });
       });
     });

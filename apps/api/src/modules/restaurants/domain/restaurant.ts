@@ -1,6 +1,7 @@
 import type { TimeZone } from './value-objects/time-zone.js';
 
-export type TableZone = 'dining_room' | 'terrace' | 'bar';
+export const TABLE_ZONES = ['dining_room', 'terrace', 'bar'] as const;
+export type TableZone = (typeof TABLE_ZONES)[number];
 
 export interface Shift {
   readonly id: string;

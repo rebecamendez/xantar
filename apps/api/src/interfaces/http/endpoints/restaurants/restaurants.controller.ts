@@ -10,6 +10,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
@@ -21,16 +22,38 @@ import { ApiProblemResponses } from '#interfaces/http/errors/problem-responses.d
 import { ApiSuccessResponse } from '#interfaces/http/responses/success-response.decorator.js';
 import type { AddShiftCommand } from '#modules/restaurants/application/add-shift/add-shift.command.js';
 import { AddShiftUseCase } from '#modules/restaurants/application/add-shift/add-shift.use-case.js';
+import type { AddTableCommand } from '#modules/restaurants/application/add-table/add-table.command.js';
+import { AddTableUseCase } from '#modules/restaurants/application/add-table/add-table.use-case.js';
 import { RemoveShiftUseCase } from '#modules/restaurants/application/remove-shift/remove-shift.use-case.js';
+import { RemoveTableUseCase } from '#modules/restaurants/application/remove-table/remove-table.use-case.js';
+import type { UpdateTableCommand } from '#modules/restaurants/application/update-table/update-table.command.js';
+import { UpdateTableUseCase } from '#modules/restaurants/application/update-table/update-table.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 import { type AddShiftRequest, addShiftRequest } from './dtos/add-shift.request.js';
 import { type AddShiftResponse, addShiftResponse, toResponse } from './dtos/add-shift.response.js';
+import { type AddTableRequest, addTableRequest } from './dtos/add-table.request.js';
+import {
+  type AddTableResponse,
+  addTableResponse,
+  toResponse as toAddTableResponse,
+} from './dtos/add-table.response.js';
 import {
   type RemoveShiftResponse,
   removeShiftResponse,
   toResponse as toRemoveResponse,
 } from './dtos/remove-shift.response.js';
+import {
+  type RemoveTableResponse,
+  removeTableResponse,
+  toResponse as toRemoveTableResponse,
+} from './dtos/remove-table.response.js';
+import { type UpdateTableRequest, updateTableRequest } from './dtos/update-table.request.js';
+import {
+  toResponse as toUpdateTableResponse,
+  type UpdateTableResponse,
+  updateTableResponse,
+} from './dtos/update-table.response.js';
 
 function restaurantIdParam(context: ExecutionContext): [string] {
   const value = context.switchToHttp().getRequest<Request>().params['restaurantId'];
@@ -45,6 +68,9 @@ export class RestaurantsController {
   constructor(
     private readonly addShift: AddShiftUseCase,
     private readonly removeShift: RemoveShiftUseCase,
+    private readonly addTable: AddTableUseCase,
+    private readonly updateTable: UpdateTableUseCase,
+    private readonly removeTable: RemoveTableUseCase,
   ) {}
 
   @Post('shifts')
@@ -89,5 +115,66 @@ export class RestaurantsController {
   ): Promise<RemoveShiftResponse> {
     const result = await this.removeShift.execute({ restaurantId, shiftId });
     return toRemoveResponse(result);
+  }
+
+  @Post('tables')
+  @HttpCode(HttpStatus.CREATED)
+  @Can(RestaurantAccessPolicy, 'manageRestaurant', restaurantIdParam)
+  @WideEventFields({ response: (response: AddTableResponse) => ({ tableId: response.id }) })
+  @ApiOperation({ operationId: 'addTable', summary: 'Add a table' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiSuccessResponse(HttpStatus.CREATED, addTableResponse, 'The table is added.')
+  @ApiProblemResponses(400, 401, 403, 404, 409)
+  public async addOne(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Body({ schema: addTableRequest }) request: AddTableRequest,
+  ): Promise<AddTableResponse> {
+    const command: AddTableCommand = {
+      restaurantId,
+      code: request.code,
+      capacity: request.capacity,
+      zone: request.zone,
+    };
+    return toAddTableResponse(await this.addTable.execute(command));
+  }
+
+  @Put('tables/:tableId')
+  @HttpCode(HttpStatus.OK)
+  @Can(RestaurantAccessPolicy, 'manageRestaurant', restaurantIdParam)
+  @WideEventFields({ response: (response: UpdateTableResponse) => ({ tableId: response.id }) })
+  @ApiOperation({ operationId: 'updateTable', summary: 'Change a table' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiParam({ name: 'tableId', format: 'uuid', example: '01900000-0000-7000-8000-000000002000' })
+  @ApiSuccessResponse(HttpStatus.OK, updateTableResponse, 'The table is changed.')
+  @ApiProblemResponses(400, 401, 403, 404, 409)
+  public async updateOne(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Param('tableId', ParseUUIDPipe) tableId: string,
+    @Body({ schema: updateTableRequest }) request: UpdateTableRequest,
+  ): Promise<UpdateTableResponse> {
+    const command: UpdateTableCommand = {
+      restaurantId,
+      tableId,
+      code: request.code,
+      capacity: request.capacity,
+      zone: request.zone,
+    };
+    return toUpdateTableResponse(await this.updateTable.execute(command));
+  }
+
+  @Delete('tables/:tableId')
+  @HttpCode(HttpStatus.OK)
+  @Can(RestaurantAccessPolicy, 'manageRestaurant', restaurantIdParam)
+  @WideEventFields({ response: (response: RemoveTableResponse) => ({ tableId: response.id }) })
+  @ApiOperation({ operationId: 'removeTable', summary: 'Remove a table' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiParam({ name: 'tableId', format: 'uuid', example: '01900000-0000-7000-8000-000000002000' })
+  @ApiSuccessResponse(HttpStatus.OK, removeTableResponse, 'The table is removed.')
+  @ApiProblemResponses(400, 401, 403, 404, 409)
+  public async removeOne(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Param('tableId', ParseUUIDPipe) tableId: string,
+  ): Promise<RemoveTableResponse> {
+    return toRemoveTableResponse(await this.removeTable.execute({ restaurantId, tableId }));
   }
 }
