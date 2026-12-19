@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { TableCodeTakenError } from '#modules/restaurants/domain/restaurant.errors.js';
 import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
@@ -114,6 +115,12 @@ describe('PrismaRestaurantRepository', () => {
         expect(added).toContainEqual(table);
         expect(changed).toContainEqual({ ...table, code: 'B9', capacity: 1, zone: 'bar' });
         expect(removed?.map((each) => each.id)).not.toContain(table.id);
+      });
+    });
+
+    describe('given a table with the code P1', () => {
+      it('should refuse another with that code, even without asking first', async () => {
+        await expect(repository.addTable(RESTAURANT_ID, { ...table, code: 'P1' })).rejects.toThrow(TableCodeTakenError);
       });
     });
 

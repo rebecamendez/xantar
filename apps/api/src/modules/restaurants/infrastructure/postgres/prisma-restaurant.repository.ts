@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
 import { RestaurantRepository } from '#modules/restaurants/domain/ports/restaurant-repository.port.js';
+import { TableCodeTakenError } from '#modules/restaurants/domain/restaurant.errors.js';
 import type { Restaurant, Shift, Table } from '#modules/restaurants/domain/restaurant.js';
 import { TimeZone } from '#modules/restaurants/domain/value-objects/time-zone.js';
 import type { Prisma } from '#shared/infrastructure/postgres/generated/client.js';
 import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+import { isConstraintViolation } from '#shared/infrastructure/postgres/prisma-mapping.js';
+
+const TABLE_CODE_CONSTRAINT = 'tables_restaurant_id_code_key';
 
 const RESTAURANT_INCLUDE = { shifts: true, tables: true } satisfies Prisma.RestaurantInclude;
 type RestaurantRow = Prisma.RestaurantGetPayload<{ include: typeof RESTAURANT_INCLUDE }>;
@@ -33,12 +37,22 @@ export class PrismaRestaurantRepository extends RestaurantRepository {
   }
 
   public async addTable(restaurantId: string, table: Table): Promise<void> {
-    await this.prisma.table.create({ data: { ...table, restaurantId } });
+    try {
+      await this.prisma.table.create({ data: { ...table, restaurantId } });
+    } catch (error) {
+      if (isConstraintViolation(error, TABLE_CODE_CONSTRAINT)) throw new TableCodeTakenError(table.code);
+      throw error;
+    }
   }
 
   public async updateTable(restaurantId: string, table: Table): Promise<void> {
     const { id, ...fields } = table;
-    await this.prisma.table.updateMany({ where: { id, restaurantId }, data: fields });
+    try {
+      await this.prisma.table.updateMany({ where: { id, restaurantId }, data: fields });
+    } catch (error) {
+      if (isConstraintViolation(error, TABLE_CODE_CONSTRAINT)) throw new TableCodeTakenError(table.code);
+      throw error;
+    }
   }
 
   public async removeTable(restaurantId: string, tableId: string): Promise<void> {
