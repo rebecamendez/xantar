@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 
-import { errorMessage } from '@/shared/i18n/error-message';
+import { codeMessage, errorMessage } from '@/shared/i18n/error-message';
 import { formatDate, formatTime } from '@/shared/i18n/format';
 import { Button } from '@/shared/ui/atoms/button';
 import { ErrorText } from '@/shared/ui/atoms/error-text';
@@ -13,6 +13,7 @@ import { Field } from '@/shared/ui/molecules/field';
 
 import { reservationSchema } from '../api/reservation-schema';
 import { useBookTable } from '../api/use-book-table';
+import { useCheckAvailabilityOf } from '../api/use-check-availability';
 
 type FormValues = z.infer<typeof reservationSchema>;
 
@@ -29,8 +30,12 @@ export function BookTableForm({ restaurantId, customerId, className }: Props): R
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(reservationSchema), defaultValues: { partySize: 2, time: '21:00' } });
+
+  const [date, time, partySize] = useWatch({ control, name: ['date', 'time', 'partySize'] });
+  const availability = useCheckAvailabilityOf({ restaurantId, date, time, partySize });
 
   const submit = handleSubmit((values) => {
     bookTable.book(values);
@@ -52,17 +57,21 @@ export function BookTableForm({ restaurantId, customerId, className }: Props): R
       <Field label={t('book.partySize')} error={errors.partySize && t('book.invalid')} className="flex-1">
         <Input type="number" {...register('partySize', { valueAsNumber: true })} />
       </Field>
-      <Button type="submit" disabled={bookTable.isPending}>
+      <Button type="submit" disabled={bookTable.isPending || availability?.available === false}>
         {t('book.submit')}
       </Button>
       {bookTable.error && <ErrorText className="basis-full">{errorMessage(bookTable.error, t)}</ErrorText>}
-      {bookTable.confirmation && (
+      {(bookTable.confirmation ?? availability) && (
         <p role="status" className="basis-full">
-          {t('book.confirmed', {
-            tableCode: bookTable.confirmation.tableCode,
-            date: formatDate(bookTable.confirmation.date, i18n.language),
-            time: formatTime(bookTable.confirmation.time, i18n.language),
-          })}
+          {bookTable.confirmation
+            ? t('book.confirmed', {
+                tableCode: bookTable.confirmation.tableCode,
+                date: formatDate(bookTable.confirmation.date, i18n.language),
+                time: formatTime(bookTable.confirmation.time, i18n.language),
+              })
+            : availability?.available
+              ? t('book.available')
+              : codeMessage(availability?.available === false ? availability.reason : '', t)}
         </p>
       )}
     </form>

@@ -36,6 +36,7 @@ export const en = {
   'book.partySize': 'Party size',
   'book.submit': 'Book',
   'book.invalid': 'Check this field',
+  'book.available': 'There is a table free',
   'book.confirmed': 'Booked: table {{tableCode}} on {{date}} at {{time}}',
   'error.unknown': 'Something went wrong. Please try again.',
   'error.status.400': 'Some of the data is not valid.',

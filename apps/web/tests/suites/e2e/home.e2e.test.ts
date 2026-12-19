@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 
-import { RESERVATION_CONFIRMED, SATURDAY } from '../../data/reservations.data';
+import { RESERVATION_CONFIRMED, SATURDAY, TABLE_FREE } from '../../data/reservations.data';
 import { expect, test } from '../../fixtures/e2e';
 
 test.describe('Home page', () => {
@@ -15,7 +15,7 @@ test.describe('Home page', () => {
       });
 
       test('should book a free table from the form under the cover', async ({ homePage, network }) => {
-        network.use(RESERVATION_CONFIRMED);
+        network.use(TABLE_FREE, RESERVATION_CONFIRMED);
 
         await homePage.book(SATURDAY);
 

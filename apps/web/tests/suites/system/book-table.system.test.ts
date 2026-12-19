@@ -15,13 +15,12 @@ test.describe('Book a table page against the real API', () => {
   });
 
   test.describe('given a day the restaurant is closed', () => {
-    test.describe('when the customer books', () => {
-      test('should explain it', async ({ bookTablePage }) => {
+    test.describe('when the customer picks it', () => {
+      test('should explain it before reserving', async ({ bookTablePage }) => {
         await bookTablePage.pickDate(CLOSED_DAY);
 
-        await bookTablePage.book();
-
-        await expect(bookTablePage.alert).toHaveText('The restaurant is closed at that time.');
+        await expect(bookTablePage.status).toHaveText('The restaurant is closed at that time.');
+        await expect(bookTablePage.bookButton).toBeDisabled();
       });
     });
   });
