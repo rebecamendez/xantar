@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
-import { MISSING_ID, OTHER_RESTAURANT_ID, testUuid } from '#test/builders/prisma/ids.js';
-import { PrismaReservationBuilder } from '#test/builders/prisma/reservation.builder.js';
+import { MISSING_ID, OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
 import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
 import { PrismaTableBuilder } from '#test/builders/prisma/table.builder.js';
+import { prepareCancellableReservations, RESERVATION_IDS } from '#test/fixtures/cancellable-reservations.js';
 import {
   ANA,
   CASA_XANTAR,
@@ -28,43 +28,7 @@ const anaToken = userToken({
   memberships: [{ restaurantId, role: 'customer' }],
 });
 
-// Reservations to cancel. Each test cancels its own, so no test depends on another.
-const FAR = { ana: testUuid(301), anaToo: testUuid(302), anaMcp: testUuid(303), xoan: testUuid(304) };
-const SOON = { anaTooLate: testUuid(311), staff: testUuid(312) };
-const ALREADY_CANCELLED = testUuid(321);
 const staffToken = userToken({ sub: 'user-staff', memberships: [{ restaurantId, role: 'staff' }] });
-
-/** The clock is 2026-12-01T10:00Z: "soon" starts in an hour, "far" in two months. */
-async function prepareReservations(prisma: PrismaService): Promise<void> {
-  const at = (startsAt: string): { startsAt: Date; endsAt: Date } => ({
-    startsAt: new Date(startsAt),
-    endsAt: new Date(new Date(startsAt).getTime() + 90 * 60_000),
-  });
-  const table = (code: string): string => exampleTable(code).id;
-  await Promise.all([
-    new PrismaReservationBuilder(prisma).save({ id: FAR.ana, tableId: table('T1'), ...at('2027-02-01T20:00:00Z') }),
-    new PrismaReservationBuilder(prisma).save({ id: FAR.anaToo, tableId: table('T1'), ...at('2027-02-02T20:00:00Z') }),
-    new PrismaReservationBuilder(prisma).save({ id: FAR.anaMcp, tableId: table('T1'), ...at('2027-02-03T20:00:00Z') }),
-    new PrismaReservationBuilder(prisma).save({
-      id: FAR.xoan,
-      tableId: table('T1'),
-      customerId: XOAN.id,
-      ...at('2027-02-04T20:00:00Z'),
-    }),
-    new PrismaReservationBuilder(prisma).save({
-      id: SOON.anaTooLate,
-      tableId: table('T1'),
-      ...at('2026-12-01T11:00:00Z'),
-    }),
-    new PrismaReservationBuilder(prisma).save({ id: SOON.staff, tableId: table('T3'), ...at('2026-12-01T11:00:00Z') }),
-    new PrismaReservationBuilder(prisma).save({
-      id: ALREADY_CANCELLED,
-      tableId: table('T1'),
-      status: 'cancelled',
-      ...at('2027-02-05T20:00:00Z'),
-    }),
-  ]);
-}
 
 async function prepareScenario(prisma: PrismaService): Promise<void> {
   await new PrismaRestaurantBuilder(prisma).save();
@@ -75,7 +39,7 @@ async function prepareScenario(prisma: PrismaService): Promise<void> {
   const customerSaves = [new PrismaCustomerBuilder(prisma).save(), new PrismaCustomerBuilder(prisma).save(XOAN)];
 
   await Promise.all([...shifts, ...tableSaves, ...customerSaves]);
-  await prepareReservations(prisma);
+  await prepareCancellableReservations(prisma);
 }
 
 describe('ReservationsController over HTTP', () => {
@@ -336,16 +300,16 @@ describe('ReservationsController over HTTP', () => {
     describe('given a reservation of the customer that starts in two months', () => {
       describe('when the customer cancels it', () => {
         it('should cancel it (200 OK)', async () => {
-          const response = await cancel(FAR.ana);
+          const response = await cancel(RESERVATION_IDS.far);
 
           expect(response.status).toBe(200);
-          expect(await response.json()).toStrictEqual({ id: FAR.ana, status: 'cancelled' });
+          expect(await response.json()).toStrictEqual({ id: RESERVATION_IDS.far, status: 'cancelled' });
         });
 
         it('should write the wide event with the reservation (200 OK)', async () => {
           api.logs.clear();
 
-          await cancel(FAR.anaToo);
+          await cancel(RESERVATION_IDS.farToo);
 
           expect(api.logs.wideEvents()).toMatchObject([
             {
@@ -354,7 +318,7 @@ describe('ReservationsController over HTTP', () => {
               outcome: 'ok',
               actorKind: 'user',
               actorId: ANA.userId,
-              reservationId: FAR.anaToo,
+              reservationId: RESERVATION_IDS.farToo,
               'http.route': '/restaurants/:restaurantId/reservations/:reservationId/cancel',
               'http.response.status_code': 200,
             },
@@ -364,7 +328,7 @@ describe('ReservationsController over HTTP', () => {
 
       describe('when the customer cancels it twice', () => {
         it('should refuse the second time (409 Conflict, reservation.not_cancellable)', async () => {
-          const response = await cancel(ALREADY_CANCELLED);
+          const response = await cancel(RESERVATION_IDS.cancelled);
 
           await expectProblem(response, 409, 'reservation.not_cancellable');
         });
@@ -374,7 +338,7 @@ describe('ReservationsController over HTTP', () => {
     describe('given a reservation that starts in an hour', () => {
       describe('when its customer tries to cancel it', () => {
         it('should say it is too late (422 Unprocessable Content)', async () => {
-          const response = await cancel(SOON.anaTooLate);
+          const response = await cancel(RESERVATION_IDS.soon);
 
           await expectProblem(response, 422, 'reservation.too_late_to_cancel');
         });
@@ -382,10 +346,10 @@ describe('ReservationsController over HTTP', () => {
 
       describe('when staff cancel it', () => {
         it('should cancel it (200 OK)', async () => {
-          const response = await cancel(SOON.staff, staffToken);
+          const response = await cancel(RESERVATION_IDS.soonForStaff, staffToken);
 
           expect(response.status).toBe(200);
-          expect(await response.json()).toStrictEqual({ id: SOON.staff, status: 'cancelled' });
+          expect(await response.json()).toStrictEqual({ id: RESERVATION_IDS.soonForStaff, status: 'cancelled' });
         });
       });
     });
@@ -393,7 +357,7 @@ describe('ReservationsController over HTTP', () => {
     describe('given the reservation of another customer, or one that does not exist', () => {
       describe('when a customer tries to cancel it', () => {
         it('should answer the same: not found (404 Not Found)', async () => {
-          const others = await cancel(FAR.xoan);
+          const others = await cancel(RESERVATION_IDS.xoans);
           const missing = await cancel(MISSING_ID);
 
           await expectProblem(others, 404, 'reservation.not_found');
@@ -403,7 +367,7 @@ describe('ReservationsController over HTTP', () => {
 
       describe('when the reservation is of another restaurant', () => {
         it('should answer not found too (404 Not Found)', async () => {
-          const response = await cancel(FAR.xoan, staffToken, OTHER_RESTAURANT_ID);
+          const response = await cancel(RESERVATION_IDS.xoans, staffToken, OTHER_RESTAURANT_ID);
 
           expect(response.status).toBe(404);
         });
@@ -413,7 +377,7 @@ describe('ReservationsController over HTTP', () => {
     describe('given a service account', () => {
       describe('when it cancels a reservation', () => {
         it('should cancel it (200 OK)', async () => {
-          const response = await cancel(FAR.xoan, api.serviceAccountKey);
+          const response = await cancel(RESERVATION_IDS.xoans, api.serviceAccountKey);
 
           expect(response.status).toBe(200);
         });
