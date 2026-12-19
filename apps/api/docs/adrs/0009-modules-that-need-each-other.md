@@ -21,10 +21,11 @@ flowchart LR
     R1[reservations] -->|imports| S1[restaurants]
     S1 -->|imports| R1
   end
-  subgraph Now["With this ADR: only reservations imports"]
+  subgraph Now["With this ADR: a new global module links them, and no one imports back"]
     direction TB
     R2[reservations] -->|imports| S2[restaurants]
-    S2 -.->|"no import: a global module wires it"| R2
+    T["TableUsageModule (new)"] -->|imports| R2
+    T -.->|"provides TableUsagePort, no import"| S2
   end
   Before ~~~ Now
 ```
