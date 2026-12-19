@@ -59,16 +59,17 @@ pnpm dev
 
 ## 🤖 AI workflow
 
-The AI does the work and you decide at fixed points, from the idea to the merged PR. The phases and when you decide are in [how we work](CONTRIBUTING.md#-flow-from-the-idea-to-production). Ask [xan-workflow](.claude/skills/xan-workflow/SKILL.md) which step comes next, or run it in `auto` to go unattended up to a PR that is ready (never the merge). The rest of the skills, one per step:
+The AI does the work and you decide at fixed points, from the idea to the merged PR. The phases and when you decide are in [how we work](CONTRIBUTING.md#-flow-from-the-idea-to-production). **Start with `xan-workflow`, always:** it looks at where the work is and sends you to the right skill, or runs it all in `auto` up to a PR that is ready (never the merge). One skill per step:
 
-| Skill                                                                    | For                                          |
-| ------------------------------------------------------------------------ | -------------------------------------------- |
-| [xan-add-idea](.claude/skills/xan-add-idea/SKILL.md)                     | Park something to look into later            |
-| [xan-create-ticket](.claude/skills/xan-create-ticket/SKILL.md)           | Turn an idea or a bug into a ticket          |
-| [xan-build-api-endpoint](.claude/skills/xan-build-api-endpoint/SKILL.md) | Build an API endpoint, its tests and docs    |
-| [xan-review](.claude/skills/xan-review/SKILL.md)                         | Review the change against our rules and ADRs |
-| [xan-create-pr](.claude/skills/xan-create-pr/SKILL.md)                   | Open the PR from the repo's template         |
-| [xan-follow-pr](.claude/skills/xan-follow-pr/SKILL.md)                   | Prove the PR and take it to the merge        |
+| Skill                                                                    | For                                                    |
+| ------------------------------------------------------------------------ | ------------------------------------------------------ |
+| [xan-workflow](.claude/skills/xan-workflow/SKILL.md)                     | **Start here:** says which step comes next and runs it |
+| [xan-add-idea](.claude/skills/xan-add-idea/SKILL.md)                     | Park something to look into later                      |
+| [xan-create-ticket](.claude/skills/xan-create-ticket/SKILL.md)           | Turn an idea or a bug into a ticket                    |
+| [xan-build-api-endpoint](.claude/skills/xan-build-api-endpoint/SKILL.md) | Build an API endpoint, its tests and docs              |
+| [xan-review](.claude/skills/xan-review/SKILL.md)                         | Review the change against our rules and ADRs           |
+| [xan-create-pr](.claude/skills/xan-create-pr/SKILL.md)                   | Open the PR from the repo's template                   |
+| [xan-follow-pr](.claude/skills/xan-follow-pr/SKILL.md)                   | Prove the PR and take it to the merge                  |
 
 ## 📚 Documentation
 
