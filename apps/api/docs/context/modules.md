@@ -21,9 +21,9 @@ Each built use case links to its `<name>.use-case.md`, next to its code: who may
 | `reservations` | [Cancel reservation](../../src/modules/reservations/application/cancel-reservation/cancel-reservation.use-case.md)       | customer (own), staff, manager, service account | cancellation window                                       |
 | `reservations` | [List my reservations](../../src/modules/reservations/application/list-my-reservations/list-my-reservations.use-case.md) | customer (own)                                  | only their own reservations                               |
 | `reservations` | Modify reservation _(planned)_                                                                                           | customer (own), staff, manager                  | cancellation window, open shift, smallest table           |
-| `reservations` | Mark no-show _(planned)_                                                                                                 | staff, manager                                  | lifecycle                                                 |
+| `reservations` | [Mark no-show](../../src/modules/reservations/application/mark-no-show/mark-no-show.use-case.md)                         | staff, manager                                  | lifecycle                                                 |
 | `customers`    | [Get customer](../../src/modules/customers/application/get-customer/get-customer.use-case.md)                            | other modules                                   |                                                           |
-| `customers`    | Record a no-show _(planned)_                                                                                             | other modules                                   |                                                           |
+| `customers`    | [Record a no-show](../../src/modules/customers/application/record-no-show/record-no-show.use-case.md)                    | other modules                                   |                                                           |
 
 ## How they depend on each other
 

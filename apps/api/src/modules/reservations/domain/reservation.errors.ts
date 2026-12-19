@@ -138,3 +138,21 @@ export class TooLateToCancelError extends DomainError {
     super(`Customers can cancel up to ${String(minimumNoticeHours)} hours before the reservation starts.`);
   }
 }
+
+export class ReservationNotMarkableError extends DomainError {
+  public readonly kind = 'conflict';
+  public readonly code = 'reservation.not_markable_as_no_show';
+
+  constructor() {
+    super('Only a confirmed reservation can be marked as a no-show.');
+  }
+}
+
+export class ReservationNotStartedError extends DomainError {
+  public readonly kind = 'rule_violation';
+  public readonly code = 'reservation.not_started';
+
+  constructor() {
+    super('A reservation can be marked as a no-show only once it has started.');
+  }
+}

@@ -97,6 +97,7 @@ flowchart LR
 
 - The port lives in the module that needs the data and speaks its language: `BookableRestaurant`, only what a reservation needs.
 - The adapter calls the other module's public use case and translates its result: an anti-corruption layer, so a change in `restaurants` stops there.
+- When a use case must change data in two modules together, it runs inside a `UnitOfWork`, and the repositories write through `PrismaService.client`, which joins the open transaction ([API ADR 0008: Writing across modules in one transaction](adrs/0008-writing-across-modules-in-one-transaction.md)).
 - Each module's Nest module exports only its use cases, and dependency-cruiser fails the lint if a module imports another's `domain` or `infrastructure`.
 
 ## Golden samples, layer by layer
@@ -175,6 +176,7 @@ Entities, value objects, policies, errors and ports. Pure TypeScript: no Nest, n
 | Domain errors     | [reservation.errors.ts](../src/modules/reservations/domain/reservation.errors.ts)                         | One class per failure: `kind` + stable `code`                                             |
 | Repository port   | [reservation-repository.port.ts](../src/modules/reservations/domain/ports/reservation-repository.port.ts) | Abstract class; the contract in its doc comment                                           |
 | Cross-module port | [restaurant-catalog.port.ts](../src/modules/reservations/domain/ports/restaurant-catalog.port.ts)         | In the consumer's words (`BookableRestaurant`)                                            |
+| Unit of work      | [unit-of-work.ts](../src/shared/domain/unit-of-work.ts)                                                   | Abstract class in `shared`; a use case that writes across modules runs inside `run`       |
 | Local date & time | [local-date-time.ts](../src/shared/domain/local-date-time.ts)                                             | Formats and the only local-to-instant conversions                                         |
 
 ### Infrastructure: how the ports are met
@@ -351,7 +353,7 @@ export class RestaurantAccessPolicy {
 
 - `staff` and `manager` are per restaurant: `roleIn` reads the token's membership that matches the request. Anyone else with a token is a `customer` everywhere, so a new customer books without a role: the data check lets them book only for themselves.
 - A service account is an `agent` everywhere, not a `customer`, because it acts for any customer.
-- Today the only ability is `book`. Each new use case with a different audience adds its own (for example, marking a no-show is for staff and managers only), so the role check keeps answering "which role", and never "whose data".
+- Each use case with a different audience adds its own ability: `book`, `cancel`, and `markNoShow`, which is for staff and managers only. The role check keeps answering "which role", and never "whose data".
 
 ## Errors
 

@@ -24,6 +24,16 @@ export class PrismaReservationRepository extends ReservationRepository {
     return row ? this.toDomain(row) : null;
   }
 
+  public async findByIdForUpdate(restaurantId: string, reservationId: string): Promise<Reservation | null> {
+    const database = this.prisma.client;
+    await database.$queryRaw`
+      SELECT id FROM reservations
+      WHERE id = ${reservationId}::uuid AND restaurant_id = ${restaurantId}::uuid
+      FOR UPDATE`;
+    const row = await database.reservation.findFirst({ where: { id: reservationId, restaurantId } });
+    return row ? this.toDomain(row) : null;
+  }
+
   public async findByCustomer(customerId: string): Promise<Reservation[]> {
     const rows = await this.prisma.reservation.findMany({ where: { customerId }, orderBy: { startsAt: 'asc' } });
     return rows.map((row) => this.toDomain(row));
@@ -45,7 +55,7 @@ export class PrismaReservationRepository extends ReservationRepository {
   public async save(reservation: Reservation): Promise<void> {
     const data = this.toPersistence(reservation);
     try {
-      await this.prisma.reservation.upsert({ where: { id: data.id }, create: data, update: data });
+      await this.prisma.client.reservation.upsert({ where: { id: data.id }, create: data, update: data });
     } catch (error) {
       if (isConstraintViolation(error, NO_OVERLAP_CONSTRAINT)) throw new SlotAlreadyTakenError();
       throw error;

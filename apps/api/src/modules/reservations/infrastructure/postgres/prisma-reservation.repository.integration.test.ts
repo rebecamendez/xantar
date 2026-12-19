@@ -96,6 +96,23 @@ describe('PrismaReservationRepository', () => {
     });
   });
 
+  describe('findByIdForUpdate', () => {
+    describe('given a saved reservation', () => {
+      it('should find it in its restaurant, and not through another one', async () => {
+        const found = await repository.findByIdForUpdate(CASA_XANTAR.id, DINNER_ID);
+
+        expect(found).toMatchObject({ id: DINNER_ID, restaurantId: CASA_XANTAR.id, status: 'confirmed' });
+        expect(await repository.findByIdForUpdate(OTHER_RESTAURANT_ID, DINNER_ID)).toBeNull();
+      });
+    });
+
+    describe('given an id that does not exist', () => {
+      it('should find nothing', async () => {
+        expect(await repository.findByIdForUpdate(CASA_XANTAR.id, testUuid(99))).toBeNull();
+      });
+    });
+  });
+
   describe('findByCustomer', () => {
     describe('given a customer with reservations in several restaurants and statuses', () => {
       it('should find all of them, the earliest first', async () => {
