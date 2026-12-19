@@ -12,11 +12,23 @@ interface Props {
   /** Left out when it is too late to ask: a reservation that already started has no button. */
   readonly onCancel?: ((reservation: MyReservation) => void) | undefined;
   readonly isCancelling?: boolean;
+  /** Left out when it cannot be changed, like `onCancel`. */
+  readonly onChange?: ((reservation: MyReservation) => void) | undefined;
+  readonly changePanel?: React.ReactNode;
+  readonly notice?: string | undefined;
   /** What went wrong the last time it was cancelled, already in words. */
   readonly error?: string | undefined;
 }
 
-export function ReservationCard({ reservation, onCancel, isCancelling = false, error }: Props): React.JSX.Element {
+export function ReservationCard({
+  reservation,
+  onCancel,
+  isCancelling = false,
+  onChange,
+  changePanel,
+  notice,
+  error,
+}: Props): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const { restaurantName, date, time, partySize, status, zone, tableCode } = reservation;
   return (
@@ -35,8 +47,25 @@ export function ReservationCard({ reservation, onCancel, isCancelling = false, e
         </div>
         <Badge tone={isActive(reservation) ? 'active' : 'quiet'}>{t(`reservations.status.${status}`)}</Badge>
       </div>
+      {notice && (
+        <p role="status" className="rounded-control bg-accent p-4 font-semibold text-accent-foreground">
+          {notice}
+        </p>
+      )}
       {isActive(reservation) && onCancel && (
-        <div>
+        <div className="flex flex-wrap gap-3">
+          {onChange && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isCancelling}
+              onClick={() => {
+                onChange(reservation);
+              }}
+            >
+              {t('reservations.change.open')}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -49,6 +78,7 @@ export function ReservationCard({ reservation, onCancel, isCancelling = false, e
           </Button>
         </div>
       )}
+      {changePanel}
       {error && <ErrorText>{error}</ErrorText>}
     </article>
   );

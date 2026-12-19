@@ -45,6 +45,14 @@ export class MyReservationsPage {
     await this.reservationOn(day).getByRole('button', { name: 'Cancel' }).click();
   }
 
+  public async change(partySize: string, time: string): Promise<void> {
+    await this.main.getByRole('button', { name: 'Change', exact: true }).click();
+    await this.main.getByRole('button', { name: time }).click();
+    await this.main.getByRole('combobox', { name: 'Party size' }).click();
+    await this.page.getByRole('option', { name: partySize, exact: true }).click();
+    await this.main.getByRole('button', { name: 'Save changes' }).click();
+  }
+
   public async showPast(): Promise<void> {
     await this.main.getByRole('button', { name: 'Show past reservations' }).click();
   }

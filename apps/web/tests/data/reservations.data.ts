@@ -12,6 +12,9 @@ import {
   getMarkNoShowMockHandler,
   getMarkNoShowMockHandler409,
   getMarkNoShowMockHandler422,
+  getModifyReservationMockHandler,
+  getModifyReservationMockHandler409,
+  getModifyReservationMockHandler422,
 } from '../../src/shared/api/generated/endpoints/reservations/reservations.msw';
 import type {
   CreateReservationResponse,
@@ -174,6 +177,50 @@ export function reservationsThatCancel(): ReturnType<typeof getListMyReservation
     getCancelReservationMockHandler(() => {
       cancelled = true;
       return { id: UPCOMING_DINNER.id, status: 'cancelled' };
+    }),
+  ];
+}
+
+/** The dinner as it is after changing it to 21:30 for 4: another table, with the same day and zone. */
+export const CHANGED_DINNER: MyReservation = { ...UPCOMING_DINNER, time: '21:30', partySize: 4, tableCode: 'T6' };
+
+export const TOO_LATE_TO_MODIFY: ProblemDetailsResponse = {
+  status: 422,
+  title: 'Unprocessable Entity',
+  type: 'urn:xantar:problem:reservation.too_late_to_modify',
+  code: 'reservation.too_late_to_modify',
+};
+
+/** A table is free for the dinner's party except at 21:15, and nothing seats more than 3 people. */
+export const CHANGE_OPTIONS = getCheckAvailabilityMockHandler(({ request }) => {
+  const params = new URL(request.url).searchParams;
+  const fits = params.get('time') !== '21:15' && Number(params.get('partySize')) <= 3;
+  return fits ? { available: true } : { available: false, reason: 'reservation.no_table_available' };
+});
+export const CHANGE_OPTIONS_ALL_FREE = getCheckAvailabilityMockHandler({ available: true });
+export const CHANGE_SAVES = getModifyReservationMockHandler();
+export const CHANGE_TOO_LATE = getModifyReservationMockHandler422(TOO_LATE_TO_MODIFY);
+/** A refusal with no `code`, so the screen cannot say why: the generic failure. */
+export const CHANGE_FAILS = getModifyReservationMockHandler409({ status: 409, title: 'Conflict', type: 'about:blank' });
+
+/** The list as the API answers it: the dinner as booked until it is changed, and as changed after. */
+export function reservationsThatChange(): ReturnType<typeof getListMyReservationsMockHandler>[] {
+  let changed = false;
+  return [
+    reservationsListed(() => ({ upcoming: [[changed ? CHANGED_DINNER : UPCOMING_DINNER]], past: [] })),
+    CHANGE_OPTIONS_ALL_FREE,
+    getModifyReservationMockHandler(() => {
+      changed = true;
+      return {
+        id: CHANGED_DINNER.id,
+        tableCode: CHANGED_DINNER.tableCode,
+        status: 'confirmed',
+        date: CHANGED_DINNER.date,
+        time: CHANGED_DINNER.time,
+        timeZone: 'Europe/Madrid',
+        startsAt: '2030-06-15T19:30:00Z',
+        endsAt: '2030-06-15T21:30:00Z',
+      };
     }),
   ];
 }

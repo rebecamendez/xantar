@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 
@@ -44,5 +44,6 @@ export const Default: Story = {
     await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Zone' }));
     await userEvent.click(await within(document.body).findByRole('option', { name: 'Terrace' }));
     await expect(args.onValueChange).toHaveBeenCalledWith('terrace', expect.anything());
+    await waitFor(() => expect(within(document.body).queryByRole('listbox')).not.toBeInTheDocument());
   },
 };
