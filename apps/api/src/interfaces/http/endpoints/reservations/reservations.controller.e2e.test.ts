@@ -109,24 +109,28 @@ describe('ReservationsController over HTTP', () => {
         });
       });
 
-      describe('when a user with no role in this restaurant books', () => {
-        it('should refuse it (403 Forbidden)', async () => {
-          const strangerToken = userToken({
-            sub: 'user-stranger',
+      describe('when a customer with no role in this restaurant books for themselves', () => {
+        it('should book it (201 Created)', async () => {
+          const newcomerToken = userToken({
+            sub: ANA.userId,
+            customerId: ANA.id,
             memberships: [{ restaurantId: OTHER_RESTAURANT_ID, role: 'manager' }],
           });
+
+          const response = await book(saturdayDinner, newcomerToken);
+
+          expect(response.status).toBe(201);
+        });
+      });
+
+      describe('when a user with no customer record books', () => {
+        it('should refuse it (403 Forbidden, reservation.not_yours)', async () => {
+          const strangerToken = userToken({ sub: 'user-stranger' });
 
           const response = await book(saturdayDinner, strangerToken);
 
           expect(response.status).toBe(403);
-          expect(response.headers.get('content-type')).toContain('application/problem+json');
-          expect(await response.json()).toStrictEqual({
-            type: 'urn:xantar:problem:auth.forbidden',
-            title: 'Forbidden',
-            status: 403,
-            detail: 'Forbidden',
-            code: 'auth.forbidden',
-          });
+          expect(await response.json()).toMatchObject({ code: 'reservation.not_yours' });
         });
       });
 

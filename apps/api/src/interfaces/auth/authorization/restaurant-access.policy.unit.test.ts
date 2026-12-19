@@ -26,8 +26,8 @@ describe('RestaurantAccessPolicy', () => {
     });
 
     describe('given a user whose only role is in another restaurant', () => {
-      it('should refuse them', () => {
-        expect(policy.book(userWithRole(OTHER_RESTAURANT_ID, 'manager'), CASA_XANTAR.id)).toBe(false);
+      it('should allow them as a customer', () => {
+        expect(policy.book(userWithRole(OTHER_RESTAURANT_ID, 'manager'), CASA_XANTAR.id)).toBe(true);
       });
     });
 

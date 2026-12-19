@@ -4,8 +4,7 @@ import { ANA, CASA_XANTAR } from '#test/fixtures/casa-xantar.js';
 import { newServiceAccountKey, userToken } from '#test/support/credentials.js';
 import { useTestApp } from '#test/support/e2e.js';
 
-// An accepted credential gets past authentication: a user with no role stops at @Can (403), a
-// service account at body validation (400). No call reaches the database, so no container.
+// An accepted credential gets past authentication and @Can, and stops at body validation (400). No call reaches the database, so no container.
 
 const SECRET_FROM_ANOTHER_ISSUER = 'another-identity-provider-secret-0123456789';
 
@@ -18,10 +17,10 @@ describe('Authentication', () => {
 
   describe('given a user token', () => {
     describe('when it is signed by the identity provider for this API', () => {
-      it('should accept it, and leave the decision to the role check (403 Forbidden)', async () => {
+      it('should accept it, and reach request validation (400 Bad Request)', async () => {
         const response = await callWith(userToken({ sub: ANA.userId }));
 
-        expect(response.status).toBe(403);
+        expect(response.status).toBe(400);
       });
     });
 
