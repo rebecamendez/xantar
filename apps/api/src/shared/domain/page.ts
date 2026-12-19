@@ -11,8 +11,7 @@ export interface PageCursor {
 
 export interface Page<T> {
   readonly items: readonly T[];
-  /** `null` on the last page. */
-  readonly next: PageCursor | null;
+  readonly next: PageCursor | null; // `null` on the last page
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
