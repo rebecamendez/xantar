@@ -17,6 +17,28 @@ Everything lives in one Postgres database ([API ADR 0001: Relational database fo
 - **The count goes up with one atomic `UPDATE ... SET no_show_count = no_show_count + 1`**, never read and written back, so two no-shows of one customer at once both count.
 - **Modules stay apart:** `reservations` calls `customers` only through its use case (`AddNoShowToHistoryUseCase`), behind the `NoShowHistoryPort` it already had.
 
+### How it works
+
+```ts
+// The use case: everything inside `run` is one transaction.
+return this.unitOfWork.run(async () => {
+  const reservation = await this.reservations.findByIdForUpdate(id); // locks the row
+  await this.reservations.save(reservation.markNoShow());            // reservations table
+  await this.noShowHistory.addNoShow(customerId);                    // customers table, via its use case
+}); // commit here, or rollback if anything above threw
+
+// PrismaService: opens the transaction and remembers it for the whole async call.
+public runInTransaction<T>(work: () => Promise<T>): Promise<T> {
+  if (this.transaction.getStore()) return work(); // already inside one: join it
+  return this.$transaction((tx) => this.transaction.run(tx, work)); // AsyncLocalStorage
+}
+
+// Every repository: asks for the client, never opens a transaction itself.
+get client() {
+  return this.transaction.getStore() ?? this.self; // the open transaction, or the plain client
+}
+```
+
 ## Consequences
 
 - Two modules can change together without sharing tables, as long as they share the database. Moving a module to its own database later means replacing this use with an outbox or a saga, and this ADR with another.
