@@ -74,7 +74,7 @@ Kept deliberately simple for this first iteration. Each one can be revisited. Wh
 
 - **Time.** Everything is stored in UTC. Shifts and user input are interpreted in the restaurant's time zone.
 - **[Slots](../../apps/api/src/modules/reservations/domain/policies/reservation-time.policy.ts)**. Start times must be aligned to the slot interval (13:00, 13:15...). Reservations in the past are rejected. No maximum reservation horizon yet.
-- **Shifts.** Weekly and recurring. A shift cannot cross midnight. No holidays or one-off closures yet.
+- **Shifts.** Weekly and recurring. A shift cannot cross midnight, and two shifts of the same weekday cannot overlap. Removing a shift does not touch the reservations already made: they keep their table. No holidays or one-off closures yet.
 - **Tables.** Tables are never combined: a party bigger than every table is rejected. No minimum party size per table. No cleanup buffer: a table freed at 14:30 can be booked at 14:30.
 - **Availability.** Answers for one specific date, time and party size: yes or no, and why not.
 - **Cancel.** Customers cancel only their own reservations, within the window. Staff, managers and service accounts can cancel any reservation at any time. Only an active reservation can be cancelled. Another customer's reservation is answered as "not found", the same as one that does not exist.

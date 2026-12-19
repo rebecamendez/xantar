@@ -22,7 +22,12 @@ const PATH_METADATA = 'path';
 const METHOD_METADATA = 'method';
 
 /** A valid value for a string the schema only describes with a pattern. Add the field when a tool has a new one. */
-const PATTERNED_STRINGS: Record<string, string> = { date: '2030-06-15', time: '21:00' };
+const PATTERNED_STRINGS: Record<string, string> = {
+  date: '2030-06-15',
+  time: '21:00',
+  opensAt: '13:00',
+  closesAt: '16:00',
+};
 
 interface JsonSchema {
   readonly type?: string;
