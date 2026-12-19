@@ -203,7 +203,6 @@ describe('ReservationsController over HTTP', () => {
     return api.get(`/restaurants/${restaurant}/availability?${new URLSearchParams(params).toString()}`, { token });
   }
 
-  // A Saturday no test above books, so every table is free.
   const freeSaturday = '2027-01-09';
   const saturdayDinnerForTwo = { partySize: '2', date: freeSaturday, time: SATURDAY_DINNER.time };
 

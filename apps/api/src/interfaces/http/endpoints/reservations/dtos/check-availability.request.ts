@@ -3,7 +3,7 @@ import * as z from 'zod';
 import { TABLE_ZONES } from '../../../../../modules/reservations/application/check-availability/check-availability.query.js';
 import { LOCAL_DATE_PATTERN, LOCAL_TIME_PATTERN } from '../../../../../shared/domain/local-date-time.js';
 
-// No `.meta({ id })`: Swagger lists the fields as query parameters only when the schema is inline, not a $ref.
+// No `.meta({ id })`: Swagger only lists an inline schema as query parameters.
 export const checkAvailabilityRequest = z.strictObject({
   partySize: z.coerce.number().int().min(1).meta({ example: 2 }),
   date: z
