@@ -22,7 +22,19 @@ If the PR changes how the web looks or behaves ([repo-web-ui.video-evidence](../
 1. Open the PR as a draft first: the description editor needs the PR to exist.
 2. Record it: `EVIDENCE=1` records the test run ([Evidence](../../../apps/web/docs/architecture-testing.md#evidence)), or record the screen by hand if no test shows the change.
 3. Check that the recording shows no token or personal data: the repo is public.
-4. `gh` cannot upload attachments. Upload the file through the description editor of the PR in the browser, take the link GitHub gives it, and put it in the Evidence.
+4. `gh` cannot upload attachments, so the browser does it, through the description editor of the PR. With the Chrome tools:
+   1. Open the PR, click "Edit description" and find the "Paste, drop, or click to add files" button. It is not a file input, and the real one only exists after a click.
+   2. With `javascript_tool`, patch `HTMLInputElement.prototype.click` so that a file input is kept in the page with the id `xan-file-input` instead of opening the picker. Then click the button and `find` that id: it gives a ref that `file_upload` accepts.
+   3. Upload the file, wait a few seconds, and read the link GitHub put in the editor's textarea (`https://github.com/user-attachments/assets/...`).
+   4. Press "Cancel": the link is already in your hands, and the description is saved from the draft in `.tmp/prs/`, not from the editor.
+5. Put the link in the Evidence on its own paragraph, with a blank line before and after, and the text before it ending in `Video:`. GitHub shows a link alone on its line as a video player; inside a sentence or a list line it is only a link.
+
+   ```markdown
+   1. 🤖 Used the page against the running API and web
+      ✅ What you saw, and what you could not check. Video:
+
+      https://github.com/user-attachments/assets/...
+   ```
 
 Uploading is publishing on a public PR: do it when the person asks, or in `auto`.
 
