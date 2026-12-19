@@ -13,7 +13,7 @@ Restaurants lose money on two things: empty tables nobody could book, and booked
 | **Manager**         | `manager`  | Its own restaurant | Everything staff does, plus managing shifts and tables.                           |
 | **Service account** | `agent`    | Every restaurant   | A machine client (MCP client, voice agent) acting on behalf of a customer.        |
 
-A person can be a manager in one restaurant and a customer in all the others.
+A person can be staff or manager in several restaurants, and a customer in all the others.
 
 ## Glossary
 
