@@ -20,10 +20,21 @@ flowchart LR
     screens -. "needs a new look" .-> doc
 ```
 
-- **A sketch moves through three states** in the design document: in design, approved, built.
+- **A sketch moves through three states** in the design document, written at the start of its title: `In design ·`, `Approved ·` and `Built ·`.
 - **The approved design goes to the code:** a missing component is added to Storybook with its story before a screen uses it.
-- **Once built, the sketch is frozen** and the code wins. Only the identity and the unbuilt screens are kept up to date.
+- **Once built, the sketch is frozen** and the code wins. Only the identity and the unbuilt screens are kept up to date. A later ticket that changes a built screen gets a new sketch next to it, `In design ·`, and the old one stays as it was built.
 - **Not every gap needs a sketch.** A small missing component goes straight into Storybook, as the next section shows.
+
+## The sync point
+
+The document lives outside the repo, so nothing but us notices when it and the web drift apart. Every ticket that changes how the web looks or behaves checks it twice, in [xan-build-web-ui](../../../.claude/skills/xan-build-web-ui/SKILL.md):
+
+| When                      | Check                                                                                                                                           | If it fails                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Before the first line     | The screen has a sketch marked `Approved ·`, with every state the ticket needs, and it already shows what the ticket changes                    | Stop. Sketch it, or bring it up to date, and get it approved before building      |
+| Before the PR, after code | The built screen matches the sketch at phone, tablet and desktop width, and each new piece is in Storybook. The sketch is then marked `Built ·` | Fix the code or the sketch, whichever is wrong, in the same PR, and say which one |
+
+A difference found while building is a decision, not a detail: if the code is the better answer, the sketch is updated to match it before it is marked `Built ·`, so the document never describes a screen that does not exist.
 
 Why Claude Design and not Figma: [Web ADR 0003: Design in Claude, without Figma](adrs/0003-design-in-claude-without-figma.md).
 
