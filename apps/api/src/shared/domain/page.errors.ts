@@ -1,7 +1,7 @@
-import { DomainError, type DomainErrorKind } from './domain-error.js';
+import { DomainError } from './domain-error.js';
 
 export class InvalidCursorError extends DomainError {
-  public readonly kind: DomainErrorKind = 'invalid_input';
+  public readonly kind = 'invalid_input';
   public readonly code = 'pagination.invalid_cursor';
 
   constructor() {
