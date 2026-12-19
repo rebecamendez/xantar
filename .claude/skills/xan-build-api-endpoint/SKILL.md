@@ -51,15 +51,15 @@ The controller method and the tool method, for the channels the use case has. Co
 
 ### 2.4 Application
 
-Replace the placeholder use case and its test with the real ones. The use case only orchestrates (load, policies, save, result): see [Application](../../../apps/api/docs/architecture-code.md#application-one-folder-per-use-case). One `it` per acceptance criterion, with the `acceptance` tag. Register the use case in the module's `providers` and `exports`, as [reservations.module.ts](../../../apps/api/src/modules/reservations/reservations.module.ts) does.
+Replace the placeholder use case and its test with the real ones, copying the Use case and Command + result rows (Query + result for a read). The use case only orchestrates (load, policies, save, result): see [Application](../../../apps/api/docs/architecture-code.md#application-one-folder-per-use-case). One `it` per acceptance criterion, with the `acceptance` tag. Register the use case in the module's `providers` and `exports`, as [reservations.module.ts](../../../apps/api/src/modules/reservations/reservations.module.ts) does.
 
 ### 2.5 Domain
 
-The entities, policies, ports and errors the use case needs, as in [Domain](../../../apps/api/docs/architecture-code.md#domain-the-business-rules). It is pure TypeScript: no Nest, no Prisma. Every refusal is a domain error with a stable `code`, and it goes in the use case's table of checks. Its message never reveals data the caller cannot already see. Each piece gets a unit test next to it.
+The entities, policies, ports and errors the use case needs, copying the rows of the golden sample that match (Aggregate, Value object, Policy, Domain errors, Repository port, Cross-module port), as in [Domain](../../../apps/api/docs/architecture-code.md#domain-the-business-rules). It is pure TypeScript: no Nest, no Prisma. Every refusal is a domain error with a stable `code`, and it goes in the use case's table of checks. Its message never reveals data the caller cannot already see. Each piece gets a unit test next to it.
 
 ### 2.6 Infrastructure
 
-The adapters for the new ports, as in [Infrastructure](../../../apps/api/docs/architecture-code.md#infrastructure-how-the-ports-are-met), with an integration test each, and bind them in the module. If the schema changes, follow [Changing the schema](../../../apps/api/docs/architecture-code.md#changing-the-schema) and [repo-api-persistence](../../rules/repo-api-persistence.md).
+The adapters for the new ports, copying the Repository, Adapter and Nest module rows, as in [Infrastructure](../../../apps/api/docs/architecture-code.md#infrastructure-how-the-ports-are-met), with an integration test each, and bind them in the module. If the schema changes, follow [Changing the schema](../../../apps/api/docs/architecture-code.md#changing-the-schema) and [repo-api-persistence](../../rules/repo-api-persistence.md).
 
 ### 2.7 Commits
 
