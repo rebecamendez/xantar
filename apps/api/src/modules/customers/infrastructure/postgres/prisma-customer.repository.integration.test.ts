@@ -72,4 +72,18 @@ describe('PrismaCustomerRepository', () => {
       });
     });
   });
+
+  describe('findByIds', () => {
+    describe('given stored customers', () => {
+      it('should find the ones asked for and leave out the rest', async () => {
+        const found = await repository.findByIds([CUSTOMER_ID, UNKNOWN_CUSTOMER_ID]);
+
+        expect(found.map((customer) => customer.id)).toStrictEqual([CUSTOMER_ID]);
+      });
+
+      it('should find nothing when asked for none', async () => {
+        expect(await repository.findByIds([])).toStrictEqual([]);
+      });
+    });
+  });
 });
