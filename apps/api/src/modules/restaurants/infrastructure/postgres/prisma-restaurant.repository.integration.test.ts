@@ -63,6 +63,42 @@ describe('PrismaRestaurantRepository', () => {
     });
   });
 
+  describe('addShift', () => {
+    describe('given a stored restaurant', () => {
+      it('should store the shift so findById returns it', async () => {
+        const shift = { id: '01900000-0000-7000-8000-000000001900', weekday: 1, opensAt: '13:00', closesAt: '16:00' };
+
+        await repository.addShift(RESTAURANT_ID, shift);
+
+        const restaurant = await repository.findById(RESTAURANT_ID);
+        expect(restaurant?.shifts).toContainEqual(shift);
+      });
+    });
+  });
+
+  describe('removeShift', () => {
+    describe('given a stored shift', () => {
+      it('should delete it and say so, then say it was not there', async () => {
+        const removed = await repository.removeShift(RESTAURANT_ID, SATURDAY_DINNER_SHIFT.id);
+        const removedAgain = await repository.removeShift(RESTAURANT_ID, SATURDAY_DINNER_SHIFT.id);
+
+        expect([removed, removedAgain]).toStrictEqual([true, false]);
+      });
+    });
+
+    describe('given a shift of another restaurant', () => {
+      it('should leave it alone and say it was not there', async () => {
+        const shift = { id: '01900000-0000-7000-8000-000000001901', weekday: 3, opensAt: '13:00', closesAt: '16:00' };
+        await repository.addShift(RESTAURANT_ID, shift);
+
+        const removed = await repository.removeShift(UNKNOWN_RESTAURANT_ID, shift.id);
+
+        expect(removed).toBe(false);
+        expect((await repository.findById(RESTAURANT_ID))?.shifts).toContainEqual(shift);
+      });
+    });
+  });
+
   describe('time zone integrity', () => {
     describe('given an invalid IANA time zone', () => {
       it('should reject the restaurant at the database', async () => {

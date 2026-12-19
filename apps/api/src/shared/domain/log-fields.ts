@@ -28,6 +28,8 @@ export interface LogFields {
   // Business ids
   readonly reservationId?: string;
   readonly tableId?: string;
+  readonly shiftId?: string;
+  readonly shiftWeekday?: number;
   readonly customerId?: string;
   readonly partySize?: number;
   readonly maxCapacity?: number;

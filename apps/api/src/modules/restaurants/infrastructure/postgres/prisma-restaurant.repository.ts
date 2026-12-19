@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { RestaurantRepository } from '#modules/restaurants/domain/ports/restaurant-repository.port.js';
-import type { Restaurant } from '#modules/restaurants/domain/restaurant.js';
+import type { Restaurant, Shift } from '#modules/restaurants/domain/restaurant.js';
 import { TimeZone } from '#modules/restaurants/domain/value-objects/time-zone.js';
 import type { Prisma } from '#shared/infrastructure/postgres/generated/client.js';
 import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
@@ -21,6 +21,15 @@ export class PrismaRestaurantRepository extends RestaurantRepository {
       include: RESTAURANT_INCLUDE,
     });
     return row ? this.toDomain(row) : null;
+  }
+
+  public async addShift(restaurantId: string, shift: Shift): Promise<void> {
+    await this.prisma.shift.create({ data: { ...shift, restaurantId } });
+  }
+
+  public async removeShift(restaurantId: string, shiftId: string): Promise<boolean> {
+    const { count } = await this.prisma.shift.deleteMany({ where: { id: shiftId, restaurantId } });
+    return count > 0;
   }
 
   private toDomain(row: RestaurantRow): Restaurant {

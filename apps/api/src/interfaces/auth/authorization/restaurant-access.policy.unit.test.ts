@@ -82,6 +82,39 @@ describe('RestaurantAccessPolicy', () => {
     });
   });
 
+  describe('manageRestaurant', () => {
+    describe('given a user with a role in the restaurant', () => {
+      it.each([
+        ['manager', true],
+        ['staff', false],
+        ['customer', false],
+      ] as const)('should answer for the %s role: %s', (role, allowed) => {
+        expect(policy.manageRestaurant(userWithRole(CASA_XANTAR.id, role), CASA_XANTAR.id)).toBe(allowed);
+      });
+    });
+
+    describe('given a manager of another restaurant', () => {
+      it('should deny them: they are a customer here', () => {
+        expect(policy.manageRestaurant(userWithRole(OTHER_RESTAURANT_ID, 'manager'), CASA_XANTAR.id)).toBe(false);
+      });
+    });
+
+    describe('given a service account or no caller', () => {
+      it('should deny them', () => {
+        const voiceAgent: Principal = {
+          kind: 'service_account',
+          serviceAccountId: VOICE_AGENT.id,
+          name: VOICE_AGENT.name,
+        };
+
+        expect([
+          policy.manageRestaurant(voiceAgent, CASA_XANTAR.id),
+          policy.manageRestaurant(null, CASA_XANTAR.id),
+        ]).toStrictEqual([false, false]);
+      });
+    });
+  });
+
   describe('listReservations', () => {
     describe('given a user with a role in the restaurant', () => {
       it.each([

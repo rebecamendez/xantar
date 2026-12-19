@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+import { MISSING_ID, OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
+import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
+import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
+import { CASA_XANTAR, CASA_XANTAR_SHIFT_TIMES, LUNCH_SHIFT } from '#test/fixtures/casa-xantar.js';
+import { userToken } from '#test/support/credentials.js';
+import { expectProblem, useTestApp } from '#test/support/e2e.js';
+
+const restaurantId = CASA_XANTAR.id;
+const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const managerToken = userToken({ sub: 'user-manager', memberships: [{ restaurantId, role: 'manager' }] });
+const staffToken = userToken({ sub: 'user-staff', memberships: [{ restaurantId, role: 'staff' }] });
+const otherRestaurantManagerToken = userToken({
+  sub: 'user-other-manager',
+  memberships: [{ restaurantId: OTHER_RESTAURANT_ID, role: 'manager' }],
+});
+
+// Casa Xantar opens Tuesday to Sunday, lunch and dinner. Monday is closed.
+const MONDAY = 1;
+const TUESDAY_LUNCH = CASA_XANTAR_SHIFT_TIMES[0];
+
+async function prepareScenario(prisma: PrismaService): Promise<void> {
+  await new PrismaRestaurantBuilder(prisma).save();
+  await Promise.all(CASA_XANTAR_SHIFT_TIMES.map((shift) => new PrismaShiftBuilder(prisma).save(shift)));
+}
+
+describe('RestaurantsController over HTTP', () => {
+  const api = useTestApp({ database: 'restaurants', prepare: prepareScenario });
+
+  function addShift(
+    body: Record<string, unknown>,
+    token = managerToken,
+    restaurant: string = restaurantId,
+  ): Promise<Response> {
+    return api.post(`/restaurants/${restaurant}/shifts`, body, { token });
+  }
+
+  function removeShift(shiftId: string, token = managerToken, restaurant: string = restaurantId): Promise<Response> {
+    return api.request('DELETE', `/restaurants/${restaurant}/shifts/${shiftId}`, { token });
+  }
+
+  const mondayLunch = { weekday: MONDAY, ...LUNCH_SHIFT };
+
+  describe('add-shift (POST /restaurants/:restaurantId/shifts)', () => {
+    describe('given Casa Xantar closed on Mondays', () => {
+      describe('when its manager adds a lunch shift on Monday', () => {
+        it('should add it (201 Created)', async () => {
+          const response = await addShift(mondayLunch);
+
+          expect(response.status).toBe(201);
+          const body = (await response.json()) as { id: string };
+          expect(body).toStrictEqual({ id: expect.stringMatching(UUID_V7) as unknown, ...mondayLunch });
+          expect(await api.prisma.shift.count({ where: { id: body.id, restaurantId } })).toBe(1);
+        });
+      });
+    });
+
+    describe('given a shift on Tuesday from 13:00 to 16:00', () => {
+      describe('when its manager adds one that overlaps it', () => {
+        it('should refuse it (409 Conflict, shift.overlaps)', async () => {
+          const response = await addShift({ weekday: 2, opensAt: '15:00', closesAt: '18:00' });
+
+          await expectProblem(response, 409, 'shift.overlaps');
+        });
+      });
+
+      describe('when its manager adds one that closes after midnight', () => {
+        it('should refuse it (422 Unprocessable Content, shift.invalid_hours)', async () => {
+          const response = await addShift({ weekday: MONDAY, opensAt: '22:00', closesAt: '01:00' });
+
+          await expectProblem(response, 422, 'shift.invalid_hours');
+        });
+      });
+    });
+
+    describe('given a restaurant that does not exist', () => {
+      describe('when its manager adds a shift', () => {
+        it('should answer not found (404 Not Found)', async () => {
+          const missingManager = userToken({
+            sub: 'user-missing-manager',
+            memberships: [{ restaurantId: MISSING_ID, role: 'manager' }],
+          });
+
+          const response = await addShift(mondayLunch, missingManager, MISSING_ID);
+
+          await expectProblem(response, 404, 'restaurant.not_found');
+        });
+      });
+    });
+
+    describe('when the input is invalid', () => {
+      it('should list what is wrong (400 Bad Request)', async () => {
+        const response = await addShift({ weekday: 8, opensAt: '1pm', closesAt: '16:00' });
+
+        expect(response.status).toBe(400);
+        expect(await response.json()).toMatchObject({
+          errors: expect.arrayContaining(['opensAt: must be HH:mm']) as unknown,
+        });
+      });
+    });
+
+    describe('given someone who is not a manager of the restaurant', () => {
+      describe('when they add a shift', () => {
+        it.each([
+          ['staff', staffToken],
+          ['a manager of another restaurant', otherRestaurantManagerToken],
+        ])('should refuse %s (403 Forbidden)', async (_who, token) => {
+          const response = await addShift(mondayLunch, token);
+
+          expect(response.status).toBe(403);
+        });
+
+        it('should refuse a caller with no token (401 Unauthorized)', async () => {
+          const response = await api.post(`/restaurants/${restaurantId}/shifts`, mondayLunch);
+
+          expect(response.status).toBe(401);
+        });
+      });
+    });
+  });
+
+  describe('remove-shift (DELETE /restaurants/:restaurantId/shifts/:shiftId)', () => {
+    describe('given the Tuesday lunch shift', () => {
+      describe('when its manager removes it', () => {
+        it('should remove it (200 OK)', async () => {
+          const response = await removeShift(TUESDAY_LUNCH.id);
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toStrictEqual({ id: TUESDAY_LUNCH.id });
+          expect(await api.prisma.shift.count({ where: { id: TUESDAY_LUNCH.id } })).toBe(0);
+        });
+
+        it('should say it does not exist when asked again (404 Not Found, shift.not_found)', async () => {
+          const response = await removeShift(TUESDAY_LUNCH.id);
+
+          await expectProblem(response, 404, 'shift.not_found');
+        });
+      });
+    });
+
+    describe('given a shift of Casa Xantar', () => {
+      const wednesdayLunch = CASA_XANTAR_SHIFT_TIMES[2];
+
+      describe('when a manager of another restaurant tries to remove it', () => {
+        it('should refuse them and keep the shift (403 Forbidden)', async () => {
+          const response = await removeShift(wednesdayLunch.id, otherRestaurantManagerToken);
+
+          expect(response.status).toBe(403);
+          expect(await api.prisma.shift.count({ where: { id: wednesdayLunch.id } })).toBe(1);
+        });
+      });
+
+      describe('when its staff try to remove it', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          const response = await removeShift(wednesdayLunch.id, staffToken);
+
+          expect(response.status).toBe(403);
+        });
+      });
+    });
+  });
+});

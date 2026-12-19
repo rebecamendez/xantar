@@ -6,12 +6,14 @@ import { McpModule } from '@nestjs/mcp';
 import { ApiExcludeController } from '@nestjs/swagger';
 
 import { ReservationsModule } from '#modules/reservations/reservations.module.js';
+import { RestaurantsModule } from '#modules/restaurants/restaurants.module.js';
 
 import { JwtUserProvider } from '../auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '../auth/authentication/providers/service-account-key.provider.js';
 import { ToolCallEventInterceptor } from './logging/tool-call-event.interceptor.js';
 import { ToolCallNameGuard } from './logging/tool-call-name.guard.js';
 import { ReservationsTool } from './tools/reservations/reservations.tool.js';
+import { RestaurantsTool } from './tools/restaurants/restaurants.tool.js';
 
 @Module({
   imports: [
@@ -30,11 +32,13 @@ import { ReservationsTool } from './tools/reservations/reservations.tool.js';
       ],
     }),
     ReservationsModule,
+    RestaurantsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ToolCallNameGuard },
     { provide: APP_INTERCEPTOR, useClass: ToolCallEventInterceptor },
     ReservationsTool,
+    RestaurantsTool,
   ],
 })
 export class McpInterfaceModule {}

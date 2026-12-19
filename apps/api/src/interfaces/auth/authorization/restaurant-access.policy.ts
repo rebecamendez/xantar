@@ -7,6 +7,7 @@ const MAY_CANCEL: readonly Role[] = ['customer', 'staff', 'manager', 'agent'];
 const MAY_MODIFY: readonly Role[] = ['customer', 'staff', 'manager'];
 const MAY_MARK_NO_SHOW: readonly Role[] = ['staff', 'manager'];
 const MAY_LIST_RESERVATIONS: readonly Role[] = ['staff', 'manager'];
+const MAY_MANAGE_RESTAURANT: readonly Role[] = ['manager'];
 
 @Policy()
 export class RestaurantAccessPolicy {
@@ -33,5 +34,10 @@ export class RestaurantAccessPolicy {
   public markNoShow(principal: Principal | null, restaurantId: string): boolean {
     if (!principal) return false;
     return MAY_MARK_NO_SHOW.includes(roleIn(principal, restaurantId));
+  }
+
+  public manageRestaurant(principal: Principal | null, restaurantId: string): boolean {
+    if (!principal) return false;
+    return MAY_MANAGE_RESTAURANT.includes(roleIn(principal, restaurantId));
   }
 }
