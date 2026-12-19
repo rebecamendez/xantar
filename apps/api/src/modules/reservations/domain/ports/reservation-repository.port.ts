@@ -8,6 +8,13 @@ export abstract class ReservationRepository {
   /** Locks the row until the transaction ends, so a second caller waits. */
   public abstract findByIdForUpdate(restaurantId: string, reservationId: string): Promise<Reservation | null>;
 
+  /** Reservations of the restaurant that start in [from, to), in any status, the earliest first. */
+  public abstract findStartingBetween(
+    restaurantId: string,
+    from: Temporal.Instant,
+    to: Temporal.Instant,
+  ): Promise<Reservation[]>;
+
   /** Every reservation of the customer, in any restaurant and status, the earliest first. */
   public abstract findByCustomer(customerId: string): Promise<Reservation[]>;
 

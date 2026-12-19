@@ -113,6 +113,30 @@ describe('PrismaReservationRepository', () => {
     });
   });
 
+  describe('findStartingBetween', () => {
+    describe('given reservations of several days and restaurants', () => {
+      it('should find those that start in the window, the earliest first, whatever their status', async () => {
+        const found = await repository.findStartingBetween(
+          CASA_XANTAR.id,
+          Temporal.Instant.from('2026-12-15T00:00:00Z'),
+          Temporal.Instant.from('2026-12-16T00:00:00Z'),
+        );
+
+        expect(found.map((reservation) => reservation.status)).toStrictEqual(['cancelled', 'no_show']);
+      });
+
+      it('should leave out the end of the window and other restaurants', async () => {
+        const found = await repository.findStartingBetween(
+          CASA_XANTAR.id,
+          Temporal.Instant.from('2026-12-16T00:00:00Z'),
+          Temporal.Instant.from('2026-12-17T00:00:00Z'),
+        );
+
+        expect(found).toStrictEqual([]);
+      });
+    });
+  });
+
   describe('findByCustomer', () => {
     describe('given a customer with reservations in several restaurants and statuses', () => {
       it('should find all of them, the earliest first', async () => {

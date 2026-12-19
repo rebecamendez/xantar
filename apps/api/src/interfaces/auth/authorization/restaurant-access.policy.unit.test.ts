@@ -81,4 +81,32 @@ describe('RestaurantAccessPolicy', () => {
       });
     });
   });
+
+  describe('listReservations', () => {
+    describe('given a user with a role in the restaurant', () => {
+      it.each([
+        ['staff', true],
+        ['manager', true],
+        ['customer', false],
+      ] as const)('should answer for the %s role: %s', (role, allowed) => {
+        expect(policy.listReservations(userWithRole(CASA_XANTAR.id, role), CASA_XANTAR.id)).toBe(allowed);
+      });
+    });
+
+    describe('given a staff member of another restaurant, a service account or no caller', () => {
+      it('should deny them', () => {
+        const voiceAgent: Principal = {
+          kind: 'service_account',
+          serviceAccountId: VOICE_AGENT.id,
+          name: VOICE_AGENT.name,
+        };
+
+        expect([
+          policy.listReservations(userWithRole(OTHER_RESTAURANT_ID, 'staff'), CASA_XANTAR.id),
+          policy.listReservations(voiceAgent, CASA_XANTAR.id),
+          policy.listReservations(null, CASA_XANTAR.id),
+        ]).toStrictEqual([false, false, false]);
+      });
+    });
+  });
 });

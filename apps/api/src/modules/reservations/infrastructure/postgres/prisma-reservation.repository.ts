@@ -34,6 +34,18 @@ export class PrismaReservationRepository extends ReservationRepository {
     return row ? this.toDomain(row) : null;
   }
 
+  public async findStartingBetween(
+    restaurantId: string,
+    from: Temporal.Instant,
+    to: Temporal.Instant,
+  ): Promise<Reservation[]> {
+    const rows = await this.prisma.reservation.findMany({
+      where: { restaurantId, startsAt: { gte: toDate(from), lt: toDate(to) } },
+      orderBy: { startsAt: 'asc' },
+    });
+    return rows.map((row) => this.toDomain(row));
+  }
+
   public async findByCustomer(customerId: string): Promise<Reservation[]> {
     const rows = await this.prisma.reservation.findMany({ where: { customerId }, orderBy: { startsAt: 'asc' } });
     return rows.map((row) => this.toDomain(row));

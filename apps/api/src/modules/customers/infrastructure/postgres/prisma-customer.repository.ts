@@ -16,6 +16,11 @@ export class PrismaCustomerRepository extends CustomerRepository {
     return row ? this.toDomain(row) : null;
   }
 
+  public async findByIds(customerIds: readonly string[]): Promise<Customer[]> {
+    const rows = await this.prisma.customer.findMany({ where: { id: { in: [...customerIds] } } });
+    return rows.map((row) => this.toDomain(row));
+  }
+
   public async incrementNoShowCount(customerId: string): Promise<number | null> {
     const rows = await this.prisma.client.$queryRaw<{ no_show_count: number }[]>`
       UPDATE customers SET no_show_count = no_show_count + 1, updated_at = now()
