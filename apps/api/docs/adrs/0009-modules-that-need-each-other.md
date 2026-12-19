@@ -13,12 +13,12 @@ If `restaurants` imported `ReservationsModule` while `reservations` imports `Res
 
 ```mermaid
 flowchart TB
-  subgraph Before["Before: both import each other (a circle)"]
+  subgraph Before["Without this ADR: both import each other (a circle)"]
     direction TB
     R1[reservations] -->|imports| S1[restaurants]
     S1 -->|imports| R1
   end
-  subgraph Now["Now: only reservations imports"]
+  subgraph Now["With this ADR: only reservations imports"]
     direction TB
     R2[reservations] -->|imports| S2[restaurants]
     S2 -.->|"no import: finds the use case when it runs"| R2
