@@ -4,7 +4,19 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#test/*": "./test/*"
+    "#test/*": "./test/*",
+    "#shared/*": {
+      "xantar:source": "./src/shared/*",
+      "default": "./dist/shared/*"
+    },
+    "#modules/*": {
+      "xantar:source": "./src/modules/*",
+      "default": "./dist/modules/*"
+    },
+    "#interfaces/*": {
+      "xantar:source": "./src/interfaces/*",
+      "default": "./dist/interfaces/*"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

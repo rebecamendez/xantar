@@ -6,7 +6,8 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "outDir": "dist",
-    "rootDir": "."
+    "rootDir": ".",
+    "customConditions": ["xantar:source"]
   },
   "include": ["src", "test", "scripts", "infrastructure", "vitest.config.ts"]
 }

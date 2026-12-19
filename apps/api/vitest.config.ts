@@ -24,6 +24,7 @@ class CoverageLink implements Reporter {
 
 export default defineConfig({
   plugins: [swc.vite()],
+  ssr: { resolve: { conditions: ['xantar:source'] } },
   test: {
     // One line per file; --reporter=tree expands every scenario.
     reporters: [['default', { summary: false }], new CoverageLink()],
