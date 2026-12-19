@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomBytes, randomUUID } from 'node:crypto';
 
-import type { LogFields } from '../../domain/log-fields.js';
+import type { LogFields } from '#shared/domain/log-fields.js';
 
 export interface RequestContext {
   readonly requestId: string;

@@ -3,12 +3,12 @@ import { Reflector } from '@nestjs/core';
 import { McpExecutionContext } from '@nestjs/mcp';
 import { Observable, tap } from 'rxjs';
 
-import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
+import { actorFieldsOf } from '#interfaces/auth/authentication/principal.js';
+import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
 import {
   wideEventRequestFieldsOf,
   wideEventResponseFieldsOf,
-} from '../../../shared/infrastructure/logging/wide-event-fields.decorator.js';
-import { actorFieldsOf } from '../../auth/authentication/principal.js';
+} from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 @Injectable()
 export class ToolCallEventInterceptor implements NestInterceptor {

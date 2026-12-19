@@ -1,7 +1,7 @@
 import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
 import { DECORATORS } from '@nestjs/swagger';
 
-import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
+import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
 
 /** A guard, not an interceptor, so a request refused before the handler is named too. */
 @Injectable()

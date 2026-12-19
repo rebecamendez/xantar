@@ -1,7 +1,7 @@
 import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
 import { McpExecutionContext, McpRegistry } from '@nestjs/mcp';
 
-import { TypedLogger } from '../../../shared/infrastructure/logging/typed-logger.js';
+import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
 
 /** A guard, not an interceptor, so a call refused before the tool runs is named too. */
 @Injectable()

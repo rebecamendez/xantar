@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared/domain/domain-error.js';
+import { DomainError } from '#shared/domain/domain-error.js';
 
 // `code` is part of the public contract: never rename one.
 

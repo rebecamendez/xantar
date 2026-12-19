@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
 import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
@@ -7,7 +8,6 @@ import { PrismaTableBuilder } from '#test/builders/prisma/table.builder.js';
 import { CASA_XANTAR, exampleTable, SATURDAY_DINNER_SHIFT } from '#test/fixtures/casa-xantar.js';
 import { startDatabaseContainer, type TestDatabase } from '#test/support/testcontainers.setup.js';
 
-import type { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
 import { PrismaRestaurantRepository } from './prisma-restaurant.repository.js';
 
 let database: TestDatabase | undefined;

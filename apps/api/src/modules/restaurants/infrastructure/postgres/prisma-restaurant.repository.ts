@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Prisma } from '../../../../shared/infrastructure/postgres/generated/client.js';
-import { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
-import { RestaurantRepository } from '../../domain/ports/restaurant-repository.port.js';
-import type { Restaurant } from '../../domain/restaurant.js';
-import { TimeZone } from '../../domain/value-objects/time-zone.js';
+import { RestaurantRepository } from '#modules/restaurants/domain/ports/restaurant-repository.port.js';
+import type { Restaurant } from '#modules/restaurants/domain/restaurant.js';
+import { TimeZone } from '#modules/restaurants/domain/value-objects/time-zone.js';
+import type { Prisma } from '#shared/infrastructure/postgres/generated/client.js';
+import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 
 const RESTAURANT_INCLUDE = { shifts: true, tables: true } satisfies Prisma.RestaurantInclude;
 type RestaurantRow = Prisma.RestaurantGetPayload<{ include: typeof RESTAURANT_INCLUDE }>;

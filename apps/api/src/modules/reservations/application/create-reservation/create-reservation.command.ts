@@ -1,10 +1,10 @@
-import type { Actor } from '../../../../shared/domain/actor.js';
-import type { TableZone } from '../../domain/bookable-restaurant.js';
-import type { ReservationStatus } from '../../domain/reservation.js';
+import type { TableZone } from '#modules/reservations/domain/bookable-restaurant.js';
+import type { ReservationStatus } from '#modules/reservations/domain/reservation.js';
+import type { Actor } from '#shared/domain/actor.js';
 
 export type { Actor, ReservationStatus, TableZone };
-export { TABLE_ZONES } from '../../domain/bookable-restaurant.js';
-export { RESERVATION_STATUSES } from '../../domain/reservation.js';
+export { TABLE_ZONES } from '#modules/reservations/domain/bookable-restaurant.js';
+export { RESERVATION_STATUSES } from '#modules/reservations/domain/reservation.js';
 
 export interface CreateReservationCommand {
   readonly actor: Actor;

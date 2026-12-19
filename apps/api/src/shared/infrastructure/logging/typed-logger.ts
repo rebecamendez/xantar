@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type DestinationStream, type Logger as PinoLogger, pino } from 'pino';
 
-import { AppConfig } from '../../config/app-config.js';
-import { DebugLogger } from '../../domain/debug-logger.js';
-import type { LogFields, LogOutcome } from '../../domain/log-fields.js';
+import { AppConfig } from '#shared/config/app-config.js';
+import { DebugLogger } from '#shared/domain/debug-logger.js';
+import type { LogFields, LogOutcome } from '#shared/domain/log-fields.js';
+
 import { LOG_DESTINATION } from './log-destination.js';
 import {
   bindToCall,

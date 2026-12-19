@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock, mockReset } from 'vitest-mock-extended';
 
+import type { RestaurantRepository } from '#modules/restaurants/domain/ports/restaurant-repository.port.js';
+import type { Restaurant } from '#modules/restaurants/domain/restaurant.js';
+import { TimeZone } from '#modules/restaurants/domain/value-objects/time-zone.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { CASA_XANTAR, exampleTable, SATURDAY_DINNER_SHIFT } from '#test/fixtures/casa-xantar.js';
 
-import type { RestaurantRepository } from '../../domain/ports/restaurant-repository.port.js';
-import type { Restaurant } from '../../domain/restaurant.js';
-import { TimeZone } from '../../domain/value-objects/time-zone.js';
 import { GetRestaurantUseCase } from './get-restaurant.use-case.js';
 
 const casaXantar: Restaurant = {

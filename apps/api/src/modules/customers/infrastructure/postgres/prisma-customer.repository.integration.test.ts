@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { ANA } from '#test/fixtures/casa-xantar.js';
 import { startDatabaseContainer, type TestDatabase } from '#test/support/testcontainers.setup.js';
 
-import type { PrismaService } from '../../../../shared/infrastructure/postgres/prisma.service.js';
 import { PrismaCustomerRepository } from './prisma-customer.repository.js';
 
 let database: TestDatabase | undefined;

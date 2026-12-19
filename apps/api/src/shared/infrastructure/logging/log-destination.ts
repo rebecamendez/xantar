@@ -1,6 +1,6 @@
 import { type DestinationStream, pino } from 'pino';
 
-import type { AppConfig } from '../../config/app-config.js';
+import type { AppConfig } from '#shared/config/app-config.js';
 
 export const LOG_DESTINATION = Symbol('LOG_DESTINATION');
 

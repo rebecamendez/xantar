@@ -128,7 +128,7 @@ module.exports = {
     tsConfig: { fileName: 'tsconfig.json' },
     enhancedResolveOptions: {
       exportsFields: ['exports'],
-      conditionNames: ['import', 'require', 'node', 'default', 'types'],
+      conditionNames: ['xantar:source', 'import', 'require', 'node', 'default', 'types'],
     },
   },
 };

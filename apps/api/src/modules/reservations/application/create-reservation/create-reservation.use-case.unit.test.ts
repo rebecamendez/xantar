@@ -1,16 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock, mockReset } from 'vitest-mock-extended';
 
-import { MISSING_ID } from '#test/builders/prisma/ids.js';
-import { bookableRestaurant } from '#test/fixtures/bookable-restaurant.fixture.js';
-import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER, VOICE_AGENT, XOAN } from '#test/fixtures/casa-xantar.js';
-
-import type { Clock } from '../../../../shared/domain/clock.js';
-import type { DebugLogger } from '../../../../shared/domain/debug-logger.js';
-import type { IdGenerator } from '../../../../shared/domain/id-generator.js';
-import type { NoShowHistoryPort } from '../../domain/ports/no-show-history.port.js';
-import type { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
-import type { RestaurantCatalogPort } from '../../domain/ports/restaurant-catalog.port.js';
+import type { NoShowHistoryPort } from '#modules/reservations/domain/ports/no-show-history.port.js';
+import type { ReservationRepository } from '#modules/reservations/domain/ports/reservation-repository.port.js';
+import type { RestaurantCatalogPort } from '#modules/reservations/domain/ports/restaurant-catalog.port.js';
 import {
   CustomerBlockedError,
   CustomerNotFoundError,
@@ -22,10 +15,17 @@ import {
   PartyTooLargeError,
   ReservationInThePastError,
   RestaurantNotFoundError,
-} from '../../domain/reservation.errors.js';
-import { Reservation } from '../../domain/reservation.js';
-import { PartySize } from '../../domain/value-objects/party-size.js';
-import { TimeSlot } from '../../domain/value-objects/time-slot.js';
+} from '#modules/reservations/domain/reservation.errors.js';
+import { Reservation } from '#modules/reservations/domain/reservation.js';
+import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
+import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
+import type { Clock } from '#shared/domain/clock.js';
+import type { DebugLogger } from '#shared/domain/debug-logger.js';
+import type { IdGenerator } from '#shared/domain/id-generator.js';
+import { MISSING_ID } from '#test/builders/prisma/ids.js';
+import { bookableRestaurant } from '#test/fixtures/bookable-restaurant.fixture.js';
+import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER, VOICE_AGENT, XOAN } from '#test/fixtures/casa-xantar.js';
+
 import type { CreateReservationCommand, CreateReservationResult } from './create-reservation.command.js';
 import { CreateReservationUseCase } from './create-reservation.use-case.js';
 

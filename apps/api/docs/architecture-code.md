@@ -46,6 +46,8 @@ A use case takes `@Injectable` from Nest only so Nest can inject its ports. It i
 
 dependency-cruiser enforces these arrows in `pnpm lint`; the full rules are in [repo-api-architecture.md](../../../.claude/rules/repo-api-architecture.md).
 
+Code reaches anything farther than its parent folder through an alias (`#shared/*`, `#modules/*`, `#interfaces/*`, and `#app.module.js` for the root module): `package.json` maps each to `src` for the tools and to `dist` for Node. The custom condition `xantar:source` makes `tsc`, vitest and dependency-cruiser read `src`: a new tool that resolves imports needs it too, or it silently reads `dist`.
+
 ```
 apps/api/src/
 ├── interfaces/

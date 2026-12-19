@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 
-import { AppConfig } from '../../../shared/config/app-config.js';
+import { AppConfig } from '#shared/config/app-config.js';
 
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const { port } = app.get(AppConfig);

@@ -11,7 +11,7 @@ process.env['DATABASE_URL'] ??= 'postgresql://openapi:openapi@localhost:5432/ope
 process.env['JWT_SECRET'] ??= 'openapi-export-placeholder-secret-not-used';
 
 const { AppModule } = await import('./app.module.js');
-const { createOpenApiDocument } = await import('./interfaces/http/openapi/openapi.js');
+const { createOpenApiDocument } = await import('#interfaces/http/openapi/openapi.js');
 
 const app = await NestFactory.create(AppModule, { logger: false });
 const document = createOpenApiDocument(app);

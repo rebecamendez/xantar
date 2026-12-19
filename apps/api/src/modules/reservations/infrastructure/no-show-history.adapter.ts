@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { GetCustomerUseCase } from '../../customers/application/get-customer/get-customer.use-case.js';
+import { GetCustomerUseCase } from '#modules/customers/application/get-customer/get-customer.use-case.js';
+
 import { NoShowHistoryPort } from '../domain/ports/no-show-history.port.js';
 
 @Injectable()

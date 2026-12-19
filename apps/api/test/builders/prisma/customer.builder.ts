@@ -1,7 +1,7 @@
+import type { Customer as CustomerRow, Prisma } from '#shared/infrastructure/postgres/generated/client.js';
+import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { ANA } from '#test/fixtures/casa-xantar.js';
 
-import type { Customer as CustomerRow, Prisma } from '../../../src/shared/infrastructure/postgres/generated/client.js';
-import type { PrismaService } from '../../../src/shared/infrastructure/postgres/prisma.service.js';
 import type { PrismaBuilder } from './builder.js';
 
 export class PrismaCustomerBuilder implements PrismaBuilder<Prisma.CustomerUncheckedCreateInput, CustomerRow> {

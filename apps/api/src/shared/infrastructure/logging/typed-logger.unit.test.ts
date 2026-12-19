@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { AppConfig } from '#shared/config/app-config.js';
 import { TestLogs } from '#test/support/logs.js';
 
-import { AppConfig } from '../../config/app-config.js';
 import { newRequestContext, requestContext } from './request-context.js';
 import { TypedLogger } from './typed-logger.js';
 

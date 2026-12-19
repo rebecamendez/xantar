@@ -4,8 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 
 import { createTestPrisma } from './database.js';
-
-export const DATABASE_IMAGE = 'postgres:18';
+import { DATABASE_IMAGE } from './database-image.js';
 
 export interface TestDatabase {
   readonly databaseUrl: string;

@@ -1,4 +1,5 @@
-import { fromLocal } from '../../../shared/domain/local-date-time.js';
+import { fromLocal } from '#shared/domain/local-date-time.js';
+
 import { InvalidReservationTimeError } from './reservation.errors.js';
 
 // The reservations module's view of a restaurant. The restaurants module owns the data.
