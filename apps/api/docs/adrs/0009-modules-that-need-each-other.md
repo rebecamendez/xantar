@@ -55,16 +55,16 @@ export class TableUsageModule {}
 
 ## Consequences
 
-- A missing wiring stops the app at startup with Nest's usual "can't resolve `TableUsagePort`" error, not when a manager removes a table. The end-to-end tests boot the whole app, so they would fail.
-- The module is global, so any module could inject `TableUsagePort`. Only `RestaurantsModule` should.
-- A third module that needs the same two-way link follows the same shape. If it happens often, a shared event or a separate module would be the next step, with its own ADR.
-- Checking the table and removing it are two steps. A reservation booked in between could land on a table that is just gone. Managers change tables rarely, so this is accepted.
+- **A missing wiring fails at startup:** Nest's usual "can't resolve `TableUsagePort`" error, not when a manager removes a table. The end-to-end tests boot the whole app, so they would fail.
+- **Global on purpose:** any module could inject `TableUsagePort`. Only `RestaurantsModule` should.
+- **A third module with the same need follows the same shape.** If it happens often, a shared event or a separate module would be the next step, with its own ADR.
+- **Two steps, not atomic:** checking the table and removing it. A reservation booked in between could land on a table that is just gone. Managers change tables rarely, so this is accepted.
 
 ## Alternatives
 
-- `forwardRef` between the two modules: works in Nest, but the import cycle stays and `no-circular` fails.
-- Put the table use cases in `reservations`: no cycle, but tables belong to the restaurant, and `reservations` would own what it should only read.
-- Let `restaurants` read the reservations table: breaks the module boundary that dependency-cruiser enforces.
-- A database foreign key from reservations to tables: it would also stop the removal, but it blocks tables with past reservations too, hides the rule in the schema and gives a raw constraint error instead of a clear `code`.
-- A coordinator above both modules: no cycle and no hidden wiring, but it needs a new layer, with new rules, docs and scaffolding, for one question between two modules.
-- Events: they fit "react to something that happened", not a question that needs an answer now. `restaurants` would keep its own copy of which tables are in use, which can lag behind.
+- **`forwardRef` between the two modules:** works in Nest, but the import cycle stays and `no-circular` fails.
+- **Put the table use cases in `reservations`:** no cycle, but tables belong to the restaurant, and `reservations` would own what it should only read.
+- **Let `restaurants` read the reservations table:** breaks the module boundary that dependency-cruiser enforces.
+- **A database foreign key from reservations to tables:** it would also stop the removal, but it blocks tables with past reservations too, hides the rule in the schema and gives a raw constraint error instead of a clear `code`.
+- **A coordinator above both modules:** no cycle and no hidden wiring, but it needs a new layer, with new rules, docs and scaffolding, for one question between two modules.
+- **Events:** they fit "react to something that happened", not a question that needs an answer now. `restaurants` would keep its own copy of which tables are in use, which can lag behind.
