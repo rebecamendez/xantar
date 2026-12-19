@@ -34,8 +34,7 @@ export abstract class TableUsagePort {
   public abstract findUpcomingUsage(restaurantId: string, tableId: string): Promise<TableUsage>;
 }
 
-// restaurants/infrastructure: the adapter finds the use case when it needs it.
-// on startup
+// restaurants/infrastructure: the adapter finds the use case when the app starts.
 this.getTableUsage = this.moduleRef.get(GetTableUsageUseCase, { strict: false });
 ```
 
