@@ -18,6 +18,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It ta
    - An architecture decision no ADR covers, such as a key new dependency or a boundary between modules ([repo-docs.adr-for-architecture](../../rules/repo-docs.md#what-goes-where)). If the user agrees, write the ADR yourself, in [docs/adrs](../../../docs/adrs/index.md) or [apps/api/docs/adrs](../../../apps/api/docs/adrs/index.md), and link it in the PR's warning.
    - Anything new that NestJS or a library the repo already uses provides. Use the standard feature, as the golden sample does, and no custom mapping, hardcoded value or workaround. If you think the standard one does not fit, say why and ask first.
    - Which channels a use case has, when the ticket does not say. Not every use case is an endpoint or a tool, and a tool puts the operation within reach of any model with a token.
+   - For a list, whether it is paginated or bounded, and why ([repo-api-architecture.paginate-or-bound](../../rules/repo-api-architecture.md)). A paginated one follows [repo-api-architecture.cursor-pagination](../../rules/repo-api-architecture.md).
    - Who may call it, when no method of the access policy fits, and opening a route or tool to anonymous callers.
    - What a refusal reveals: whether a caller who is refused learns that the thing exists (a 403 does, a 404 does not).
    - Anything the ticket's criteria do not decide and you would have to guess.
