@@ -268,19 +268,16 @@ Both guards deny by default: a forgotten `@Can` closes an endpoint instead of op
 A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
 
 ```ts
-// On the class: who may authenticate. Every controller and tool declares it.
-@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
+@Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] }) // who may log in here; every class declares it
 @Controller('restaurants/:restaurantId/reservations')
 export class ReservationsController {
-  // On a method it merges over the class, field by field.
-  // For machines only: @Authenticate({ providers: [ServiceAccountKeyProvider] })
+  // @Authenticate on a method: merges over the class; machines only: { providers: [ServiceAccountKeyProvider] }
   public async create(
-    @CurrentUser() principal: Principal, // who called; it protects nothing
+    @CurrentUser() principal: Principal, // who called; protects nothing
   ) {}
 }
 
-// No credentials at all, only for operational routes
-@Public()
+@Public() // no credentials: operational routes only
 @Controller('health')
 export class HealthController {}
 ```
@@ -321,18 +318,14 @@ Two steps, and either can answer 403:
 @Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
 @Controller('restaurants/:restaurantId/reservations')
 export class ReservationsController {
-  // The role check runs before the handler: a policy, an ability and the restaurant id.
-  // Several @Can add up and all must pass. A handler with no @Can is denied.
   @Post()
-  @Can(RestaurantAccessPolicy, 'book', restaurantIdParam)
+  @Can(RestaurantAccessPolicy, 'book', restaurantIdParam) // role check before the handler; several add up; none means denied
   public async create(/* ... */) {}
 }
 
-// Any identified caller, with no role check: the /mcp transport, whose tools declare their own @Can
-Can.Anyone();
+Can.Anyone(); // any identified caller, no role check: the /mcp transport, whose tools declare their own @Can
 
-// The class that holds the abilities
-@Policy()
+@Policy() // the class that holds the abilities
 export class RestaurantAccessPolicy {
   public book(principal: Principal | null, restaurantId: string): boolean {
     /* ... */
