@@ -40,7 +40,6 @@ export class CheckAvailabilityUseCase {
 
     const start = toRestaurantTime(restaurant, query.date, query.time);
 
-    // The same checks as creating a reservation: a refusal that means "no table then" is an answer, not an error.
     try {
       assertBookableTime(start, this.clock.now(), restaurant.slotIntervalMinutes);
       assertWithinOpenShift(start, restaurant.shifts);
