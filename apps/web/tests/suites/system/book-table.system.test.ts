@@ -26,12 +26,10 @@ test.describe('Book a table page against the real API', () => {
   });
 
   test.describe('given a token the API rejects', () => {
-    test.describe('when the customer books', () => {
+    test.describe('when the customer picks a date', () => {
       test('should ask them to sign in again', async ({ appPage, bookTablePage }) => {
         await appPage.sendRejectedToken();
         await bookTablePage.pickDate(RUN_DAY);
-
-        await bookTablePage.book();
 
         await expect(bookTablePage.alert).toHaveText('Your session is not valid. Please sign in again.');
       });
