@@ -241,6 +241,72 @@ components:
         - id
         - status
       type: object
+    ModifyReservationRequest:
+      additionalProperties: false
+      properties:
+        partySize:
+          example: 4
+          maximum: 9007199254740991
+          minimum: 1
+          type: integer
+        time:
+          description: Local time, in the restaurant's time zone. The date stays.
+          example: "21:30"
+          pattern: ^\d{2}:\d{2}$
+          type: string
+      required:
+        - partySize
+        - time
+      type: object
+    ModifyReservationResponse:
+      additionalProperties: false
+      properties:
+        date:
+          description: Local date, in the restaurant's time zone.
+          example: "2030-06-15"
+          format: date
+          type: string
+        endsAt:
+          description: UTC.
+          example: "2030-06-15T20:30:00Z"
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        startsAt:
+          description: UTC.
+          example: "2030-06-15T19:00:00Z"
+          format: date-time
+          type: string
+        status:
+          enum:
+            - pending
+            - confirmed
+            - cancelled
+            - no_show
+          type: string
+        tableCode:
+          example: T3
+          type: string
+        time:
+          description: Local time, in the restaurant's time zone.
+          example: "21:00"
+          type: string
+        timeZone:
+          description: The restaurant's IANA time zone.
+          example: Europe/Madrid
+          type: string
+      required:
+        - id
+        - tableCode
+        - status
+        - date
+        - time
+        - timeZone
+        - startsAt
+        - endsAt
+      type: object
     MyReservation:
       additionalProperties: false
       properties:
@@ -645,6 +711,80 @@ paths:
       security:
         - bearer: []
       summary: Book a table
+      tags:
+        - reservations
+  /restaurants/{restaurantId}/reservations/{reservationId}:
+    patch:
+      operationId: modifyReservation
+      parameters:
+        - in: path
+          name: restaurantId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000001
+            format: uuid
+            type: string
+        - in: path
+          name: reservationId
+          required: true
+          schema:
+            example: 01900000-0000-7000-8000-000000000a01
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModifyReservationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModifyReservationResponse"
+          description: The reservation is changed.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Invalid input: `errors` lists what is wrong."
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Not signed in, or the credentials are not valid here: `code` is
+            `auth.unauthenticated`."
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Signed in, but not allowed: `code` is `auth.forbidden` when the
+            role does not allow it, or a business code."
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Something referenced does not exist.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: Conflicts with the current state, e.g. no table is free.
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailsResponse"
+          description: "Breaks a business rule: `code` says which one."
+      security:
+        - bearer: []
+      summary: Modify a reservation
       tags:
         - reservations
   /restaurants/{restaurantId}/reservations/{reservationId}/cancel:

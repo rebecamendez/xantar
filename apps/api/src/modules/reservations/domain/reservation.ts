@@ -58,6 +58,20 @@ export class Reservation {
     });
   }
 
+  public modify(change: {
+    readonly partySize: PartySize;
+    readonly slot: TimeSlot;
+    readonly tableId: string;
+  }): Reservation {
+    return new Reservation({
+      id: this.id,
+      restaurantId: this.restaurantId,
+      customerId: this.customerId,
+      status: this.status,
+      ...change,
+    });
+  }
+
   public markNoShow(): Reservation {
     return new Reservation({
       id: this.id,

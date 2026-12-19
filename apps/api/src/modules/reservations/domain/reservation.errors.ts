@@ -156,3 +156,21 @@ export class ReservationNotStartedError extends DomainError {
     super('A reservation can be marked as a no-show only once it has started.');
   }
 }
+
+export class ReservationNotModifiableError extends DomainError {
+  public readonly kind = 'conflict';
+  public readonly code = 'reservation.not_modifiable';
+
+  constructor() {
+    super('Only an active reservation can be modified.');
+  }
+}
+
+export class TooLateToModifyError extends DomainError {
+  public readonly kind = 'rule_violation';
+  public readonly code = 'reservation.too_late_to_modify';
+
+  constructor(minimumNoticeHours: number) {
+    super(`Customers can modify a reservation up to ${String(minimumNoticeHours)} hours before it starts.`);
+  }
+}

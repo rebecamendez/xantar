@@ -16,6 +16,8 @@ import { type CreateReservationCommand } from '#modules/reservations/application
 import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
 import type { MarkNoShowCommand } from '#modules/reservations/application/mark-no-show/mark-no-show.command.js';
 import { MarkNoShowUseCase } from '#modules/reservations/application/mark-no-show/mark-no-show.use-case.js';
+import type { ModifyReservationCommand } from '#modules/reservations/application/modify-reservation/modify-reservation.command.js';
+import { ModifyReservationUseCase } from '#modules/reservations/application/modify-reservation/modify-reservation.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 import { type CancelReservationRequest, cancelReservationRequest } from './dtos/cancel-reservation.request.js';
@@ -42,6 +44,12 @@ import {
   markNoShowResponse,
   toResponse as toNoShowResponse,
 } from './dtos/mark-no-show.response.js';
+import { type ModifyReservationRequest, modifyReservationRequest } from './dtos/modify-reservation.request.js';
+import {
+  type ModifyReservationResponse,
+  modifyReservationResponse,
+  toResponse as toModifyResponse,
+} from './dtos/modify-reservation.response.js';
 
 function restaurantIdInput(context: ExecutionContext): [string] {
   return [McpExecutionContext.create(context).getInput<{ restaurantId: string }>().restaurantId];
@@ -55,6 +63,7 @@ export class ReservationsTool {
     private readonly createReservation: CreateReservationUseCase,
     private readonly checkAvailability: CheckAvailabilityUseCase,
     private readonly cancelReservation: CancelReservationUseCase,
+    private readonly modifyReservation: ModifyReservationUseCase,
     private readonly markNoShow: MarkNoShowUseCase,
   ) {}
 
@@ -152,6 +161,41 @@ export class ReservationsTool {
     };
     const result = await this.cancelReservation.execute(command);
     return toCancelResponse(result);
+  }
+
+  @Tool({
+    name: 'modify_reservation',
+    title: 'Modify a reservation',
+    description:
+      'Changes the time and the party size of a reservation; the date stays, and the table is assigned again. ' +
+      'A customer can modify their own up to 2 hours before it starts; staff and managers, at any time. ' +
+      'If nothing fits, the reservation stays as it was. ' +
+      'A refusal comes back as an error with a stable `code`, such as `reservation.no_table_available`.',
+    inputSchema: modifyReservationRequest,
+    outputSchema: modifyReservationResponse,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  })
+  @Can(RestaurantAccessPolicy, 'modify', restaurantIdInput)
+  @WideEventFields({
+    request: {
+      schema: modifyReservationRequest,
+      fields: (request) => ({ partySize: request.partySize, reservationTime: request.time }),
+    },
+    response: (response: ModifyReservationResponse) => ({ reservationId: response.id }),
+  })
+  public async modify(
+    input: ModifyReservationRequest,
+    @CurrentUser() principal: Principal,
+  ): Promise<ModifyReservationResponse> {
+    const command: ModifyReservationCommand = {
+      actor: toActor(principal, input.restaurantId),
+      restaurantId: input.restaurantId,
+      reservationId: input.reservationId,
+      partySize: input.partySize,
+      time: input.time,
+    };
+    const result = await this.modifyReservation.execute(command);
+    return toModifyResponse(result);
   }
 
   @Tool({

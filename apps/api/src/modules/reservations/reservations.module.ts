@@ -9,6 +9,7 @@ import { CreateReservationUseCase } from './application/create-reservation/creat
 import { ListDayReservationsUseCase } from './application/list-day-reservations/list-day-reservations.use-case.js';
 import { ListMyReservationsUseCase } from './application/list-my-reservations/list-my-reservations.use-case.js';
 import { MarkNoShowUseCase } from './application/mark-no-show/mark-no-show.use-case.js';
+import { ModifyReservationUseCase } from './application/modify-reservation/modify-reservation.use-case.js';
 import { CustomerContactsPort } from './domain/ports/customer-contacts.port.js';
 import { NoShowHistoryPort } from './domain/ports/no-show-history.port.js';
 import { ReservationRepository } from './domain/ports/reservation-repository.port.js';
@@ -22,6 +23,7 @@ import { RestaurantCatalogAdapter } from './infrastructure/restaurant-catalog.ad
   imports: [RestaurantsModule, CustomersModule],
   providers: [
     CancelReservationUseCase,
+    ModifyReservationUseCase,
     CheckAvailabilityUseCase,
     CreateReservationUseCase,
     ListMyReservationsUseCase,
@@ -34,6 +36,7 @@ import { RestaurantCatalogAdapter } from './infrastructure/restaurant-catalog.ad
   ],
   exports: [
     CancelReservationUseCase,
+    ModifyReservationUseCase,
     CheckAvailabilityUseCase,
     CreateReservationUseCase,
     ListMyReservationsUseCase,

@@ -4,6 +4,7 @@ import { type Principal, type Role, roleIn } from '../authentication/principal.j
 
 const MAY_BOOK: readonly Role[] = ['customer', 'staff', 'manager', 'agent'];
 const MAY_CANCEL: readonly Role[] = ['customer', 'staff', 'manager', 'agent'];
+const MAY_MODIFY: readonly Role[] = ['customer', 'staff', 'manager'];
 const MAY_MARK_NO_SHOW: readonly Role[] = ['staff', 'manager'];
 const MAY_LIST_RESERVATIONS: readonly Role[] = ['staff', 'manager'];
 
@@ -17,6 +18,11 @@ export class RestaurantAccessPolicy {
   public cancel(principal: Principal | null, restaurantId: string): boolean {
     if (!principal) return false;
     return MAY_CANCEL.includes(roleIn(principal, restaurantId));
+  }
+
+  public modify(principal: Principal | null, restaurantId: string): boolean {
+    if (!principal) return false;
+    return MAY_MODIFY.includes(roleIn(principal, restaurantId));
   }
 
   public listReservations(principal: Principal | null, restaurantId: string): boolean {
