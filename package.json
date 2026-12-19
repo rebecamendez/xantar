@@ -10,16 +10,18 @@
   "scripts": {
     "format": "prettier --write . --cache",
     "lint": "pnpm lint:repo && pnpm -r --if-present lint",
-    "lint:repo": "pnpm check:node && pnpm check:versions && pnpm check:language && pnpm check:skills && pnpm format:check && pnpm docs:diagrams:check",
+    "lint:repo": "pnpm check:node && pnpm check:versions && pnpm check:domain && pnpm check:skills && pnpm format:check && pnpm docs:diagrams:check",
     "test": "pnpm -r --if-present test",
-    "format:check": "prettier --check . '!apps/**' --cache",
-    "check:versions": "node scripts/check-fixed-versions.mjs",
-    "check:language": "node scripts/check-language.mjs",
-    "check:skills": "node scripts/check-skills.mjs",
     "check:node": "node scripts/check-node-version.mjs",
-    "prepare": "husky",
+    "check:versions": "node scripts/check-fixed-versions.mjs",
+    "check:domain": "pnpm check:domain-language && pnpm check:domain-links",
+    "check:domain-language": "node scripts/check-domain-language.mjs",
+    "check:domain-links": "node scripts/check-domain-links.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "format:check": "prettier --check . '!apps/**' --cache",
     "docs:diagrams": "likec4 start docs/architecture-diagrams",
-    "docs:diagrams:check": "likec4 validate docs/architecture-diagrams"
+    "docs:diagrams:check": "likec4 validate docs/architecture-diagrams",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -40,7 +40,7 @@ For a list, add `--list paginated` or `--list bounded` ([ADR 0005 Paginate lists
 
 ### 2.2 Docs
 
-Complete the use case's `.md` and add its row to [modules.md](../../../apps/api/docs/context/modules.md). The `.md` has who may call it, its entry points and what it changes. Add a sequence diagram when it calls more than one port, and, when it can refuse, a table of what it checks in order with each error `code`, status and a link to where it is checked ([use-case-folder](../../rules/repo-api-architecture.md)). The model is [create-reservation.use-case.md](../../../apps/api/src/modules/reservations/application/create-reservation/create-reservation.use-case.md).
+Complete the use case's `.md` and add its row to [modules.md](../../../apps/api/docs/context/modules.md). The `.md` has who may call it, its entry points and what it changes. Add a sequence diagram when it calls more than one port, and, when it can refuse, a table of what it checks in order with each error `code`, status and a link to where it is checked ([use-case-folder](../../rules/repo-api-architecture.md)). The model is [create-reservation.use-case.md](../../../apps/api/src/modules/reservations/application/create-reservation/create-reservation.use-case.md). If the use case adds or changes a business rule, update [domain.md](../../../docs/context/domain.md) too, linking the policy that holds it ([repo-docs.domain-follows-the-business](../../rules/repo-docs.md)).
 
 ### 2.3 Interfaces
 
