@@ -20,7 +20,12 @@ export function ZoneTables({ restaurantId, tables }: Props): React.JSX.Element {
   const [editing, setEditing] = useState<Editing>(null);
   const actions = useTableActions(restaurantId);
   const close = (): void => {
+    actions.resetSave();
     setEditing(null);
+  };
+  const open = (next: NonNullable<Editing>): void => {
+    actions.resetSave();
+    setEditing(next);
   };
 
   return (
@@ -52,10 +57,10 @@ export function ZoneTables({ restaurantId, tables }: Props): React.JSX.Element {
                   <TableRow
                     key={table.id}
                     table={table}
-                    isRemoving={actions.isRemoving}
-                    removeError={actions.removeError}
+                    isRemoving={actions.removingId === table.id}
+                    removeError={actions.removeError?.tableId === table.id ? actions.removeError.error : null}
                     onEdit={(each) => {
-                      setEditing({ table: each });
+                      open({ table: each });
                     }}
                     onRemove={(each) => {
                       actions.remove(each.id, close);
@@ -81,7 +86,7 @@ export function ZoneTables({ restaurantId, tables }: Props): React.JSX.Element {
         <Button
           size="sm"
           onClick={() => {
-            setEditing({ table: undefined });
+            open({ table: undefined });
           }}
         >
           {t('setup.table.add')}

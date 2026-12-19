@@ -15,7 +15,6 @@ import { belongsTo, codeOf, TABLE_CAPACITY_CODES, TABLE_CODE_CODES } from '../mo
 import { type RestaurantTable, ZONES } from '../model/restaurant-setup';
 
 interface Props {
-  /** The table being changed, or nothing for a new one. */
   readonly table?: RestaurantTable | undefined;
   readonly isPending: boolean;
   readonly error: ApiError | null;

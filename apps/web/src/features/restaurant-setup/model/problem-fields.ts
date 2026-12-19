@@ -1,6 +1,5 @@
 import type { ApiError } from '@/shared/api/problem';
 
-/** Which field of a form a refusal of the API belongs to. */
 export function codeOf(error: ApiError | null): string | undefined {
   return error?.problem.code;
 }

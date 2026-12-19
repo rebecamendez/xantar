@@ -13,12 +13,12 @@ interface ShiftActions {
   readonly add: (request: ShiftRequest, onDone: () => void) => void;
   readonly isAdding: boolean;
   readonly addError: ApiError | null;
+  readonly resetAdd: () => void;
   readonly remove: (shiftId: string) => void;
   readonly removingId: string | null;
   readonly removeError: ApiError | null;
 }
 
-/** The only place of this feature that knows the shift operations of the API. */
 export function useShiftActions(restaurantId: string): ShiftActions {
   const queryClient = useQueryClient();
   const refresh = (): Promise<void> =>
@@ -31,6 +31,7 @@ export function useShiftActions(restaurantId: string): ShiftActions {
     },
     isAdding: addMutation.isPending,
     addError: addMutation.error,
+    resetAdd: addMutation.reset,
     remove: (shiftId) => {
       removeMutation.mutate({ restaurantId, shiftId });
     },

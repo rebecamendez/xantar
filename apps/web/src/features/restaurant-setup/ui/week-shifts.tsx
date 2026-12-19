@@ -96,6 +96,7 @@ export function WeekShifts({ restaurantId, shifts, timeZone }: Props): React.JSX
                   size="sm"
                   aria-label={t('setup.shift.addOn', { day })}
                   onClick={() => {
+                    actions.resetAdd();
                     setAdding(weekday);
                   }}
                 >
@@ -108,6 +109,7 @@ export function WeekShifts({ restaurantId, shifts, timeZone }: Props): React.JSX
                   isPending={actions.isAdding}
                   error={actions.addError}
                   onCancel={() => {
+                    actions.resetAdd();
                     setAdding(null);
                   }}
                   onSave={(values) => {

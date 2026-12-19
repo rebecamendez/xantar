@@ -162,3 +162,36 @@ export const RemoveTableWithReservations: Story = {
     await expect(await within(confirm).findByRole('alert')).toHaveTextContent('It has reservations to come');
   },
 };
+
+export const RefusalDoesNotStick: Story = {
+  beforeEach: ({ msw }) => {
+    msw.use(RESTAURANT_SETUP, TABLE_CODE_TAKEN);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Add table' }));
+    const form = canvas.getByRole('form', { name: 'New table' });
+    await userEvent.type(within(form).getByLabelText('Code'), 'T4');
+    await userEvent.click(within(form).getByRole('button', { name: 'Save table' }));
+    await within(form).findByRole('alert');
+    await userEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Add table' }));
+    await expect(canvas.queryByRole('alert')).toBeNull();
+  },
+};
+
+export const RemovalRefusalStaysOnItsTable: Story = {
+  beforeEach: ({ msw }) => {
+    msw.use(RESTAURANT_SETUP, TABLE_HAS_RESERVATIONS);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Remove table T4' }));
+    const confirm = canvas.getByRole('group', { name: 'Remove table T4?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Yes, remove the table' }));
+    await within(confirm).findByRole('alert');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove table T1' }));
+    const other = canvas.getByRole('group', { name: 'Remove table T1?' });
+    await expect(within(other).queryByRole('alert')).toBeNull();
+  },
+};

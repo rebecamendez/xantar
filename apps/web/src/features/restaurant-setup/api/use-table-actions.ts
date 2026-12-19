@@ -15,12 +15,12 @@ interface TableActions {
   readonly save: (request: TableRequest, tableId: string | undefined, onDone: () => void) => void;
   readonly isSaving: boolean;
   readonly saveError: ApiError | null;
+  readonly resetSave: () => void;
   readonly remove: (tableId: string, onDone: () => void) => void;
-  readonly isRemoving: boolean;
-  readonly removeError: ApiError | null;
+  readonly removingId: string | null;
+  readonly removeError: { readonly tableId: string; readonly error: ApiError } | null;
 }
 
-/** The only place of this feature that knows the table operations of the API. */
 export function useTableActions(restaurantId: string): TableActions {
   const queryClient = useQueryClient();
   const refresh = (): Promise<void> =>
@@ -35,10 +35,14 @@ export function useTableActions(restaurantId: string): TableActions {
     },
     isSaving: add.isPending || update.isPending,
     saveError: add.error ?? update.error,
+    resetSave: () => {
+      add.reset();
+      update.reset();
+    },
     remove: (tableId, onDone) => {
       removal.mutate({ restaurantId, tableId }, { onSuccess: onDone });
     },
-    isRemoving: removal.isPending,
-    removeError: removal.error,
+    removingId: removal.isPending ? removal.variables.tableId : null,
+    removeError: removal.error ? { tableId: removal.variables.tableId, error: removal.error } : null,
   };
 }
