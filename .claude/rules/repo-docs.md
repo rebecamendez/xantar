@@ -46,7 +46,7 @@ Each kind of doc holds one kind of fact, and is touched only when that fact chan
 
 - [MUST] write an ADR only for an architecture decision, as the table says. When in doubt, it is not one: it goes in the architecture docs, or in the PR if it is a one-off. { repo-docs.adr-for-architecture }
 - [MUST] touch each kind of doc only for what the table says it holds. { repo-docs.what-goes-where }
-- [MUST] update `domain.md` in the same change that changes a business rule or an actor. Every rule links to what enforces it (a policy, an entity, a use case or the database) and says its tests right after the name, in italics: _([tests](...))_ or _(no tests yet)_. A decided rule that is not built yet has no link and says _(planned)_ instead. Checked by `scripts/check-domain-links.mjs`. A new term follows `repo-language.define-new`. { repo-docs.domain-follows-the-business }
+- [MUST] update `domain.md` in the same change that changes a business rule or an actor. Every rule links to what enforces it (a policy, an entity, a use case or the database) and says its tests right after the name, in italics: _([tests](...))_ or _(enforced by the schema)_ when only the database can prove it, or _(no tests yet)_. A decided rule that is not built yet has no link and says _(planned)_ instead. Checked by `scripts/check-domain-links.mjs`. A new term follows `repo-language.define-new`. { repo-docs.domain-follows-the-business }
 
 ### Architecture diagrams
 

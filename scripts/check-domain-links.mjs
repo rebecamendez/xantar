@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fails when a business rule or decision of docs/context/domain.md neither links to what enforces it nor says `(planned)`,
-// says nothing about its tests (italic `([tests](...))`, `(no tests yet)` or `(planned)`), or links to a file of the repo that does not exist.
+// says nothing about its tests (italic `([tests](...))`, `(enforced by the schema)`, `(no tests yet)` or `(planned)`), or links to a file of the repo that does not exist.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
@@ -25,11 +25,15 @@ const problems = items.flatMap((line) => {
     .map((target) => `${name}: the link ${target} points nowhere`);
   const planned = line.includes('(planned)');
   const unlinked = targets.length === 0 && !planned;
-  const unproved = !planned && !line.includes('([tests](') && !line.includes('(no tests yet)');
+  const unproved =
+    !planned &&
+    !line.includes('([tests](') &&
+    !line.includes('(enforced by the schema)') &&
+    !line.includes('(no tests yet)');
   return [
     ...broken,
     ...(unlinked ? [`${name}: links to nothing and does not say (planned)`] : []),
-    ...(unproved ? [`${name}: has no tests link, "(no tests yet)" or "(planned)"`] : []),
+    ...(unproved ? [`${name}: has no tests link, "(enforced by the schema)", "(no tests yet)" or "(planned)"`] : []),
   ];
 });
 
