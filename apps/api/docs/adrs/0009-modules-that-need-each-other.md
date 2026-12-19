@@ -12,11 +12,13 @@ If `restaurants` imported `ReservationsModule` while `reservations` imports `Res
 ## Decision
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Before
+    direction TB
     R1[reservations] -->|imports| S1[restaurants]
   end
   subgraph Now
+    direction TB
     R2[reservations] -->|imports| S2[restaurants]
     S2 -.->|asks at runtime| R2
   end
