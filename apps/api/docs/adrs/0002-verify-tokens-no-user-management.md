@@ -11,7 +11,7 @@ The API needs two kinds of callers: users (customers, staff, managers) with per-
 
 - Use `@nestjs/authentication` (global guard, `@Public()`, credential providers) and `@nestjs/authorization` (global guard, `@Can`). Both guards deny by default: a handler needs `@Public()` or a `@Can()` check.
 - **Users:** the API only verifies JWTs (`JwtBearerProvider`, HS256, secret from the environment, `refreshToken: false`). Per-restaurant roles and the user's customer record travel in the token: `{ sub, customerId, memberships: [{ restaurantId, role }] }`. `pnpm dev:token` and the test helpers mint tokens with the package's `JwtSigner`.
-- **Service accounts:** the package's `ApiKeyProvider`. Keys look like `xan_<id>_<secret>`; configuration stores only `id:sha256:name`, and the hash is compared in constant time. `pnpm dev:api-key <name>` creates one. A service account acts on behalf of the customer named in the command.
+- **Service accounts:** the package's `ApiKeyProvider`. Keys look like `xan_<id>_<secret>`; configuration stores only `id:sha256:name:restaurantIds`, and the hash is compared in constant time. `pnpm dev:api-key <name> <restaurantIds>` creates one, and the key acts as an `agent` only in those restaurants. A service account acts on behalf of the customer named in the command.
 - For now customers must already exist; registering them on their first reservation comes later.
 - **Two kinds of checks:**
   - Role checks that do not depend on data use `@Can(RestaurantAccessPolicy, ...)` on the endpoint or tool, in `interfaces/auth/`.

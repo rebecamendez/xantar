@@ -280,12 +280,12 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
 
 **Roles:** who does what is business, so it lives in [the actors of the domain](../../../docs/context/domain.md#who-is-involved) and in the "Who" column of [modules](context/modules.md); this page does not repeat it. This is how each caller reaches the two checks:
 
-| Caller          | What proves it                                       | Role check (`@Can`)           | Data check (`Actor`)                 |
-| --------------- | ---------------------------------------------------- | ----------------------------- | ------------------------------------ |
-| Customer        | `memberships` with role `customer`, and `customerId` | has a role in that restaurant | `customer`, with their own id        |
-| Staff           | `memberships` with role `staff`                      | has a role in that restaurant | `staff`                              |
-| Manager         | `memberships` with role `manager`                    | has a role in that restaurant | `staff`: only the role check differs |
-| Service account | API key                                              | any (no role yet, see below)  | `service_account`                    |
+| Caller          | What proves it                                       | Role check (`@Can`)                   | Data check (`Actor`)                 |
+| --------------- | ---------------------------------------------------- | ------------------------------------- | ------------------------------------ |
+| Customer        | `memberships` with role `customer`, and `customerId` | has a role in that restaurant         | `customer`, with their own id        |
+| Staff           | `memberships` with role `staff`                      | has a role in that restaurant         | `staff`                              |
+| Manager         | `memberships` with role `manager`                    | has a role in that restaurant         | `staff`: only the role check differs |
+| Service account | API key                                              | `agent` in the restaurants of its key | `service_account`                    |
 
 - Roles are per restaurant: the token lists one role for each restaurant, and `roleIn` reads the one that matches the request.
 - Today the only ability is `book`. Each new use case with a different audience adds its own (for example, marking a no-show is for staff and managers only), so the role check keeps answering "which role", and never "whose data".
@@ -294,7 +294,7 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
 
 - User tokens are checked for issuer and audience, so a token for another API or environment gets a 401.
 - API keys are per deployment (`SERVICE_ACCOUNT_KEYS`), so a key from another environment is unknown there: also 401.
-- Service accounts have no role or tenant yet: any of them may call every endpoint its controller accepts, for any restaurant. The plan is the same model as people: a role per restaurant on each key, with its own role, `agent`, which is not `customer` because a service account acts for any customer. The `agent` may book and check availability, and nothing else. If a key must be narrower than its role, scopes per key can be added on top: they only narrow, never widen.
+- A service account is an `agent` in the restaurants its key lists (`SERVICE_ACCOUNT_KEYS`, `id:hash:name:restaurantIds`), and has no role anywhere else: 403. It is not a `customer` because it acts for any customer. Today the only ability is `book`.
 
 ## Errors
 
