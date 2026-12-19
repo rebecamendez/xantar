@@ -58,4 +58,22 @@ describe('PrismaRestaurantRepository', () => {
       });
     });
   });
+
+  describe('time zone integrity', () => {
+    describe('given an invalid IANA time zone', () => {
+      it('should reject the restaurant at the database', async () => {
+        const prisma = database?.prisma;
+        if (!prisma) throw new Error('Database not started');
+
+        await expect(
+          prisma.restaurant.create({
+            data: new PrismaRestaurantBuilder(prisma).build({
+              id: '00000000-0000-0000-0000-000000000099',
+              timeZone: 'Mars/Phobos',
+            }),
+          }),
+        ).rejects.toThrow();
+      });
+    });
+  });
 });
