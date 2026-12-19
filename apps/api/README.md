@@ -43,9 +43,12 @@ claude mcp add --transport http --header "Authorization: Bearer $(pnpm --silent 
 
 1. `pnpm dev:bruno` copies it to `.tmp/bruno`, which git ignores, signed in as Ana with the same token as `dev:token`.
 2. In Bruno, open `apps/api/.tmp/bruno` and pick the `local` environment.
-3. Sync it with the OpenAPI spec to get the requests. Sync again after a new endpoint.
+3. To get the requests, open **OpenAPI** in the collection settings and import. Bruno checks `openapi.yaml` every 5 minutes and tells you when it changes, so you can sync it again.
 
-Everything you change there stays on your machine. The API refuses tokens older than 8 hours: run `pnpm dev:bruno` again, which keeps your requests. To sign in as someone else, it takes the same options as `dev:token`: `pnpm dev:bruno --role staff`.
+> [!NOTE]
+> Query params not sent? Uncheck one in **Params** and check it again.
+
+**Everything you change there stays on your machine.** The API refuses tokens older than 8 hours: run `pnpm dev:bruno` again, which keeps your requests. To sign in as someone else, it takes the same options as `dev:token`: `pnpm dev:bruno --role staff`.
 
 ## 🛠️ Commands
 
