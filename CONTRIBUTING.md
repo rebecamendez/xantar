@@ -119,8 +119,8 @@ Run both at the root: it is what the pre-commit hook (`pnpm lint`) and CI run. C
 ### 🗂️ Where things go
 
 - Rules, decisions and docs: what goes in each, and that docs change in the same PR as the code, is in [repo-docs](.claude/rules/repo-docs.md#what-goes-where). The rules are in [.claude/rules/](.claude/rules/index.md) and the ADRs in [docs/adrs/index.md](docs/adrs/index.md).
-- Dependencies: exact versions, no `^` or `~` (`pnpm lint` checks it), and actions pinned to a commit SHA. Dependabot opens the upgrades; majors are done by hand.
-- Security: CI scans for secrets (gitleaks) and vulnerable dependencies (`pnpm audit`), and GitHub's CodeQL, set in the repo's settings with the `extended` queries, reviews every PR. Report a vulnerability as [SECURITY.md](SECURITY.md) says.
+- Dependencies: version and update policy is defined in [.npmrc](.npmrc) and [dependabot.yml](.github/dependabot.yml). GitHub Actions are pinned to a commit SHA (see [.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- Security: CI checks are defined in [.github/workflows/ci.yml](.github/workflows/ci.yml). Report a vulnerability as [SECURITY.md](SECURITY.md) says.
 
 ## 📄 License
 

@@ -1,3 +1,8 @@
+# CI and security policy:
+# - GitHub Actions are pinned to a commit SHA (version noted in a comment). Upgrades follow .github/dependabot.yml.
+# - secrets: gitleaks scans the full history for leaked secrets.
+# - audit: pnpm audit fails on high/critical dependency advisories.
+# CodeQL (extended queries) is configured in the repo settings, not here.
 name: CI
 
 on:
