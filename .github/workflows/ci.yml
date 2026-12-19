@@ -30,6 +30,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  coauthors: # no co-author that GitHub would show as someone else
+    name: commits / co-authors
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: No co-author with a GitHub noreply email
+        env:
+          RANGE: origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-coauthors.mjs --range "$RANGE"
+
   audit: # no dependency with a high or critical advisory
     name: security / audit
     runs-on: ubuntu-latest

@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Rejects a co-author that GitHub would show as someone else. CI runs the same check on the whole PR.
+node scripts/check-coauthors.mjs --message "$1"
