@@ -392,4 +392,50 @@ describe('ReservationsController over HTTP', () => {
       });
     });
   });
+  describe('list-my-reservations (GET /reservations)', () => {
+    describe('given a customer with reservations', () => {
+      describe('when they list them', () => {
+        it('should answer only their own, with the restaurant and the table (200 OK)', async () => {
+          const response = await api.request('GET', '/reservations', { token: anaToken });
+
+          expect(response.status).toBe(200);
+          const body = (await response.json()) as { reservations: { id: string }[] };
+          const ids = body.reservations.map((reservation) => reservation.id);
+          expect(ids).toContain(RESERVATION_IDS.soon);
+          expect(ids).not.toContain(RESERVATION_IDS.xoans);
+          expect(body.reservations.find((reservation) => reservation.id === RESERVATION_IDS.soon)).toStrictEqual({
+            id: RESERVATION_IDS.soon,
+            restaurantId,
+            restaurantName: CASA_XANTAR.name,
+            date: '2026-12-01',
+            time: '12:00',
+            partySize: 2,
+            status: 'confirmed',
+            tableCode: 'T1',
+            zone: 'dining_room',
+          });
+        });
+      });
+    });
+
+    describe('given a user without a customer record', () => {
+      describe('when they list reservations', () => {
+        it('should refuse them (403 Forbidden)', async () => {
+          const response = await api.request('GET', '/reservations', { token: staffToken });
+
+          expect(response.status).toBe(403);
+        });
+      });
+    });
+
+    describe('given no credentials', () => {
+      describe('when someone lists reservations', () => {
+        it('should refuse them (401 Unauthorized)', async () => {
+          const response = await api.request('GET', '/reservations');
+
+          expect(response.status).toBe(401);
+        });
+      });
+    });
+  });
 });

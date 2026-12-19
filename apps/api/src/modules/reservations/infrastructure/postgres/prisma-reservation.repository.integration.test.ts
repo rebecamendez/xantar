@@ -96,6 +96,25 @@ describe('PrismaReservationRepository', () => {
     });
   });
 
+  describe('findByCustomer', () => {
+    describe('given a customer with reservations in several restaurants and statuses', () => {
+      it('should find all of them, the earliest first', async () => {
+        const found = await repository.findByCustomer(ANA.id);
+
+        const starts = found.map((reservation) => reservation.slot.start.toString());
+        expect(starts).toStrictEqual([...starts].sort());
+        expect(found.map((reservation) => reservation.status)).toContain('cancelled');
+        expect(found.map((reservation) => reservation.restaurantId)).toContain(OTHER_RESTAURANT_ID);
+      });
+    });
+
+    describe('given a customer with no reservations', () => {
+      it('should find nothing', async () => {
+        expect(await repository.findByCustomer(testUuid(98))).toStrictEqual([]);
+      });
+    });
+  });
+
   describe('findActiveOverlapping', () => {
     describe('given a saved dinner reservation from 20:00 to 21:30', () => {
       it('should find it for an overlapping slot', async () => {

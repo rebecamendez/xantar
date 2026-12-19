@@ -4,6 +4,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ReservationsModule } from '#modules/reservations/reservations.module.js';
 
 import { HealthController } from './endpoints/health/health.controller.js';
+import { MyReservationsController } from './endpoints/reservations/my-reservations.controller.js';
 import { ReservationsController } from './endpoints/reservations/reservations.controller.js';
 import { ProblemDetailsFilter } from './errors/problem-details.filter.js';
 import { ActionNameGuard } from './logging/action-name.guard.js';
@@ -13,7 +14,7 @@ import { ResponseValidationInterceptor } from './responses/response-validation.i
 
 @Module({
   imports: [ReservationsModule],
-  controllers: [HealthController, ReservationsController],
+  controllers: [HealthController, ReservationsController, MyReservationsController],
   providers: [
     { provide: APP_GUARD, useClass: ActionNameGuard },
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },

@@ -5,6 +5,9 @@ export abstract class ReservationRepository {
   /** A reservation of the restaurant, in any status. */
   public abstract findById(restaurantId: string, reservationId: string): Promise<Reservation | null>;
 
+  /** Every reservation of the customer, in any restaurant and status, the earliest first. */
+  public abstract findByCustomer(customerId: string): Promise<Reservation[]>;
+
   /** Active (pending or confirmed) reservations of the restaurant whose slot overlaps `slot`. */
   public abstract findActiveOverlapping(restaurantId: string, slot: TimeSlot): Promise<Reservation[]>;
 
