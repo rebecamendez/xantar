@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
+import { testUuid } from '#test/builders/prisma/ids.js';
+import { PrismaReservationBuilder } from '#test/builders/prisma/reservation.builder.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
 import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
 import { PrismaTableBuilder } from '#test/builders/prisma/table.builder.js';
@@ -27,6 +29,44 @@ const anaToken = userToken({
   memberships: [{ restaurantId, role: 'customer' }],
 });
 
+// Reservations to cancel. Each test cancels its own, so no test depends on another.
+const FAR = { ana: testUuid(301), anaToo: testUuid(302), anaMcp: testUuid(303), xoan: testUuid(304) };
+const SOON = { anaTooLate: testUuid(311), staff: testUuid(312) };
+const ALREADY_CANCELLED = testUuid(321);
+const staffToken = userToken({ sub: 'user-staff', memberships: [{ restaurantId, role: 'staff' }] });
+
+/** The clock is 2026-12-01T10:00Z: "soon" starts in an hour, "far" in two months. */
+async function prepareReservations(prisma: PrismaService): Promise<void> {
+  const at = (startsAt: string): { startsAt: Date; endsAt: Date } => ({
+    startsAt: new Date(startsAt),
+    endsAt: new Date(new Date(startsAt).getTime() + 90 * 60_000),
+  });
+  const table = (code: string): string => exampleTable(code).id;
+  await Promise.all([
+    new PrismaReservationBuilder(prisma).save({ id: FAR.ana, tableId: table('T1'), ...at('2027-02-01T20:00:00Z') }),
+    new PrismaReservationBuilder(prisma).save({ id: FAR.anaToo, tableId: table('T1'), ...at('2027-02-02T20:00:00Z') }),
+    new PrismaReservationBuilder(prisma).save({ id: FAR.anaMcp, tableId: table('T1'), ...at('2027-02-03T20:00:00Z') }),
+    new PrismaReservationBuilder(prisma).save({
+      id: FAR.xoan,
+      tableId: table('T1'),
+      customerId: XOAN.id,
+      ...at('2027-02-04T20:00:00Z'),
+    }),
+    new PrismaReservationBuilder(prisma).save({
+      id: SOON.anaTooLate,
+      tableId: table('T1'),
+      ...at('2026-12-01T11:00:00Z'),
+    }),
+    new PrismaReservationBuilder(prisma).save({ id: SOON.staff, tableId: table('T3'), ...at('2026-12-01T11:00:00Z') }),
+    new PrismaReservationBuilder(prisma).save({
+      id: ALREADY_CANCELLED,
+      tableId: table('T1'),
+      status: 'cancelled',
+      ...at('2027-02-05T20:00:00Z'),
+    }),
+  ]);
+}
+
 async function prepareScenario(prisma: PrismaService): Promise<void> {
   await new PrismaRestaurantBuilder(prisma).save();
 
@@ -35,6 +75,7 @@ async function prepareScenario(prisma: PrismaService): Promise<void> {
   const customerSaves = [new PrismaCustomerBuilder(prisma).save(), new PrismaCustomerBuilder(prisma).save(XOAN)];
 
   await Promise.all([...shifts, ...tableSaves, ...customerSaves]);
+  await prepareReservations(prisma);
 }
 
 describe('ReservationsTool over MCP', () => {
@@ -210,6 +251,53 @@ describe('ReservationsTool over MCP', () => {
           const result = await checkAvailability({ ...saturdayDinnerForTwo, date: '2026-02-30' });
 
           expectToolError(result, 'reservation.invalid_time');
+        });
+      });
+    });
+  });
+
+  function cancel(reservationId: string, token = anaToken): Promise<CallToolResult> {
+    return api.callTool('cancel_reservation', { restaurantId, reservationId }, { token });
+  }
+
+  describe('cancel-reservation (cancel_reservation)', () => {
+    describe('given a reservation of the customer that starts in two months', () => {
+      describe('when the customer cancels it', () => {
+        it('should cancel it (result)', async () => {
+          const result = await cancel(FAR.anaMcp);
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toStrictEqual({ id: FAR.anaMcp, status: 'cancelled' });
+        });
+      });
+
+      describe('when it was already cancelled', () => {
+        it('should refuse it (tool error reservation.not_cancellable)', async () => {
+          expectToolError(await cancel(ALREADY_CANCELLED), 'reservation.not_cancellable');
+        });
+      });
+    });
+
+    describe('given a reservation that starts in an hour', () => {
+      describe('when its customer tries to cancel it', () => {
+        it('should say it is too late (tool error reservation.too_late_to_cancel)', async () => {
+          expectToolError(await cancel(SOON.anaTooLate), 'reservation.too_late_to_cancel');
+        });
+      });
+
+      describe('when staff cancel it', () => {
+        it('should cancel it (result)', async () => {
+          const result = await cancel(SOON.staff, staffToken);
+
+          expect(result.structuredContent).toStrictEqual({ id: SOON.staff, status: 'cancelled' });
+        });
+      });
+    });
+
+    describe('given the reservation of another customer', () => {
+      describe('when a customer tries to cancel it', () => {
+        it('should answer not found (tool error reservation.not_found)', async () => {
+          expectToolError(await cancel(FAR.xoan), 'reservation.not_found');
         });
       });
     });

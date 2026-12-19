@@ -21,12 +21,19 @@ import { ServiceAccountKeyProvider } from '#interfaces/auth/authentication/provi
 import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restaurant-access.policy.js';
 import { ApiProblemResponses } from '#interfaces/http/errors/problem-responses.decorator.js';
 import { ApiSuccessResponse } from '#interfaces/http/responses/success-response.decorator.js';
+import type { CancelReservationCommand } from '#modules/reservations/application/cancel-reservation/cancel-reservation.command.js';
+import { CancelReservationUseCase } from '#modules/reservations/application/cancel-reservation/cancel-reservation.use-case.js';
 import type { CheckAvailabilityQuery } from '#modules/reservations/application/check-availability/check-availability.query.js';
 import { CheckAvailabilityUseCase } from '#modules/reservations/application/check-availability/check-availability.use-case.js';
 import type { CreateReservationCommand } from '#modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
+import {
+  type CancelReservationResponse,
+  cancelReservationResponse,
+  toResponse as toCancelResponse,
+} from './dtos/cancel-reservation.response.js';
 import { type CheckAvailabilityRequest, checkAvailabilityRequest } from './dtos/check-availability.request.js';
 import {
   type CheckAvailabilityResponse,
@@ -53,6 +60,7 @@ export class ReservationsController {
   constructor(
     private readonly createReservation: CreateReservationUseCase,
     private readonly checkAvailability: CheckAvailabilityUseCase,
+    private readonly cancelReservation: CancelReservationUseCase,
   ) {}
 
   @Post('reservations')
@@ -112,6 +120,31 @@ export class ReservationsController {
     const query = this.toQuery(principal, restaurantId, request);
     const result = await this.checkAvailability.execute(query);
     return toAvailabilityResponse(result);
+  }
+
+  @Post('reservations/:reservationId/cancel')
+  @HttpCode(HttpStatus.OK)
+  @Can(RestaurantAccessPolicy, 'cancel', restaurantIdParam)
+  @WideEventFields({
+    response: (response: CancelReservationResponse) => ({ reservationId: response.id }),
+  })
+  @ApiOperation({ operationId: 'cancelReservation', summary: 'Cancel a reservation' })
+  @ApiParam({ name: 'restaurantId', format: 'uuid', example: '01900000-0000-7000-8000-000000000001' })
+  @ApiParam({ name: 'reservationId', format: 'uuid', example: '01900000-0000-7000-8000-000000000a01' })
+  @ApiSuccessResponse(HttpStatus.OK, cancelReservationResponse, 'The reservation is cancelled.')
+  @ApiProblemResponses(400, 401, 403, 404, 409, 422)
+  public async cancel(
+    @Param('restaurantId', ParseUUIDPipe) restaurantId: string,
+    @Param('reservationId', ParseUUIDPipe) reservationId: string,
+    @CurrentUser() principal: Principal,
+  ): Promise<CancelReservationResponse> {
+    const command: CancelReservationCommand = {
+      actor: toActor(principal, restaurantId),
+      restaurantId,
+      reservationId,
+    };
+    const result = await this.cancelReservation.execute(command);
+    return toCancelResponse(result);
   }
 
   private toQuery(
