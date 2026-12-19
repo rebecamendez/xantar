@@ -1,6 +1,7 @@
 name: Setup
 description: pnpm, Node and dependencies. Run actions/checkout first.
 
+# Policy: GitHub Actions pinned to a commit SHA (version noted in a comment).
 runs:
   using: composite
   steps:
