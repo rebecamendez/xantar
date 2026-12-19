@@ -64,7 +64,7 @@ The names follow the business words of the [glossary](../../../docs/context/doma
 
 ## Golden sample: book a table
 
-To add a feature, copy these files and change only names and what is shown. To understand one, read them from the URL down to the API: page, screen, hook, then model and schema.
+To add a feature, copy these files and change only names and what is shown: the web has no scaffold script, because with one feature there is nothing yet to extract. To understand one, read them from the URL down to the API: page, screen, hook, then model and schema.
 
 | Kind        | Golden sample                                                                 | What to look for                                                      |
 | ----------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
