@@ -47,4 +47,32 @@ describe('PrismaService', () => {
       });
     });
   });
+  describe('runInTransaction', () => {
+    describe('given two writes made through client', () => {
+      describe('when the work fails after the first', () => {
+        it('should undo both', async () => {
+          await expect(
+            prisma.runInTransaction(async () => {
+              await prisma.client.customer.update({ where: { id: CUSTOMER_ID }, data: { noShowCount: 5 } });
+              throw new Error('boom');
+            }),
+          ).rejects.toThrow('boom');
+
+          expect((await prisma.customer.findUniqueOrThrow({ where: { id: CUSTOMER_ID } })).noShowCount).toBe(0);
+        });
+      });
+
+      describe('when the work succeeds', () => {
+        it('should keep them, also when a nested call joins the transaction', async () => {
+          await prisma.runInTransaction(() =>
+            prisma.runInTransaction(async () => {
+              await prisma.client.customer.update({ where: { id: CUSTOMER_ID }, data: { noShowCount: 1 } });
+            }),
+          );
+
+          expect((await prisma.customer.findUniqueOrThrow({ where: { id: CUSTOMER_ID } })).noShowCount).toBe(1);
+        });
+      });
+    });
+  });
 });
