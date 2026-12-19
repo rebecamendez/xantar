@@ -15,7 +15,6 @@ interface Props {
   readonly now: Date;
   readonly onMark: (reservation: DayReservation) => void;
   readonly isMarking?: boolean;
-  /** What went wrong the last time it was marked, already in words. */
   readonly error?: string | undefined;
 }
 

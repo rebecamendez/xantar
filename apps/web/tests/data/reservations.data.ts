@@ -131,11 +131,8 @@ export function reservationsThatCancel(): ReturnType<typeof getListMyReservation
   ];
 }
 
-// The day's reservations of the restaurant, for the staff screen. Read at 13:25 on STAFF_DAY.
-
 export const STAFF_DAY = '2030-06-15';
 
-/** The browser's clock for the staff screen: 25 minutes into the 13:00 lunch. */
 export const STAFF_NOW = new Date('2030-06-15T13:25:00');
 
 export const STARTED_LUNCH: DayReservation = {
@@ -207,7 +204,6 @@ export const NOT_MARKABLE: ProblemDetailsResponse = {
 export const MARK_TOO_EARLY = getMarkNoShowMockHandler422(TOO_EARLY_FOR_NO_SHOW);
 export const MARK_NOT_MARKABLE = getMarkNoShowMockHandler409(NOT_MARKABLE);
 
-/** The day as the API answers it: the lunch is confirmed until it is marked, and a no-show after. */
 export function dayThatMarks(): ReturnType<typeof getListDayReservationsMockHandler>[] {
   let marked = false;
   return [

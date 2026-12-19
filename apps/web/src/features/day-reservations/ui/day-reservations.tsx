@@ -12,9 +12,7 @@ import { DayReservationCard } from './day-reservation-card';
 
 interface Props {
   readonly restaurantId: string;
-  /** The day to open, as YYYY-MM-DD. */
   readonly initialDate: string;
-  /** The clock the cards compare the start with. */
   readonly now?: Date;
 }
 

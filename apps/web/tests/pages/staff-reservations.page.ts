@@ -14,7 +14,7 @@ export class StaffReservationsPage {
     this.empty = page.getByRole('status');
   }
 
-  /** The browser's clock, fixed before the page opens: the page reads which reservations have started from it. */
+  /** Fixed before the page opens: which reservations have started depends on it. */
   public async setClock(time: Date): Promise<void> {
     await this.page.clock.setFixedTime(time);
   }

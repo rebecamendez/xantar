@@ -8,14 +8,11 @@ import type { ApiError } from '@/shared/api/problem';
 
 interface MarkNoShow {
   readonly mark: (reservationId: string) => void;
-  /** The id of the reservation being marked, if any. */
   readonly pendingId: string | undefined;
   readonly error: ApiError | null;
-  /** The id of the reservation the error is about. */
   readonly errorId: string | undefined;
 }
 
-/** Marks one reservation and asks for the day again, so it shows as a no-show. */
 export function useMarkReservationNoShow(restaurantId: string): MarkNoShow {
   const queryClient = useQueryClient();
   const mutation = useMarkNoShow<ApiError>({

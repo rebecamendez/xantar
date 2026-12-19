@@ -20,7 +20,6 @@ const meta = {
 
 export default meta;
 
-/** The first card the day lists with the button: the lunch that started. */
 async function firstMarkButton(canvasElement: HTMLElement): Promise<HTMLElement> {
   const [first] = await within(canvasElement).findAllByRole('button', { name: 'Mark as no-show' });
   if (!first) throw new Error('No reservation can be marked.');
