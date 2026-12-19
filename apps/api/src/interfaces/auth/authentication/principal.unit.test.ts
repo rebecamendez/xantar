@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
 import { ANA, CASA_XANTAR, VOICE_AGENT } from '#test/fixtures/casa-xantar.js';
 
-import { type Principal, type RestaurantRole, roleIn, toActor } from './principal.js';
+import { type Principal, type RestaurantRole, toActor } from './principal.js';
 
 function userWithRole(role: RestaurantRole | null, customerId: string | null = ANA.id): Principal {
   return {
@@ -45,30 +44,12 @@ describe('toActor', () => {
         kind: 'service_account',
         serviceAccountId: VOICE_AGENT.id,
         name: VOICE_AGENT.name,
-        restaurantIds: [CASA_XANTAR.id],
       };
 
       expect(toActor(voiceAgent, CASA_XANTAR.id)).toStrictEqual({
         kind: 'service_account',
         serviceAccountId: VOICE_AGENT.id,
       });
-    });
-  });
-
-  describe('roleIn', () => {
-    const voiceAgent: Principal = {
-      kind: 'service_account',
-      serviceAccountId: VOICE_AGENT.id,
-      name: VOICE_AGENT.name,
-      restaurantIds: [CASA_XANTAR.id],
-    };
-
-    it('should make a service account an agent in the restaurants of its key', () => {
-      expect(roleIn(voiceAgent, CASA_XANTAR.id)).toBe('agent');
-    });
-
-    it('should give a service account no role anywhere else', () => {
-      expect(roleIn(voiceAgent, OTHER_RESTAURANT_ID)).toBeNull();
     });
   });
 });

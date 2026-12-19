@@ -32,19 +32,14 @@ describe('RestaurantAccessPolicy', () => {
     });
 
     describe('given a service account', () => {
-      const voiceAgent: Principal = {
-        kind: 'service_account',
-        serviceAccountId: VOICE_AGENT.id,
-        name: VOICE_AGENT.name,
-        restaurantIds: [CASA_XANTAR.id],
-      };
+      it('should allow it in any restaurant', () => {
+        const voiceAgent: Principal = {
+          kind: 'service_account',
+          serviceAccountId: VOICE_AGENT.id,
+          name: VOICE_AGENT.name,
+        };
 
-      it('should allow it in a restaurant of its key', () => {
         expect(policy.book(voiceAgent, CASA_XANTAR.id)).toBe(true);
-      });
-
-      it('should refuse it in a restaurant that is not in its key', () => {
-        expect(policy.book(voiceAgent, OTHER_RESTAURANT_ID)).toBe(false);
       });
     });
 

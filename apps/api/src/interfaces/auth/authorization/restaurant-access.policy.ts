@@ -6,6 +6,6 @@ import { type Principal, roleIn } from '../authentication/principal.js';
 export class RestaurantAccessPolicy {
   public book(principal: Principal | null, restaurantId: string): boolean {
     if (!principal) return false;
-    return roleIn(principal, restaurantId) !== null;
+    return principal.kind === 'service_account' || roleIn(principal, restaurantId) !== null;
   }
 }
