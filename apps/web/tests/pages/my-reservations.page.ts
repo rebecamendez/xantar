@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** The my reservations page, written for the base language, English. */
 export class MyReservationsPage {
@@ -27,6 +27,18 @@ export class MyReservationsPage {
   /** The card of the reservation on a day, written as the page shows it, such as "January 2, 2032". */
   public reservationOn(day: string): Locator {
     return this.main.getByRole('article').filter({ hasText: day }).first();
+  }
+
+  /** On a database that keeps growing, a reservation may be several pages down: go to the end until it shows. */
+  public async reservationOnLoaded(day: string): Promise<Locator> {
+    const card = this.reservationOn(day);
+    await expect
+      .poll(async () => {
+        await this.scrollToTheEnd();
+        return card.isVisible();
+      })
+      .toBe(true);
+    return card;
   }
 
   public async cancelOn(day: string): Promise<void> {
