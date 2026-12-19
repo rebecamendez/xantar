@@ -116,7 +116,7 @@ sequenceDiagram
 ```
 
 - **One client, like one adapter.** Every generated call goes through [http-client.ts](../src/shared/api/http-client.ts): it adds the token, and turns any non-2xx answer into an `ApiError` with the `status` and `code` of the Problem Details ([problem.ts](../src/shared/api/problem.ts)).
-- **Generated code is confined.** It lives in `src/shared/api/generated/`, is not committed and is rebuilt by `pnpm gen:api`. Only `shared/api` and the `api` folder of a feature import it.
+- **Generated code is confined.** It lives in `src/shared/api/generated/`, is not committed and is rebuilt by `pnpm gen:api`. Only `shared/api` and the `api` folder of a feature import it. A paginated list also needs its entry in the `operations` of [orval.config.ts](../orval.config.ts), so Orval generates its infinite hook.
 - **What to read in the generated code.** Nothing in it is reviewed, since it is not committed and `tsc` checks it. When you need to look: `models/` has the types, one short file each; `zod/` has the request schemas the forms use; `endpoints/*.ts` are the hooks, mostly shared helpers around a few lines per endpoint; `endpoints/*.msw.ts` are the mocks, whose random data the tests never use ([testing](architecture-testing.md#e2e-the-page-with-the-apis-contract-as-mock)).
 - **A refused token ends the session.** On a 401 the client forgets the token. There is no refresh: the API has no login yet ([Who is signed in](#who-is-signed-in)).
 - **The `/api` proxy.** The API has no CORS, so the browser calls `/api` on its own origin and Vite forwards it to `API_URL` (default `http://localhost:3000`), in `pnpm dev` and in `pnpm preview`. A deployment must do the same or set `VITE_API_BASE_URL`.

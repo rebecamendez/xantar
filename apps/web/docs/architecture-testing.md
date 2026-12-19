@@ -164,11 +164,12 @@ A test gives the same result on every run: [repo-testing](../../../.claude/rules
 
 ## Fitness functions
 
-A fitness function is a test that walks the source tree, so a new page, feature or component is checked without editing the test. [structure.fitness.unit.test.ts](../src/structure.fitness.unit.test.ts) checks what dependency-cruiser cannot, because it looks at imports and not at what a file holds or whether it exists:
+A fitness function is a test that walks the source tree, so a new page, feature or component is checked without editing the test. [structure.fitness.unit.test.ts](../src/structure.fitness.unit.test.ts) and the ones next to it check what dependency-cruiser cannot, because it looks at imports and not at what a file holds or whether it exists:
 
 - **Every page** has `<name>-page.tsx` and exports `Component`.
 - **Every feature** holds only `api/`, `model/` and `ui/`.
 - **Every shared component** has its story next to it.
+- **Every paginated list of the API** asks Orval for its infinite hook ([paginated-lists.fitness.unit.test.ts](../src/shared/api/paginated-lists.fitness.unit.test.ts)).
 
 Name them `<what>.fitness.unit.test.ts`. They are the one kind of unit test allowed to read files. `pnpm arch:fitness` runs them together with the architecture rules (`lint:arch`); in CI they already run with the unit tests. If a rule can be a dependency-cruiser rule, make it one and not a fitness function.
 
