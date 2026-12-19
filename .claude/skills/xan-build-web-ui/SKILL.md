@@ -18,6 +18,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the web. It ta
 
    - An architecture decision no ADR covers, such as a key new dependency ([repo-docs.adr-for-architecture](../../rules/repo-docs.md#what-goes-where)). If the user agrees, write the ADR yourself, in [apps/web/docs/adrs](../../../apps/web/docs/adrs/index.md), and link it in the PR's warning.
    - Anything new that Base UI, shadcn or a library the repo already uses provides. Use that, as [repo-web-ui.start-from-shadcn](../../rules/repo-web-ui.md) says, and no custom mapping, hardcoded value or workaround. If you think it does not fit, say why and ask first.
+   - A list fed by a paginated endpoint: it loads more as the person scrolls, as [repo-web-ui.load-more](../../rules/repo-web-ui.md) says, and its design needs the states of loading more, the end of the list and a failed page.
    - A new token, or a color, size or font the design needs that the tokens do not have.
    - What the API does not offer yet: the web never edits the generated client, so the API gets its own ticket first ([repo-web-architecture.generated-is-not-ours](../../rules/repo-web-architecture.md)).
    - A change to the architecture docs ([architecture-code](../../../apps/web/docs/architecture-code.md)) or to the testing strategy ([architecture-testing](../../../apps/web/docs/architecture-testing.md)).

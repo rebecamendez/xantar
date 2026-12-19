@@ -13,6 +13,7 @@ The layers keep business logic in one predictable place: if you know which layer
 - Decided in [API ADR 0003](../../apps/api/docs/adrs/0003-dates-times-and-locales.md)
 - Decided in [API ADR 0005](../../apps/api/docs/adrs/0005-mcp-with-nestjs-mcp.md)
 - Decided in [API ADR 0006](../../apps/api/docs/adrs/0006-zod-for-every-dto.md)
+- Decided in [ADR 0005 Paginate lists that can grow](../../docs/adrs/0005-paginate-lists-that-can-grow.md)
 
 ## Rules
 
@@ -54,3 +55,6 @@ The layers keep business logic in one predictable place: if you know which layer
 - [MUST] keep the Prisma-to-domain conversion in the repository as a private `toDomain` method, and the domain-to-Prisma one as a private `toPersistence` method when the repository writes. There are no mapper files. { repo-api-architecture.mapping-location }
 - [MUST] name infrastructure classes after what they implement: `Prisma<Aggregate>Repository`, `<Need>Adapter`. { repo-api-architecture.infrastructure-names }
 - [SHOULD] when a shape has to change, change the golden sample and every copy in the same PR. { repo-api-architecture.change-together }
+- [MUST] decide for every list endpoint whether it is paginated or bounded. A list that grows with the history of a person or a restaurant is paginated; one the business itself limits (a restaurant's day) is declared bounded, with its reason. `list-pagination.fitness.e2e.test.ts` fails on a list that is neither. { repo-api-architecture.paginate-or-bound }
+- [MUST] paginate by cursor: `limit` (20 by default, 50 at most) and an opaque `cursor` in the request, the list and `nextCursor` (`null` on the last page) in the response, and no total. An invalid cursor is a 400 with its own `code`. { repo-api-architecture.cursor-pagination }
+- [MUST] paginate in the database: the repository's query filters by the cursor, orders and takes `limit + 1` rows (the extra one says whether there is a next page). Paginating in memory, loading the rows and slicing them, is the last option: it needs a reason written next to it and the person's OK before doing it. { repo-api-architecture.paginate-in-database }

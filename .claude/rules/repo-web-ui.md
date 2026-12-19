@@ -15,6 +15,7 @@ paths:
 The design system lives in Storybook: see [its welcome page](../../apps/web/src/shared/ui/docs/welcome.mdx), [how we design](../../apps/web/docs/design-system.md) and [Architecture: Code](../../apps/web/docs/architecture-code.md#design-system).
 
 - Decided in [Web ADR 0002](../../apps/web/docs/adrs/0002-error-messages-live-in-the-web.md)
+- Decided in [ADR 0005 Paginate lists that can grow](../../docs/adrs/0005-paginate-lists-that-can-grow.md)
 
 ## Rules
 
@@ -37,6 +38,11 @@ The design system lives in Storybook: see [its welcome page](../../apps/web/src/
 ### Accessibility
 
 - [MUST] use semantic elements and labels: a field has a visible label, an error has `role="alert"`, a result has `role="status"`. { repo-web-ui.semantics }
+
+### Lists
+
+- [MUST] load the next page of a paginated list when its end comes into view, and always offer a "Show more" button as well, so a keyboard or screen reader user can ask for it. { repo-web-ui.load-more }
+- [MUST] announce what a page adds with `aria-live`, and let a failed page be retried without losing what is shown. { repo-web-ui.load-more-feedback }
 
 ### Evidence
 
