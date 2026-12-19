@@ -286,21 +286,22 @@ Every controller and tool declares its providers at class level, even when they 
 
 To narrow one endpoint, decorate the method: `@Authenticate({ providers: [ServiceAccountKeyProvider] })` makes it machines only. A credential the route does not accept counts as none: 401.
 
-**What each caller looks like.** A user brings a JWT and a service account brings an API key; each becomes a `Principal`:
+**What each caller looks like.** A user brings a JWT signed by the identity provider. Its payload:
 
-```text
-User: a JWT signed by the identity provider
-  { "sub": "u-17", "customerId": "c-4",
-    "memberships": [ { "restaurantId": "r-1", "role": "manager" },
-                     { "restaurantId": "r-2", "role": "staff" } ] }
-  → Principal { kind: 'user', userId: 'u-17', customerId: 'c-4', memberships: [...] }
-  → roleIn(r-1) is manager, roleIn(r-2) is staff, and any other restaurant is customer
-
-Service account: an API key, given once to the client
-  xan_<id>_<secret>      the config keeps only  <id>:<hash>:<name>
-  → Principal { kind: 'service_account', serviceAccountId: <id>, name: <name> }
-  → roleIn(any restaurant) is agent
+```json
+{
+  "sub": "u-17",
+  "customerId": "c-4",
+  "memberships": [
+    { "restaurantId": "r-1", "role": "manager" },
+    { "restaurantId": "r-2", "role": "staff" }
+  ]
+}
 ```
+
+It becomes `Principal { kind: 'user', userId: 'u-17', customerId: 'c-4', memberships }`, and `roleIn` gives `manager` in `r-1`, `staff` in `r-2` and `customer` in any other restaurant.
+
+A service account brings an API key, given once to the client: `xan_<id>_<secret>`. The config keeps only `<id>:<hash>:<name>`. It becomes `Principal { kind: 'service_account', serviceAccountId, name }`, and `roleIn` gives `agent` in every restaurant.
 
 **Environments:**
 
