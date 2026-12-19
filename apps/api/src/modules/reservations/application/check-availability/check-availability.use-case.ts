@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { toRestaurantTime } from '#modules/reservations/domain/bookable-restaurant.js';
+import { isLeftOut } from '#modules/reservations/domain/policies/ignored-reservation.policy.js';
 import { assertWithinOpenShift } from '#modules/reservations/domain/policies/open-shift.policy.js';
 import { assertBookableTime } from '#modules/reservations/domain/policies/reservation-time.policy.js';
 import { chooseTable } from '#modules/reservations/domain/policies/table-assignment.policy.js';
@@ -49,7 +50,11 @@ export class CheckAvailabilityUseCase {
         tables: restaurant.tables,
         partySize,
         zone: query.zone,
-        busyTableIds: new Set(overlapping.map((reservation) => reservation.tableId)),
+        busyTableIds: new Set(
+          overlapping
+            .filter((reservation) => !isLeftOut(query.actor, reservation, query.ignoreReservationId))
+            .map((reservation) => reservation.tableId),
+        ),
       });
     } catch (error) {
       if (error instanceof DomainError && isUnavailableReason(error.code)) {

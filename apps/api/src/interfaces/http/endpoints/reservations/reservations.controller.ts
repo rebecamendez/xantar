@@ -212,6 +212,7 @@ export class ReservationsController {
       date: request.date,
       time: request.time,
       zone: request.zone,
+      ignoreReservationId: request.ignoreReservationId,
     };
   }
 

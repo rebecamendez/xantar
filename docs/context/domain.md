@@ -78,7 +78,7 @@ Kept deliberately simple for this first iteration. Each one can be revisited. Wh
 - **Tables.** Tables are never combined: a party bigger than every table is rejected. No minimum party size per table. No cleanup buffer: a table freed at 14:30 can be booked at 14:30.
 - **Availability.** Answers for one specific date, time and party size: yes or no, and why not.
 - **Cancel.** Customers cancel only their own reservations, within the window. Staff, managers and service accounts can cancel any reservation at any time. Only an active reservation can be cancelled. Another customer's reservation is answered as "not found", the same as one that does not exist.
-- **Modify.** Time and party size can change, within the same 2-hour window. The table is reassigned with the same rules; if nothing fits, the reservation stays as it was.
+- **Modify.** Time and party size can change, and the date and zone stay. Customers modify only their own reservations, within the same 2-hour window. Staff and managers can modify any reservation at any time, because a customer may phone the restaurant to ask for it. Only an active reservation can be modified. Another customer's reservation is answered as "not found", as in cancel. The table is reassigned with the same rules; if nothing fits, the reservation stays as it was.
 - **No-show.** Only staff and managers, only on a `confirmed` reservation, only after its start time. It increments the customer's no-show count.
 - **Day reservations.** Staff and managers see their restaurant's reservations of one day, by time, with each customer's name, phone and no-show count. The day is the restaurant's local day. Customers never see other people's reservations.
 - **No-show history.** Counts forever. No expiry yet.

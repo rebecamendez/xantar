@@ -294,6 +294,24 @@ describe('ReservationsController over HTTP', () => {
             ]) as unknown,
           });
         });
+
+        it('should refuse a reservation id that is not a UUID (400 Bad Request)', async () => {
+          const response = await checkAvailability({ ...saturdayDinnerForTwo, ignoreReservationId: 'not-an-id' });
+
+          expect(response.status).toBe(400);
+        });
+      });
+
+      describe('when a reservation to leave out is named', () => {
+        it('should accept it (200 OK)', async () => {
+          const response = await checkAvailability({
+            ...saturdayDinnerForTwo,
+            ignoreReservationId: RESERVATION_IDS.far,
+          });
+
+          expect(response.status).toBe(200);
+          expect(await response.json()).toStrictEqual({ available: true });
+        });
       });
     });
   });

@@ -15,5 +15,9 @@ export const checkAvailabilityRequest = z.strictObject({
     .regex(LOCAL_TIME_PATTERN, 'must be HH:mm')
     .meta({ description: "Local time, in the restaurant's time zone.", example: '21:00' }),
   zone: z.enum(TABLE_ZONES).optional().meta({ description: 'Only count tables in this zone.' }),
+  ignoreReservationId: z.uuid().optional().meta({
+    description: 'A reservation to leave out, so one being changed does not compete with itself.',
+    example: '01900000-0000-7000-8000-000000000a01',
+  }),
 });
 export type CheckAvailabilityRequest = z.infer<typeof checkAvailabilityRequest>;
