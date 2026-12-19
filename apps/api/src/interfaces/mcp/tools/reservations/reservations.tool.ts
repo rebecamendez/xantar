@@ -183,6 +183,7 @@ export class ReservationsTool {
       date: input.date,
       time: input.time,
       zone: input.zone,
+      ignoreReservationId: input.ignoreReservationId,
     };
   }
 
