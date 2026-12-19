@@ -1,14 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
+import { ReservationRepository } from '#modules/reservations/domain/ports/reservation-repository.port.js';
+import { SlotAlreadyTakenError } from '#modules/reservations/domain/reservation.errors.js';
+import { ACTIVE_STATUSES, Reservation } from '#modules/reservations/domain/reservation.js';
+import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
+import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
 import type { Reservation as ReservationRow } from '#shared/infrastructure/postgres/generated/client.js';
 import { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { isConstraintViolation, toDate, toInstant } from '#shared/infrastructure/postgres/prisma-mapping.js';
-
-import { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
-import { SlotAlreadyTakenError } from '../../domain/reservation.errors.js';
-import { ACTIVE_STATUSES, Reservation } from '../../domain/reservation.js';
-import { PartySize } from '../../domain/value-objects/party-size.js';
-import { TimeSlot } from '../../domain/value-objects/time-slot.js';
 
 /** Exclusion constraint, hand-written at the end of the init migration. */
 const NO_OVERLAP_CONSTRAINT = 'reservations_no_overlap';

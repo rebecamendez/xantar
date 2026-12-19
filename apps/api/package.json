@@ -16,6 +16,10 @@
     "#interfaces/*": {
       "xantar:source": "./src/interfaces/*",
       "default": "./dist/interfaces/*"
+    },
+    "#app.module.js": {
+      "xantar:source": "./src/app.module.ts",
+      "default": "./dist/app.module.js"
     }
   },
   "scripts": {

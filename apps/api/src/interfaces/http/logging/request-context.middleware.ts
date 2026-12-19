@@ -1,6 +1,7 @@
 import { Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 
+import { actorFieldsOf } from '#interfaces/auth/authentication/principal.js';
 import { outcomeOfStatus } from '#shared/domain/log-fields.js';
 import {
   newRequestContext,
@@ -8,8 +9,6 @@ import {
   requestContext,
 } from '#shared/infrastructure/logging/request-context.js';
 import { TypedLogger } from '#shared/infrastructure/logging/typed-logger.js';
-
-import { actorFieldsOf } from '../../auth/authentication/principal.js';
 
 const REQUEST_ID = /^[\w.-]{1,64}$/;
 // W3C Trace Context: version-traceId-parentId-flags.

@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 
+import { toRestaurantTime } from '#modules/reservations/domain/bookable-restaurant.js';
+import { assertWithinOpenShift } from '#modules/reservations/domain/policies/open-shift.policy.js';
+import { assertBookableTime } from '#modules/reservations/domain/policies/reservation-time.policy.js';
+import { chooseTable } from '#modules/reservations/domain/policies/table-assignment.policy.js';
+import { ReservationRepository } from '#modules/reservations/domain/ports/reservation-repository.port.js';
+import { RestaurantCatalogPort } from '#modules/reservations/domain/ports/restaurant-catalog.port.js';
+import { RestaurantNotFoundError } from '#modules/reservations/domain/reservation.errors.js';
+import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
+import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
 import { Clock } from '#shared/domain/clock.js';
 import { DomainError } from '#shared/domain/domain-error.js';
 
-import { toRestaurantTime } from '../../domain/bookable-restaurant.js';
-import { assertWithinOpenShift } from '../../domain/policies/open-shift.policy.js';
-import { assertBookableTime } from '../../domain/policies/reservation-time.policy.js';
-import { chooseTable } from '../../domain/policies/table-assignment.policy.js';
-import { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
-import { RestaurantCatalogPort } from '../../domain/ports/restaurant-catalog.port.js';
-import { RestaurantNotFoundError } from '../../domain/reservation.errors.js';
-import { PartySize } from '../../domain/value-objects/party-size.js';
-import { TimeSlot } from '../../domain/value-objects/time-slot.js';
 import {
   type CheckAvailabilityQuery,
   type CheckAvailabilityResult,

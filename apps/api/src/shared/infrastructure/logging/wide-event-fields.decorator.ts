@@ -2,7 +2,7 @@ import { type ExecutionContext, SetMetadata } from '@nestjs/common';
 import type { Reflector } from '@nestjs/core';
 import type * as z from 'zod';
 
-import type { LogFields } from '../../domain/log-fields.js';
+import type { LogFields } from '#shared/domain/log-fields.js';
 
 const WIDE_EVENT_FIELDS = 'xantar:wide-event-fields';
 

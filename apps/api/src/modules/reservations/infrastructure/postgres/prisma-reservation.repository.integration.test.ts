@@ -1,15 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { SlotAlreadyTakenError } from '#modules/reservations/domain/reservation.errors.js';
+import { Reservation } from '#modules/reservations/domain/reservation.js';
+import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
+import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
 import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
 import { OTHER_RESTAURANT_ID, testUuid } from '#test/builders/prisma/ids.js';
 import { PrismaReservationBuilder } from '#test/builders/prisma/reservation.builder.js';
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER } from '#test/fixtures/casa-xantar.js';
 import { startDatabaseContainer, type TestDatabase } from '#test/support/testcontainers.setup.js';
 
-import { SlotAlreadyTakenError } from '../../domain/reservation.errors.js';
-import { Reservation } from '../../domain/reservation.js';
-import { PartySize } from '../../domain/value-objects/party-size.js';
-import { TimeSlot } from '../../domain/value-objects/time-slot.js';
 import { PrismaReservationRepository } from './prisma-reservation.repository.js';
 
 let database: TestDatabase | undefined;

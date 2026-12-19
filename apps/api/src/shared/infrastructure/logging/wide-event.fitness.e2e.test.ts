@@ -3,12 +3,11 @@ import { connectMcpClient } from '@nestjs/mcp/testing';
 import { DECORATORS } from '@nestjs/swagger';
 import { describe, expect, it } from 'vitest';
 
+import { AppModule } from '#app.module.js';
 import { controllersOf } from '#test/support/controllers.js';
 import { useTestApp } from '#test/support/e2e.js';
 import type { LogLine } from '#test/support/logs.js';
 import { label, type ServedRoute, servedRoutes } from '#test/support/routes.js';
-
-import { AppModule } from '../../../app.module.js';
 
 // Fitness function: walks every HTTP route and MCP tool, so a new one is checked without editing this file.
 // Anonymous calls are enough: a refusal writes its wide event like any other end, and needs no database.

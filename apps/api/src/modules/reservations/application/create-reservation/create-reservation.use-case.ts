@@ -1,22 +1,22 @@
 import { Injectable } from '@nestjs/common';
 
+import { toRestaurantTime } from '#modules/reservations/domain/bookable-restaurant.js';
+import { assertCustomerCanBook } from '#modules/reservations/domain/policies/no-show.policy.js';
+import { assertWithinOpenShift } from '#modules/reservations/domain/policies/open-shift.policy.js';
+import { assertMayActFor } from '#modules/reservations/domain/policies/reservation-ownership.policy.js';
+import { assertBookableTime } from '#modules/reservations/domain/policies/reservation-time.policy.js';
+import { chooseTable } from '#modules/reservations/domain/policies/table-assignment.policy.js';
+import { NoShowHistoryPort } from '#modules/reservations/domain/ports/no-show-history.port.js';
+import { ReservationRepository } from '#modules/reservations/domain/ports/reservation-repository.port.js';
+import { RestaurantCatalogPort } from '#modules/reservations/domain/ports/restaurant-catalog.port.js';
+import { CustomerNotFoundError, RestaurantNotFoundError } from '#modules/reservations/domain/reservation.errors.js';
+import { Reservation } from '#modules/reservations/domain/reservation.js';
+import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
+import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
 import { Clock } from '#shared/domain/clock.js';
 import { DebugLogger } from '#shared/domain/debug-logger.js';
 import { IdGenerator } from '#shared/domain/id-generator.js';
 
-import { toRestaurantTime } from '../../domain/bookable-restaurant.js';
-import { assertCustomerCanBook } from '../../domain/policies/no-show.policy.js';
-import { assertWithinOpenShift } from '../../domain/policies/open-shift.policy.js';
-import { assertMayActFor } from '../../domain/policies/reservation-ownership.policy.js';
-import { assertBookableTime } from '../../domain/policies/reservation-time.policy.js';
-import { chooseTable } from '../../domain/policies/table-assignment.policy.js';
-import { NoShowHistoryPort } from '../../domain/ports/no-show-history.port.js';
-import { ReservationRepository } from '../../domain/ports/reservation-repository.port.js';
-import { RestaurantCatalogPort } from '../../domain/ports/restaurant-catalog.port.js';
-import { CustomerNotFoundError, RestaurantNotFoundError } from '../../domain/reservation.errors.js';
-import { Reservation } from '../../domain/reservation.js';
-import { PartySize } from '../../domain/value-objects/party-size.js';
-import { TimeSlot } from '../../domain/value-objects/time-slot.js';
 import type { CreateReservationCommand, CreateReservationResult } from './create-reservation.command.js';
 
 @Injectable()

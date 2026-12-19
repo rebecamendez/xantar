@@ -1,11 +1,11 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
+import { AppModule } from '#app.module.js';
 import { setupApiDocs } from '#interfaces/http/openapi/openapi.js';
 import { Clock } from '#shared/domain/clock.js';
 import { LOG_DESTINATION } from '#shared/infrastructure/logging/log-destination.js';
 
-import { AppModule } from '../../src/app.module.js';
 import { newServiceAccountKey, TEST_JWT } from './credentials.js';
 import { TestLogs } from './logs.js';
 

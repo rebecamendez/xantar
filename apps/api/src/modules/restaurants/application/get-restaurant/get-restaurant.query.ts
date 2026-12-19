@@ -1,4 +1,4 @@
-import type { TableZone } from '../../domain/restaurant.js';
+import type { TableZone } from '#modules/restaurants/domain/restaurant.js';
 
 export type { TableZone };
 

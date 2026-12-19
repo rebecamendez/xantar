@@ -1,16 +1,15 @@
-import type { Actor } from '#shared/domain/actor.js';
-
-import type { TableZone } from '../../domain/bookable-restaurant.js';
+import type { TableZone } from '#modules/reservations/domain/bookable-restaurant.js';
 import type {
   MisalignedStartTimeError,
   NoTableAvailableError,
   OutsideOpenShiftError,
   PartyTooLargeError,
   ReservationInThePastError,
-} from '../../domain/reservation.errors.js';
+} from '#modules/reservations/domain/reservation.errors.js';
+import type { Actor } from '#shared/domain/actor.js';
 
 export type { Actor, TableZone };
-export { TABLE_ZONES } from '../../domain/bookable-restaurant.js';
+export { TABLE_ZONES } from '#modules/reservations/domain/bookable-restaurant.js';
 
 type UnavailableError =
   | ReservationInThePastError
