@@ -261,22 +261,39 @@ flowchart LR
     data --> uc([use case])
 ```
 
-- **Authentication: who are you?** A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
-- **Authorization: may you do this?** Two steps, and either can answer 403:
-  1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
-  2. **Data check**, in the domain: `toActor(principal)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
-
 Both guards deny by default: a forgotten `@Can` closes an endpoint instead of opening it.
 
-| Where                 | Authentication                                             | Authorization                                                                  |
-| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Global (`AuthModule`) | Every route needs a caller; both providers accepted        | Every route needs a `@Can`                                                     |
-| Controller/tool class | `@Authenticate({ providers: [...] })`, or `@Public()`      | A class `@Can` applies to every handler                                        |
-| Endpoint (method)     | `@Authenticate(...)` merges over the class, field by field | Method `@Can`s add to the class ones; `@Public()` or `@Can.Anyone()` lift them |
+### Authentication: who are you?
+
+A global guard: the controller's (or tool's) providers try the credential. `JwtUserProvider` reads a user JWT and `ServiceAccountKeyProvider` an API key (`xan_<id>_<secret>`); each builds a `Principal`. If none recognizes it: 401.
+
+| Where                 | Rule                                                       |
+| --------------------- | ---------------------------------------------------------- |
+| Global (`AuthModule`) | Every route needs a caller; both providers accepted        |
+| Controller/tool class | `@Authenticate({ providers: [...] })`, or `@Public()`      |
+| Endpoint (method)     | `@Authenticate(...)` merges over the class, field by field |
 
 Every controller and tool declares its providers at class level, even when they match the default, so it reads on its own: see the [controller golden sample](../src/interfaces/http/endpoints/reservations/reservations.controller.ts).
 
 To narrow one endpoint, decorate the method: `@Authenticate({ providers: [ServiceAccountKeyProvider] })` makes it machines only. A credential the route does not accept counts as none: 401.
+
+**Environments:**
+
+- User tokens are checked for issuer and audience, so a token for another API or environment gets a 401.
+- API keys are per deployment (`SERVICE_ACCOUNT_KEYS`), so a key from another environment is unknown there: also 401.
+
+### Authorization: may you do this?
+
+Two steps, and either can answer 403:
+
+1. **Role check**, a global guard: `@Can(RestaurantAccessPolicy, 'book', ...)` runs before the handler and sees only route params (or a tool's input), so it can only check roles ("are you staff here?").
+2. **Data check**, in the domain: `toActor(principal)` gives the use case an `Actor`, and a policy such as `assertMayActFor` decides with the data ("is this reservation yours?"). The domain never sees tokens or roles.
+
+| Where                 | Rule                                                                           |
+| --------------------- | ------------------------------------------------------------------------------ |
+| Global (`AuthModule`) | Every route needs a `@Can`                                                     |
+| Controller/tool class | A class `@Can` applies to every handler                                        |
+| Endpoint (method)     | Method `@Can`s add to the class ones; `@Public()` or `@Can.Anyone()` lift them |
 
 **Roles:** who does what is business, so it lives in [the actors of the domain](../../../docs/context/domain.md#who-is-involved) and in the "Who" column of [modules](context/modules.md); this page does not repeat it. This is how each caller reaches the two checks:
 
@@ -288,13 +305,8 @@ To narrow one endpoint, decorate the method: `@Authenticate({ providers: [Servic
 | Service account | API key                                              | `agent` in the restaurants of its key | `service_account`                    |
 
 - Roles are per restaurant: the token lists one role for each restaurant, and `roleIn` reads the one that matches the request.
+- A service account is an `agent` in the restaurants its key lists (`SERVICE_ACCOUNT_KEYS`, `id:hash:name:restaurantIds`), and has no role anywhere else: 403. It is not a `customer` because it acts for any customer.
 - Today the only ability is `book`. Each new use case with a different audience adds its own (for example, marking a no-show is for staff and managers only), so the role check keeps answering "which role", and never "whose data".
-
-**Environments and tenants:**
-
-- User tokens are checked for issuer and audience, so a token for another API or environment gets a 401.
-- API keys are per deployment (`SERVICE_ACCOUNT_KEYS`), so a key from another environment is unknown there: also 401.
-- A service account is an `agent` in the restaurants its key lists (`SERVICE_ACCOUNT_KEYS`, `id:hash:name:restaurantIds`), and has no role anywhere else: 403. It is not a `customer` because it acts for any customer. Today the only ability is `book`.
 
 ## Errors
 
