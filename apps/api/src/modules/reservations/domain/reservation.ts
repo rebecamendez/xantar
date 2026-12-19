@@ -46,6 +46,18 @@ export class Reservation {
     return new Reservation(props);
   }
 
+  public cancel(): Reservation {
+    return new Reservation({
+      id: this.id,
+      restaurantId: this.restaurantId,
+      tableId: this.tableId,
+      customerId: this.customerId,
+      partySize: this.partySize,
+      slot: this.slot,
+      status: 'cancelled',
+    });
+  }
+
   public isActive(): boolean {
     return ACTIVE_STATUSES.some((status) => status === this.status);
   }

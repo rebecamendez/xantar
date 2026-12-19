@@ -76,6 +76,26 @@ describe('PrismaReservationRepository', () => {
     await database?.stop();
   });
 
+  describe('findById', () => {
+    describe('given a saved reservation', () => {
+      it('should find it in its restaurant, whatever its status', async () => {
+        const found = await repository.findById(CASA_XANTAR.id, DINNER_ID);
+
+        expect(found).toMatchObject({ id: DINNER_ID, restaurantId: CASA_XANTAR.id, status: 'confirmed' });
+      });
+
+      it('should not find it through another restaurant', async () => {
+        expect(await repository.findById(OTHER_RESTAURANT_ID, DINNER_ID)).toBeNull();
+      });
+    });
+
+    describe('given an id that does not exist', () => {
+      it('should find nothing', async () => {
+        expect(await repository.findById(CASA_XANTAR.id, testUuid(99))).toBeNull();
+      });
+    });
+  });
+
   describe('findActiveOverlapping', () => {
     describe('given a saved dinner reservation from 20:00 to 21:30', () => {
       it('should find it for an overlapping slot', async () => {

@@ -2,6 +2,9 @@ import type { Reservation } from '../reservation.js';
 import type { TimeSlot } from '../value-objects/time-slot.js';
 
 export abstract class ReservationRepository {
+  /** A reservation of the restaurant, in any status. */
+  public abstract findById(restaurantId: string, reservationId: string): Promise<Reservation | null>;
+
   /** Active (pending or confirmed) reservations of the restaurant whose slot overlaps `slot`. */
   public abstract findActiveOverlapping(restaurantId: string, slot: TimeSlot): Promise<Reservation[]>;
 

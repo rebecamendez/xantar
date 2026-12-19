@@ -8,12 +8,20 @@ import { JwtUserProvider } from '#interfaces/auth/authentication/providers/jwt-u
 import { ServiceAccountKeyProvider } from '#interfaces/auth/authentication/providers/service-account-key.provider.js';
 import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restaurant-access.policy.js';
 import { ToolErrorFilter } from '#interfaces/mcp/errors/tool-error.filter.js';
+import type { CancelReservationCommand } from '#modules/reservations/application/cancel-reservation/cancel-reservation.command.js';
+import { CancelReservationUseCase } from '#modules/reservations/application/cancel-reservation/cancel-reservation.use-case.js';
 import type { CheckAvailabilityQuery } from '#modules/reservations/application/check-availability/check-availability.query.js';
 import { CheckAvailabilityUseCase } from '#modules/reservations/application/check-availability/check-availability.use-case.js';
 import { type CreateReservationCommand } from '#modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
+import { type CancelReservationRequest, cancelReservationRequest } from './dtos/cancel-reservation.request.js';
+import {
+  type CancelReservationResponse,
+  cancelReservationResponse,
+  toResponse as toCancelResponse,
+} from './dtos/cancel-reservation.response.js';
 import { type CheckAvailabilityRequest, checkAvailabilityRequest } from './dtos/check-availability.request.js';
 import {
   type CheckAvailabilityResponse,
@@ -38,6 +46,7 @@ export class ReservationsTool {
   constructor(
     private readonly createReservation: CreateReservationUseCase,
     private readonly checkAvailability: CheckAvailabilityUseCase,
+    private readonly cancelReservation: CancelReservationUseCase,
   ) {}
 
   @Tool({
@@ -106,6 +115,34 @@ export class ReservationsTool {
     const query = this.toQuery(principal, input);
     const result = await this.checkAvailability.execute(query);
     return toAvailabilityResponse(result);
+  }
+
+  @Tool({
+    name: 'cancel_reservation',
+    title: 'Cancel a reservation',
+    description:
+      'Cancels a reservation and frees its table. A customer can cancel their own up to 2 hours before it starts; ' +
+      'staff, managers and service accounts, at any time. ' +
+      'A refusal comes back as an error with a stable `code`, such as `reservation.too_late_to_cancel`.',
+    inputSchema: cancelReservationRequest,
+    outputSchema: cancelReservationResponse,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  })
+  @Can(RestaurantAccessPolicy, 'cancel', restaurantIdInput)
+  @WideEventFields({
+    response: (response: CancelReservationResponse) => ({ reservationId: response.id }),
+  })
+  public async cancel(
+    input: CancelReservationRequest,
+    @CurrentUser() principal: Principal,
+  ): Promise<CancelReservationResponse> {
+    const command: CancelReservationCommand = {
+      actor: toActor(principal, input.restaurantId),
+      restaurantId: input.restaurantId,
+      reservationId: input.reservationId,
+    };
+    const result = await this.cancelReservation.execute(command);
+    return toCancelResponse(result);
   }
 
   private toQuery(principal: Principal, input: CheckAvailabilityRequest): CheckAvailabilityQuery {

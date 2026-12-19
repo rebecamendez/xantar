@@ -40,4 +40,16 @@ describe('Reservation', () => {
       });
     });
   });
+
+  describe('given an active reservation', () => {
+    describe('when it is cancelled', () => {
+      it('should be cancelled and release its table', () => {
+        const cancelled = Reservation.create(props).cancel();
+
+        expect(cancelled.status).toBe('cancelled');
+        expect(cancelled.isActive()).toBe(false);
+        expect(cancelled.id).toBe(props.id);
+      });
+    });
+  });
 });

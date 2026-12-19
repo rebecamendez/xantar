@@ -29,6 +29,16 @@ export class NotYourReservationError extends DomainError {
   }
 }
 
+/** Also answered for another customer's reservation, so nobody can tell which ids exist. */
+export class ReservationNotFoundError extends DomainError {
+  public readonly kind = 'not_found';
+  public readonly code = 'reservation.not_found';
+
+  constructor(reservationId: string) {
+    super(`Reservation ${reservationId} does not exist.`);
+  }
+}
+
 export class InvalidPartySizeError extends DomainError {
   public readonly kind = 'rule_violation';
   public readonly code = 'reservation.invalid_party_size';
@@ -108,5 +118,23 @@ export class SlotAlreadyTakenError extends DomainError {
 
   constructor() {
     super('That table was just booked for an overlapping time.');
+  }
+}
+
+export class ReservationNotCancellableError extends DomainError {
+  public readonly kind = 'conflict';
+  public readonly code = 'reservation.not_cancellable';
+
+  constructor() {
+    super('Only an active reservation can be cancelled.');
+  }
+}
+
+export class TooLateToCancelError extends DomainError {
+  public readonly kind = 'rule_violation';
+  public readonly code = 'reservation.too_late_to_cancel';
+
+  constructor(minimumNoticeHours: number) {
+    super(`Customers can cancel up to ${String(minimumNoticeHours)} hours before the reservation starts.`);
   }
 }
