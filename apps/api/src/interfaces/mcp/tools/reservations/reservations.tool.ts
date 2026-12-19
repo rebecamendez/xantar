@@ -14,6 +14,8 @@ import type { CheckAvailabilityQuery } from '#modules/reservations/application/c
 import { CheckAvailabilityUseCase } from '#modules/reservations/application/check-availability/check-availability.use-case.js';
 import { type CreateReservationCommand } from '#modules/reservations/application/create-reservation/create-reservation.command.js';
 import { CreateReservationUseCase } from '#modules/reservations/application/create-reservation/create-reservation.use-case.js';
+import type { MarkNoShowCommand } from '#modules/reservations/application/mark-no-show/mark-no-show.command.js';
+import { MarkNoShowUseCase } from '#modules/reservations/application/mark-no-show/mark-no-show.use-case.js';
 import { WideEventFields } from '#shared/infrastructure/logging/wide-event-fields.decorator.js';
 
 import { type CancelReservationRequest, cancelReservationRequest } from './dtos/cancel-reservation.request.js';
@@ -34,6 +36,12 @@ import {
   createReservationResponse,
   toResponse,
 } from './dtos/create-reservation.response.js';
+import { type MarkNoShowRequest, markNoShowRequest } from './dtos/mark-no-show.request.js';
+import {
+  type MarkNoShowResponse,
+  markNoShowResponse,
+  toResponse as toNoShowResponse,
+} from './dtos/mark-no-show.response.js';
 
 function restaurantIdInput(context: ExecutionContext): [string] {
   return [McpExecutionContext.create(context).getInput<{ restaurantId: string }>().restaurantId];
@@ -47,6 +55,7 @@ export class ReservationsTool {
     private readonly createReservation: CreateReservationUseCase,
     private readonly checkAvailability: CheckAvailabilityUseCase,
     private readonly cancelReservation: CancelReservationUseCase,
+    private readonly markNoShow: MarkNoShowUseCase,
   ) {}
 
   @Tool({
@@ -143,6 +152,27 @@ export class ReservationsTool {
     };
     const result = await this.cancelReservation.execute(command);
     return toCancelResponse(result);
+  }
+
+  @Tool({
+    name: 'mark_no_show',
+    title: 'Mark a no-show',
+    description:
+      "Marks a confirmed reservation as a no-show, once it has started, and adds one to the customer's no-shows. " +
+      'Only staff and managers of the restaurant. It cannot be undone. ' +
+      'A refusal comes back as an error with a stable `code`, such as `reservation.not_started`.',
+    inputSchema: markNoShowRequest,
+    outputSchema: markNoShowResponse,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  })
+  @Can(RestaurantAccessPolicy, 'markNoShow', restaurantIdInput)
+  @WideEventFields({
+    response: (response: MarkNoShowResponse) => ({ reservationId: response.id }),
+  })
+  public async noShow(input: MarkNoShowRequest): Promise<MarkNoShowResponse> {
+    const command: MarkNoShowCommand = { restaurantId: input.restaurantId, reservationId: input.reservationId };
+    const result = await this.markNoShow.execute(command);
+    return toNoShowResponse(result);
   }
 
   private toQuery(principal: Principal, input: CheckAvailabilityRequest): CheckAvailabilityQuery {
