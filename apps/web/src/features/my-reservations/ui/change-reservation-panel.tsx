@@ -21,7 +21,6 @@ interface Props {
 
 const SIZE_ITEMS = PARTY_SIZES.map((size) => ({ value: String(size), label: String(size) }));
 
-/** Hours that cannot take the change are struck through, and nothing is saved unless a table fits. */
 export function ChangeReservationPanel({ reservation, onChanged, onClose }: Props): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const [partySize, setPartySize] = useState(reservation.partySize);

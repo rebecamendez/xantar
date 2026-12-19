@@ -5,7 +5,7 @@ import type { ApiError } from '@/shared/api/problem';
 
 import type { MyReservation } from '../model/my-reservation';
 
-/** Whether each time takes the party size, not counting the reservation itself. */
+/** Leaves the reservation itself out, so its own table does not count as taken. */
 export function useAvailabilityForChange(
   reservation: Pick<MyReservation, 'id' | 'restaurantId' | 'date'>,
   times: readonly string[],

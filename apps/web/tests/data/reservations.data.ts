@@ -197,7 +197,6 @@ export const CHANGE_OPTIONS = getCheckAvailabilityMockHandler(({ request }) => {
   const fits = params.get('time') !== '21:15' && Number(params.get('partySize')) <= 3;
   return fits ? { available: true } : { available: false, reason: 'reservation.no_table_available' };
 });
-/** Every time is free, whatever the party size. */
 export const CHANGE_OPTIONS_ALL_FREE = getCheckAvailabilityMockHandler({ available: true });
 export const CHANGE_SAVES = getModifyReservationMockHandler();
 export const CHANGE_TOO_LATE = getModifyReservationMockHandler422(TOO_LATE_TO_MODIFY);

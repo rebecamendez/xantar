@@ -19,7 +19,7 @@ interface ChangeReservation {
   readonly error: ApiError | null;
 }
 
-/** Changes the time and party size of one reservation and asks for the list again, so it shows the new table. */
+/** Asks for the list again, so it shows the new table. */
 export function useChangeMyReservation(onChanged: () => void): ChangeReservation {
   const queryClient = useQueryClient();
   const mutation = useModifyReservation<ApiError>({

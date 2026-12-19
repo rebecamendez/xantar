@@ -9,7 +9,6 @@ function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-/** The quarter hours around a time, within its day. */
 export function timesAround(time: string): readonly string[] {
   const [hours = 0, minutes = 0] = time.split(':').map(Number);
   const current = hours * 60 + minutes;

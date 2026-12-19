@@ -14,9 +14,7 @@ interface Props {
   readonly isCancelling?: boolean;
   /** Left out when it cannot be changed, like `onCancel`. */
   readonly onChange?: ((reservation: MyReservation) => void) | undefined;
-  /** The panel to change it, open under the buttons. */
   readonly changePanel?: React.ReactNode;
-  /** What to tell about it, such as that it has just changed. */
   readonly notice?: string | undefined;
   /** What went wrong the last time it was cancelled, already in words. */
   readonly error?: string | undefined;
