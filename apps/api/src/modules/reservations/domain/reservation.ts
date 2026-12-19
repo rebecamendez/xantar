@@ -58,7 +58,6 @@ export class Reservation {
     });
   }
 
-  /** The same reservation at another time, for another party, at the table chosen for it. */
   public modify(change: {
     readonly partySize: PartySize;
     readonly slot: TimeSlot;
