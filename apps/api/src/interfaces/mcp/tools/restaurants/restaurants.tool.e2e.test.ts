@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PrismaService } from '#shared/infrastructure/postgres/prisma.service.js';
+import { PrismaCustomerBuilder } from '#test/builders/prisma/customer.builder.js';
 import { OTHER_RESTAURANT_ID } from '#test/builders/prisma/ids.js';
+import { PrismaReservationBuilder } from '#test/builders/prisma/reservation.builder.js';
 import { PrismaRestaurantBuilder } from '#test/builders/prisma/restaurant.builder.js';
 import { PrismaShiftBuilder } from '#test/builders/prisma/shift.builder.js';
-import { CASA_XANTAR, CASA_XANTAR_SHIFT_TIMES, LUNCH_SHIFT } from '#test/fixtures/casa-xantar.js';
+import { PrismaTableBuilder } from '#test/builders/prisma/table.builder.js';
+import { CASA_XANTAR, CASA_XANTAR_SHIFT_TIMES, exampleTable, LUNCH_SHIFT } from '#test/fixtures/casa-xantar.js';
 import { userToken } from '#test/support/credentials.js';
 import { expectToolError, useTestApp } from '#test/support/e2e.js';
 
@@ -21,13 +24,20 @@ const otherRestaurantManagerToken = userToken({
 const MONDAY = 1;
 const TUESDAY_LUNCH = CASA_XANTAR_SHIFT_TIMES[0];
 
+// T1 has the Saturday dinner reservation to come; T2 has none.
+const T1 = exampleTable('T1');
+const T2 = exampleTable('T2');
+
 async function prepareScenario(prisma: PrismaService): Promise<void> {
   await new PrismaRestaurantBuilder(prisma).save();
   await Promise.all(CASA_XANTAR_SHIFT_TIMES.map((shift) => new PrismaShiftBuilder(prisma).save(shift)));
+  await Promise.all([new PrismaTableBuilder(prisma).save(T1), new PrismaTableBuilder(prisma).save(T2)]);
+  await new PrismaCustomerBuilder(prisma).save();
+  await new PrismaReservationBuilder(prisma).save();
 }
 
 describe('RestaurantsTool over MCP', () => {
-  const api = useTestApp({ database: 'restaurants-mcp', prepare: prepareScenario });
+  const api = useTestApp({ database: 'restaurants-mcp', now: '2026-12-01T10:00:00Z', prepare: prepareScenario });
 
   const mondayLunch = { restaurantId, weekday: MONDAY, ...LUNCH_SHIFT };
 
@@ -122,6 +132,78 @@ describe('RestaurantsTool over MCP', () => {
 
           expectToolError(result, 'auth.forbidden');
         });
+      });
+    });
+  });
+
+  describe('tables', () => {
+    const newTable = { restaurantId, code: 'P9', capacity: 4, zone: 'terrace' };
+
+    describe('add-table (add_table)', () => {
+      describe('when the manager adds a new table', () => {
+        it('should add it (result)', async () => {
+          const result = await api.callTool('add_table', newTable, { token: managerToken });
+
+          expect(result.isError).toBeUndefined();
+          expect(result.structuredContent).toStrictEqual({
+            id: expect.stringMatching(UUID_V7) as unknown,
+            code: 'P9',
+            capacity: 4,
+            zone: 'terrace',
+          });
+        });
+      });
+
+      describe('given a table with the code T1', () => {
+        it('should refuse another with that code (tool error table.code_taken)', async () => {
+          const result = await api.callTool('add_table', { ...newTable, code: 'T1' }, { token: managerToken });
+
+          expectToolError(result, 'table.code_taken');
+        });
+      });
+
+      describe('given staff', () => {
+        it('should refuse them (tool error auth.forbidden)', async () => {
+          const result = await api.callTool('add_table', newTable, { token: staffToken });
+
+          expectToolError(result, 'auth.forbidden');
+        });
+      });
+    });
+
+    describe('update_table', () => {
+      it('should change a table with no reservations to come (result)', async () => {
+        const result = await api.callTool(
+          'update_table',
+          { restaurantId, tableId: T2.id, code: 'B9', capacity: 1, zone: 'bar' },
+          { token: managerToken },
+        );
+
+        expect(result.structuredContent).toStrictEqual({ id: T2.id, code: 'B9', capacity: 1, zone: 'bar' });
+      });
+
+      it('should refuse a capacity below a party to come (tool error table.too_small_for_reservations)', async () => {
+        const result = await api.callTool(
+          'update_table',
+          { restaurantId, tableId: T1.id, code: 'T1', capacity: 1, zone: 'dining_room' },
+          { token: managerToken },
+        );
+
+        expectToolError(result, 'table.too_small_for_reservations');
+      });
+    });
+
+    describe('remove_table', () => {
+      it('should refuse a table with a reservation to come (tool error table.has_upcoming_reservations)', async () => {
+        const result = await api.callTool('remove_table', { restaurantId, tableId: T1.id }, { token: managerToken });
+
+        expectToolError(result, 'table.has_upcoming_reservations');
+      });
+
+      it('should remove a table with none (result)', async () => {
+        const result = await api.callTool('remove_table', { restaurantId, tableId: T2.id }, { token: managerToken });
+
+        expect(result.structuredContent).toStrictEqual({ id: T2.id });
       });
     });
   });
