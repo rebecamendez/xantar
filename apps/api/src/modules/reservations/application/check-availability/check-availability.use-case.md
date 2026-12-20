@@ -28,7 +28,7 @@ sequenceDiagram
 
 It runs the same checks as [create reservation](../create-reservation/create-reservation.use-case.md), but a check that means "no table then" is an answer, not an error: `{ available: false, reason }`, with the `code` creating the reservation would refuse with. Who the customer is plays no part, so the no-show block is left to creating the reservation.
 
-Leaving a reservation out (`ignoreReservationId`) frees its table in the count. A customer can leave out only their own reservation: naming someone else's changes nothing and gets the usual answer, so it never says that the reservation exists. Staff and service accounts can leave out any ([isLeftOut](../../domain/policies/ignored-reservation.policy.ts)).
+Leaving a reservation out (`ignoreReservationId`) frees its table in the count. A customer can leave out only their own reservation: naming someone else's changes nothing and gets the usual answer, so it never says that the reservation exists. Staff and service accounts can leave out any ([chooseLeftOut](../../domain/policies/ignored-reservation.policy.ts)).
 
 ## What it checks, in order
 

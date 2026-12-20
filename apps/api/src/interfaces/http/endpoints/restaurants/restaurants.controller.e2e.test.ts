@@ -39,6 +39,12 @@ async function prepareScenario(prisma: PrismaService): Promise<void> {
 describe('RestaurantsController over HTTP', () => {
   const api = useTestApp({ database: 'restaurants', now: '2026-12-01T10:00:00Z', prepare: prepareScenario });
 
+  async function setupIds(): Promise<{ shifts: string[]; tables: string[] }> {
+    const response = await api.get(`/restaurants/${restaurantId}`, { token: managerToken });
+    const body = (await response.json()) as { shifts: { id: string }[]; tables: { id: string }[] };
+    return { shifts: body.shifts.map(({ id }) => id), tables: body.tables.map(({ id }) => id) };
+  }
+
   function addShift(
     body: Record<string, unknown>,
     token = managerToken,
@@ -86,7 +92,7 @@ describe('RestaurantsController over HTTP', () => {
           expect(response.status).toBe(201);
           const body = (await response.json()) as { id: string };
           expect(body).toStrictEqual({ id: expect.stringMatching(UUID_V7) as unknown, ...mondayLunch });
-          expect(await api.prisma.shift.count({ where: { id: body.id, restaurantId } })).toBe(1);
+          expect((await setupIds()).shifts).toContain(body.id);
         });
       });
     });
@@ -163,7 +169,7 @@ describe('RestaurantsController over HTTP', () => {
 
           expect(response.status).toBe(200);
           expect(await response.json()).toStrictEqual({ id: TUESDAY_LUNCH.id });
-          expect(await api.prisma.shift.count({ where: { id: TUESDAY_LUNCH.id } })).toBe(0);
+          expect((await setupIds()).shifts).not.toContain(TUESDAY_LUNCH.id);
         });
 
         it('should say it does not exist when asked again (404 Not Found, shift.not_found)', async () => {
@@ -182,7 +188,7 @@ describe('RestaurantsController over HTTP', () => {
           const response = await removeShift(wednesdayLunch.id, otherRestaurantManagerToken);
 
           expect(response.status).toBe(403);
-          expect(await api.prisma.shift.count({ where: { id: wednesdayLunch.id } })).toBe(1);
+          expect((await setupIds()).shifts).toContain(wednesdayLunch.id);
         });
       });
 
@@ -219,7 +225,7 @@ describe('RestaurantsController over HTTP', () => {
           expect(response.status).toBe(201);
           const body = (await response.json()) as { id: string };
           expect(body).toStrictEqual({ id: expect.stringMatching(UUID_V7) as unknown, ...newTable });
-          expect(await api.prisma.table.count({ where: { id: body.id, restaurantId } })).toBe(1);
+          expect((await setupIds()).tables).toContain(body.id);
         });
       });
 
@@ -305,7 +311,7 @@ describe('RestaurantsController over HTTP', () => {
         describe('when the manager removes it', () => {
           it('should refuse it and keep the table (409 Conflict, table.has_upcoming_reservations)', async () => {
             await expectProblem(await removeTable(T1.id), 409, 'table.has_upcoming_reservations');
-            expect(await api.prisma.table.count({ where: { id: T1.id } })).toBe(1);
+            expect((await setupIds()).tables).toContain(T1.id);
           });
         });
       });
@@ -317,7 +323,7 @@ describe('RestaurantsController over HTTP', () => {
 
             expect(response.status).toBe(200);
             expect(await response.json()).toStrictEqual({ id: T2.id });
-            expect(await api.prisma.table.count({ where: { id: T2.id } })).toBe(0);
+            expect((await setupIds()).tables).not.toContain(T2.id);
           });
 
           it('should say it does not exist when asked again (404 Not Found, table.not_found)', async () => {

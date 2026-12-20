@@ -1,11 +1,11 @@
 import { Authenticate } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import { type ExecutionContext, Injectable, UseFilters } from '@nestjs/common';
-import { McpExecutionContext, Tool } from '@nestjs/mcp';
+import { Injectable, UseFilters } from '@nestjs/common';
+import { Tool } from '@nestjs/mcp';
 
 import { JwtUserProvider } from '#interfaces/auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '#interfaces/auth/authentication/providers/service-account-key.provider.js';
-import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restaurant-access.policy.js';
+import { RestaurantAccessPolicy, restaurantIdInput } from '#interfaces/auth/authorization/restaurant-access.policy.js';
 import { ToolErrorFilter } from '#interfaces/mcp/errors/tool-error.filter.js';
 import type { AddShiftCommand } from '#modules/restaurants/application/add-shift/add-shift.command.js';
 import { AddShiftUseCase } from '#modules/restaurants/application/add-shift/add-shift.use-case.js';
@@ -50,10 +50,6 @@ import {
   type UpdateTableResponse,
   updateTableResponse,
 } from './dtos/update-table.response.js';
-
-function restaurantIdInput(context: ExecutionContext): [string] {
-  return [McpExecutionContext.create(context).getInput<{ restaurantId: string }>().restaurantId];
-}
 
 @Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
 @UseFilters(ToolErrorFilter)

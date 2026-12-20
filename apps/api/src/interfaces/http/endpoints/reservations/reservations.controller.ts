@@ -1,25 +1,12 @@
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import {
-  Body,
-  Controller,
-  type ExecutionContext,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import type { Request } from 'express';
 
 import { type Principal, toActor } from '#interfaces/auth/authentication/principal.js';
 import { JwtUserProvider } from '#interfaces/auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '#interfaces/auth/authentication/providers/service-account-key.provider.js';
-import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restaurant-access.policy.js';
+import { RestaurantAccessPolicy, restaurantIdParam } from '#interfaces/auth/authorization/restaurant-access.policy.js';
 import { ApiProblemResponses } from '#interfaces/http/errors/problem-responses.decorator.js';
 import { ApiSuccessResponse } from '#interfaces/http/responses/success-response.decorator.js';
 import type { CancelReservationCommand } from '#modules/reservations/application/cancel-reservation/cancel-reservation.command.js';
@@ -69,11 +56,6 @@ import {
   modifyReservationResponse,
   toResponse as toModifyResponse,
 } from './dtos/modify-reservation.response.js';
-
-function restaurantIdParam(context: ExecutionContext): [string] {
-  const value = context.switchToHttp().getRequest<Request>().params['restaurantId'];
-  return [typeof value === 'string' ? value : ''];
-}
 
 @ApiTags('reservations')
 @ApiBearerAuth()
