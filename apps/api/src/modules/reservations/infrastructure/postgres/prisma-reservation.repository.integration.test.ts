@@ -114,15 +114,21 @@ describe('PrismaReservationRepository', () => {
         const id = testUuid(150);
         await new PrismaReservationBuilder(prisma).save({ id, ...dinnerOn('2026-12-20') });
 
-        const cancelsSlowly = prisma.runInTransaction(async () => {
+        const lockHeld = Promise.withResolvers<undefined>();
+        const release = Promise.withResolvers<undefined>();
+
+        const cancels = prisma.runInTransaction(async () => {
           const reservation = await repository.findByIdForUpdate(CASA_XANTAR.id, id);
           if (!reservation) throw new Error('The reservation should exist');
-          await new Promise((resolve) => setTimeout(resolve, 300));
+          lockHeld.resolve(undefined);
+          await release.promise;
           await repository.save(reservation.cancel());
         });
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        const seenByTheOther = await prisma.runInTransaction(() => repository.findByIdForUpdate(CASA_XANTAR.id, id));
-        await cancelsSlowly;
+        await lockHeld.promise;
+        const other = prisma.runInTransaction(() => repository.findByIdForUpdate(CASA_XANTAR.id, id));
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        release.resolve(undefined);
+        const [seenByTheOther] = await Promise.all([other, cancels]);
 
         expect(seenByTheOther?.status).toBe('cancelled');
       });
