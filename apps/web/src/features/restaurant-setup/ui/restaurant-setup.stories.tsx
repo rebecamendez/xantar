@@ -34,6 +34,8 @@ export const WeekAndTables: Story = {
     await expect(canvas.getByText('Local times: Europe/Madrid')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Remove the 13:00 – 16:00 shift on Tuesday' })).toBeVisible();
     await expect(within(canvas.getByRole('region', { name: 'Terrace' })).getByText('T4')).toBeVisible();
+    await expect(canvas.getAllByText('2 people').length).toBeGreaterThan(0);
+    await expect(canvas.getByText('1 person')).toBeVisible();
     await expect(canvas.getByText('4 tables. The largest seats 4: a bigger party cannot book.')).toBeVisible();
   },
 };

@@ -25,7 +25,7 @@ export function TableRow({ table, isRemoving, removeError, onEdit, onRemove }: P
     <li className="flex flex-col gap-3 border-t-[1.5px] border-border py-2.5 first:border-t-0">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="w-18 font-display text-2xl italic">{code}</span>
-        <span className="flex-1 text-muted-foreground">{t('reservations.partySize', { size: capacity })}</span>
+        <span className="flex-1 text-muted-foreground">{t('setup.table.seats', { count: capacity })}</span>
         <span className="flex gap-2">
           <Button
             variant="outline"

@@ -169,7 +169,11 @@ export const es = {
   'setup.table.save': 'Guardar mesa',
   'setup.table.editAria': 'Editar la mesa {{code}}',
   'setup.table.removeAria': 'Quitar la mesa {{code}}',
-  'setup.table.summary': '{{count}} mesas. La mayor es de {{largest}} personas: un grupo mayor no puede reservar.',
+  'setup.table.seats_one': '{{count}} persona',
+  'setup.table.seats_other': '{{count}} personas',
+  'setup.table.summary_one': '{{count}} mesa. Es de {{largest}} personas: un grupo mayor no puede reservar.',
+  'setup.table.summary_other':
+    '{{count}} mesas. La mayor es de {{largest}} personas: un grupo mayor no puede reservar.',
   'setup.table.confirmTitle': '¿Quitar la mesa {{code}}?',
   'setup.table.confirmBody': 'Solo se puede quitar si no tiene reservas por venir. No se puede deshacer.',
   'setup.table.confirmYes': 'Sí, quitar la mesa',
