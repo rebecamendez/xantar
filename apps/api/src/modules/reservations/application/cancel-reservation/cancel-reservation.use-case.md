@@ -4,7 +4,7 @@ Cancels a reservation and frees its table. A customer cancels their own up to 2 
 
 - **Who:** anyone who may book: customers (their own), staff, managers and service accounts.
 - **Entry points:** `POST /restaurants/:restaurantId/reservations/:reservationId/cancel`, and the MCP tool `cancel_reservation`.
-- **Changes:** the reservation becomes `cancelled`, so it no longer holds its table.
+- **Changes:** the reservation becomes `cancelled`, so it no longer holds its table. The reservation is locked while it changes, so a modification at the same moment waits and sees it cancelled.
 - **Scenarios:** [cancel-reservation.use-case.unit.test.ts](cancel-reservation.use-case.unit.test.ts), one per acceptance criterion.
 
 ## What it checks, in order

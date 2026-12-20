@@ -4,7 +4,7 @@ Changes the time and the party size of a reservation. The date stays, and the ta
 
 - **Who:** customers (their own, up to 2 hours before it starts), staff and managers (any, at any time). Service accounts may not: they get a 403.
 - **Entry points:** `PATCH /restaurants/:restaurantId/reservations/:reservationId`, and the MCP tool `modify_reservation`.
-- **Changes:** the reservation takes its new time, party size and table. Nothing is saved if a check fails.
+- **Changes:** the reservation takes its new time, party size and table. Nothing is saved if a check fails. The reservation is locked while it changes, so a cancellation at the same moment waits and the modification then finds it cancelled.
 - **Scenarios:** [modify-reservation.use-case.unit.test.ts](modify-reservation.use-case.unit.test.ts), one per acceptance criterion.
 
 The reservation does not compete with itself: its own table counts as free when the new time overlaps the old one.
