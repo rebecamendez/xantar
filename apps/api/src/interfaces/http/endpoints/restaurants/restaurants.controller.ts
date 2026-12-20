@@ -1,24 +1,11 @@
 import { Authenticate } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import {
-  Body,
-  Controller,
-  Delete,
-  type ExecutionContext,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import type { Request } from 'express';
 
 import { JwtUserProvider } from '#interfaces/auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '#interfaces/auth/authentication/providers/service-account-key.provider.js';
-import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restaurant-access.policy.js';
+import { RestaurantAccessPolicy, restaurantIdParam } from '#interfaces/auth/authorization/restaurant-access.policy.js';
 import { ApiProblemResponses } from '#interfaces/http/errors/problem-responses.decorator.js';
 import { ApiSuccessResponse } from '#interfaces/http/responses/success-response.decorator.js';
 import type { AddShiftCommand } from '#modules/restaurants/application/add-shift/add-shift.command.js';
@@ -61,11 +48,6 @@ import {
   type UpdateTableResponse,
   updateTableResponse,
 } from './dtos/update-table.response.js';
-
-function restaurantIdParam(context: ExecutionContext): [string] {
-  const value = context.switchToHttp().getRequest<Request>().params['restaurantId'];
-  return [typeof value === 'string' ? value : ''];
-}
 
 @ApiTags('restaurants')
 @ApiBearerAuth()

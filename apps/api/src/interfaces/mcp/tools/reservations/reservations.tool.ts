@@ -1,12 +1,12 @@
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import { type ExecutionContext, Injectable, UseFilters } from '@nestjs/common';
-import { McpExecutionContext, Tool } from '@nestjs/mcp';
+import { Injectable, UseFilters } from '@nestjs/common';
+import { Tool } from '@nestjs/mcp';
 
 import { type Principal, toActor } from '#interfaces/auth/authentication/principal.js';
 import { JwtUserProvider } from '#interfaces/auth/authentication/providers/jwt-user.provider.js';
 import { ServiceAccountKeyProvider } from '#interfaces/auth/authentication/providers/service-account-key.provider.js';
-import { RestaurantAccessPolicy } from '#interfaces/auth/authorization/restaurant-access.policy.js';
+import { RestaurantAccessPolicy, restaurantIdInput } from '#interfaces/auth/authorization/restaurant-access.policy.js';
 import { ToolErrorFilter } from '#interfaces/mcp/errors/tool-error.filter.js';
 import type { CancelReservationCommand } from '#modules/reservations/application/cancel-reservation/cancel-reservation.command.js';
 import { CancelReservationUseCase } from '#modules/reservations/application/cancel-reservation/cancel-reservation.use-case.js';
@@ -50,10 +50,6 @@ import {
   modifyReservationResponse,
   toResponse as toModifyResponse,
 } from './dtos/modify-reservation.response.js';
-
-function restaurantIdInput(context: ExecutionContext): [string] {
-  return [McpExecutionContext.create(context).getInput<{ restaurantId: string }>().restaurantId];
-}
 
 @Authenticate({ providers: [JwtUserProvider, ServiceAccountKeyProvider] })
 @UseFilters(ToolErrorFilter)
