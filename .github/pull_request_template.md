@@ -19,6 +19,16 @@
 1. _Step or decision_
 2. _Another one_
 
+<!-- Optional, only if the PR changes `apps/api/openapi.yaml`: one row per operation that is new, changed or removed, taken from `git diff origin/main -- apps/api/openapi.yaml`. Operations only: no schemas, no links, no operation ids. Delete if the PR does not change the contract.
+**API changes:**
+
+| Operation | Change |
+| --- | --- |
+| `GET /path` | _**New**, **Changed** or **Removed**, and what a caller sees_ |
+
+**Breaking changes:** _none, everything is an addition, or what breaks_
+-->
+
 <!-- What happens at the functional level once this is merged: what users or the system will notice. -->
 
 **On merge:** _What changes once it is live, or "nothing visible"._
