@@ -60,6 +60,7 @@ Atomic Conventional Commits scoped `web` ([repo-git](../../rules/repo-git.md)), 
 Run the checks in [CONTRIBUTING](../../../CONTRIBUTING.md#-checks): the web's component and e2e tests need Chromium. Then look at it for real, because tests do not cover how it looks:
 
 - Start the API and the web as in the [web README](../../../apps/web/README.md), and use the screen like a person: the success case and each error of the ticket.
+  - Give the session token with the `VITE_DEV_TOKEN` environment variable, not by editing `.env.local`. The e2e tests start their own web server on port 5174: stop the one you started, by its process id, before running them, or they fail with "already used".
 - Compare it with the approved sketch, in **light and dark**, in **English and Spanish**, and with **reduced motion** if the design moves.
 - Open the new pieces in Storybook (`pnpm storybook`): each variant and state is there.
 
