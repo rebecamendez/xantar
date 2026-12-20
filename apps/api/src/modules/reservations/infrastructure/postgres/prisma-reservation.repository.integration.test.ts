@@ -22,6 +22,22 @@ const OTHER_TABLE_ID = exampleTable('T2').id;
 const ANOTHER_TABLE_ID = exampleTable('T3').id;
 const defaultTable = exampleTable('T1');
 
+/** The reservation `prepareScenario` saves: Ana, a party of 2 at the table T1, on the Saturday dinner. */
+function savedDinner(): Reservation {
+  return Reservation.restore({
+    id: DINNER_ID,
+    restaurantId: CASA_XANTAR.id,
+    tableId: defaultTable.id,
+    customerId: ANA.id,
+    partySize: PartySize.of(2),
+    slot: TimeSlot.restore(
+      Temporal.Instant.from(SATURDAY_DINNER.startsAt),
+      Temporal.Instant.from(SATURDAY_DINNER.endsAt),
+    ),
+    status: 'confirmed',
+  });
+}
+
 function reservationAt(startUtc: string, tableId: string = defaultTable.id): Reservation {
   sequence += 1;
   return Reservation.create({
@@ -82,7 +98,7 @@ describe('PrismaReservationRepository', () => {
       it('should find it in its restaurant, whatever its status', async () => {
         const found = await repository.findById(CASA_XANTAR.id, DINNER_ID);
 
-        expect(found).toMatchObject({ id: DINNER_ID, restaurantId: CASA_XANTAR.id, status: 'confirmed' });
+        expect(found).toStrictEqual(savedDinner());
       });
 
       it('should not find it through another restaurant', async () => {
@@ -102,7 +118,7 @@ describe('PrismaReservationRepository', () => {
       it('should find it in its restaurant, and not through another one', async () => {
         const found = await repository.findByIdForUpdate(CASA_XANTAR.id, DINNER_ID);
 
-        expect(found).toMatchObject({ id: DINNER_ID, restaurantId: CASA_XANTAR.id, status: 'confirmed' });
+        expect(found).toStrictEqual(savedDinner());
         expect(await repository.findByIdForUpdate(OTHER_RESTAURANT_ID, DINNER_ID)).toBeNull();
       });
     });
