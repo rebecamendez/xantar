@@ -29,6 +29,7 @@ Before pushing, check that the branch has a review of its current commit: a repo
    - **What:** what changes for the user or the team, taken from the ticket's context.
    - **Why:** why it was needed, from the ticket's "why it matters".
    - **How:** a short numbered list with the approach and what the diff does not show, like trade-offs or what was left out.
+   - **API changes:** only if the diff changes `apps/api/openapi.yaml`. One row per operation that is new, changed or removed, written from `git diff origin/main -- apps/api/openapi.yaml`, and whether it breaks a caller: a field that becomes required, a value that is removed or a type that changes does. Delete it if the contract does not change.
    - **On merge:** what changes at the functional level once it is live, as users or the system will notice it; "nothing visible" if there is no change.
    - **Warning:** look at the diff for env vars, migrations, breaking changes or an architecture change. Enable the `[!WARNING]` block only if there is something to do or know when it ships, and link the ADR when the architecture changed: it is what to read. Use a full URL on the PR branch, because the ADR may be new in this PR.
    - Keep the optional diagram or screenshot only when it helps.
