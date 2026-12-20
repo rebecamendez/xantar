@@ -18,6 +18,11 @@ const RESTAURANT_ID = CASA_XANTAR.id;
 const UNKNOWN_RESTAURANT_ID = MISSING_ID;
 const terraceTable = exampleTable('P1');
 
+async function saveTable(table: { id: string; code: string; capacity: number; zone: 'terrace' }): Promise<void> {
+  if (!database) throw new Error('The database is not started');
+  await new PrismaTableBuilder(database.prisma).save({ ...table, restaurantId: RESTAURANT_ID });
+}
+
 async function prepareScenario(prisma: PrismaService): Promise<void> {
   await new PrismaRestaurantBuilder(prisma).save();
   await new PrismaShiftBuilder(prisma).save(SATURDAY_DINNER_SHIFT);
@@ -100,33 +105,76 @@ describe('PrismaRestaurantRepository', () => {
     });
   });
 
-  describe('table writes', () => {
-    const table = { id: '01900000-0000-7000-8000-000000002901', code: 'P9', capacity: 4, zone: 'terrace' } as const;
-
+  describe('addTable', () => {
     describe('given a new table', () => {
-      it('should add it, change it and remove it', async () => {
-        await repository.addTable(RESTAURANT_ID, table);
-        const added = (await repository.findById(RESTAURANT_ID))?.tables;
-        await repository.updateTable(RESTAURANT_ID, { ...table, code: 'B9', capacity: 1, zone: 'bar' });
-        const changed = (await repository.findById(RESTAURANT_ID))?.tables;
-        await repository.removeTable(RESTAURANT_ID, table.id);
-        const removed = (await repository.findById(RESTAURANT_ID))?.tables;
+      it('should add it to the restaurant', async () => {
+        const table = { id: '01900000-0000-7000-8000-000000002901', code: 'P9', capacity: 4, zone: 'terrace' } as const;
 
-        expect(added).toContainEqual(table);
-        expect(changed).toContainEqual({ ...table, code: 'B9', capacity: 1, zone: 'bar' });
-        expect(removed?.map((each) => each.id)).not.toContain(table.id);
+        await repository.addTable(RESTAURANT_ID, table);
+
+        expect((await repository.findById(RESTAURANT_ID))?.tables).toContainEqual(table);
       });
     });
 
     describe('given a table with the code P1', () => {
       it('should refuse another with that code, even without asking first', async () => {
-        await expect(repository.addTable(RESTAURANT_ID, { ...table, code: 'P1' })).rejects.toThrow(TableCodeTakenError);
+        const table = { id: '01900000-0000-7000-8000-000000002902', code: 'P1', capacity: 4, zone: 'terrace' } as const;
+
+        await expect(repository.addTable(RESTAURANT_ID, table)).rejects.toThrow(TableCodeTakenError);
+      });
+    });
+  });
+
+  describe('updateTable', () => {
+    describe('given a stored table', () => {
+      it('should change its code, capacity and zone', async () => {
+        const stored = {
+          id: '01900000-0000-7000-8000-000000002903',
+          code: 'U1',
+          capacity: 4,
+          zone: 'terrace',
+        } as const;
+        await saveTable(stored);
+
+        await repository.updateTable(RESTAURANT_ID, { ...stored, code: 'B1', capacity: 1, zone: 'bar' });
+
+        expect((await repository.findById(RESTAURANT_ID))?.tables).toContainEqual({
+          ...stored,
+          code: 'B1',
+          capacity: 1,
+          zone: 'bar',
+        });
       });
     });
 
     describe('given a table of another restaurant', () => {
-      it('should leave it alone when asked to change or remove it there', async () => {
+      it('should leave it alone', async () => {
         await repository.updateTable(UNKNOWN_RESTAURANT_ID, { ...terraceTable, capacity: 8 });
+
+        expect((await repository.findById(RESTAURANT_ID))?.tables).toContainEqual(terraceTable);
+      });
+    });
+  });
+
+  describe('removeTable', () => {
+    describe('given a stored table', () => {
+      it('should remove it from the restaurant', async () => {
+        const stored = {
+          id: '01900000-0000-7000-8000-000000002904',
+          code: 'R1',
+          capacity: 4,
+          zone: 'terrace',
+        } as const;
+        await saveTable(stored);
+
+        await repository.removeTable(RESTAURANT_ID, stored.id);
+
+        expect((await repository.findById(RESTAURANT_ID))?.tables.map((each) => each.id)).not.toContain(stored.id);
+      });
+    });
+
+    describe('given a table of another restaurant', () => {
+      it('should leave it alone', async () => {
         await repository.removeTable(UNKNOWN_RESTAURANT_ID, terraceTable.id);
 
         expect((await repository.findById(RESTAURANT_ID))?.tables).toContainEqual(terraceTable);
