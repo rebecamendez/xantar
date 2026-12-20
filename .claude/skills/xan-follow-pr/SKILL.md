@@ -29,6 +29,7 @@ If the PR changes how the web looks or behaves ([repo-web-ui.video-evidence](../
    `EVIDENCE=1` ([Evidence](../../../apps/web/docs/architecture-testing.md#evidence)) is for CI and for debugging, not the video of the PR.
 
 3. Check that the recording shows no token or personal data: the repo is public.
+   Then compress it so it fits the upload (10 MB at most, and a raw recording of a minute is often as big): `ffmpeg -i in.webm -c:v libvpx-vp9 -crf 38 -b:v 0 -an out.webm`.
 4. `gh` cannot upload attachments, so the browser does it, through the description editor of the PR. With the Chrome tools:
    1. Open the PR, click "Edit description" and find the "Paste, drop, or click to add files" button. It is not a file input, and the real one only exists after a click.
    2. With `javascript_tool`, patch `HTMLInputElement.prototype.click` so that a file input is kept in the page with the id `xan-file-input` instead of opening the picker. Then click the button and `find` that id: it gives a ref that `file_upload` accepts.
@@ -53,7 +54,7 @@ If any is ❌ or ⚠️, warn the person, add the label `needs-attention` and do
 
 ## 4. Mark it ready
 
-When the Evidence is done, CI is green and no criterion is ❌ or ⚠️, run `gh pr ready`. A PR that is still a draft because the two rounds of the review were used up stays so until its final review is clean ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)) or the person says.
+Before it, read the description and make sure no `⏳` is left in it (`gh pr view <N> --json body -q .body | grep '⏳'` must print nothing): a check with no proof is not done, and a PR that is merged that way stays unproven. When the Evidence is done, CI is green and no criterion is ❌ or ⚠️, run `gh pr ready`. A PR that is still a draft because the two rounds of the review were used up stays so until its final review is clean ([xan-create-pr](../xan-create-pr/SKILL.md#5-send-it-only-when-asked)) or the person says.
 
 ## 5. CI and comments
 
