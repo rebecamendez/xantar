@@ -15,6 +15,7 @@ import { PartySize } from '#modules/reservations/domain/value-objects/party-size
 import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
 import type { Clock } from '#shared/domain/clock.js';
 import type { DebugLogger } from '#shared/domain/debug-logger.js';
+import type { UnitOfWork } from '#shared/domain/unit-of-work.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { bookableRestaurant } from '#test/fixtures/bookable-restaurant.fixture.js';
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER, XOAN } from '#test/fixtures/casa-xantar.js';
@@ -50,17 +51,19 @@ const anaChangesIt: ModifyReservationCommand = {
 describe('modify-reservation', { tags: ['acceptance'] }, () => {
   const reservations = mock<ReservationRepository>();
   const restaurants = mock<RestaurantCatalogPort>();
+  const unitOfWork = mock<UnitOfWork>();
   const clock = mock<Clock>();
   const log = mock<DebugLogger>();
-  const useCase = new ModifyReservationUseCase(reservations, restaurants, clock, log);
+  const useCase = new ModifyReservationUseCase(reservations, restaurants, unitOfWork, clock, log);
 
   beforeEach(() => {
-    [reservations, restaurants, clock, log].forEach((port) => {
+    [reservations, restaurants, unitOfWork, clock, log].forEach((port) => {
       mockReset(port);
     });
+    unitOfWork.run.mockImplementation((work) => work());
     clock.now.mockReturnValue(Temporal.Instant.from('2026-12-01T10:00:00Z'));
     restaurants.findBookableRestaurant.calledWith(CASA_XANTAR.id).mockResolvedValue(casaXantar);
-    reservations.findById.calledWith(CASA_XANTAR.id, RESERVATION_ID).mockResolvedValue(anasDinner);
+    reservations.findByIdForUpdate.calledWith(CASA_XANTAR.id, RESERVATION_ID).mockResolvedValue(anasDinner);
     reservations.findActiveOverlapping.mockResolvedValue([anasDinner]);
   });
 
@@ -173,7 +176,9 @@ describe('modify-reservation', { tags: ['acceptance'] }, () => {
   describe('given a reservation that is cancelled', () => {
     describe('when anyone tries to change it', () => {
       it('should say it cannot be modified', async () => {
-        reservations.findById.calledWith(CASA_XANTAR.id, RESERVATION_ID).mockResolvedValue(anasDinner.cancel());
+        reservations.findByIdForUpdate
+          .calledWith(CASA_XANTAR.id, RESERVATION_ID)
+          .mockResolvedValue(anasDinner.cancel());
 
         await expect(useCase.execute(anaChangesIt)).rejects.toThrow(ReservationNotModifiableError);
       });

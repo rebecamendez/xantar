@@ -13,6 +13,7 @@ import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.j
 import { Clock } from '#shared/domain/clock.js';
 import { DebugLogger } from '#shared/domain/debug-logger.js';
 import { toLocal } from '#shared/domain/local-date-time.js';
+import { UnitOfWork } from '#shared/domain/unit-of-work.js';
 
 import type { ModifyReservationCommand, ModifyReservationResult } from './modify-reservation.command.js';
 
@@ -21,43 +22,46 @@ export class ModifyReservationUseCase {
   constructor(
     private readonly reservations: ReservationRepository,
     private readonly restaurants: RestaurantCatalogPort,
+    private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
     private readonly log: DebugLogger,
   ) {}
 
-  public async execute(command: ModifyReservationCommand): Promise<ModifyReservationResult> {
-    const reservation = await this.reservations.findById(command.restaurantId, command.reservationId);
-    if (!reservation) throw new ReservationNotFoundError(command.reservationId);
-    assertMayModify(command.actor, reservation, this.clock.now());
-    const partySize = PartySize.of(command.partySize);
+  public execute(command: ModifyReservationCommand): Promise<ModifyReservationResult> {
+    return this.unitOfWork.run(async () => {
+      const reservation = await this.reservations.findByIdForUpdate(command.restaurantId, command.reservationId);
+      if (!reservation) throw new ReservationNotFoundError(command.reservationId);
+      assertMayModify(command.actor, reservation, this.clock.now());
+      const partySize = PartySize.of(command.partySize);
 
-    const restaurant = await this.restaurants.findBookableRestaurant(command.restaurantId);
-    if (!restaurant) throw new RestaurantNotFoundError(command.restaurantId);
+      const restaurant = await this.restaurants.findBookableRestaurant(command.restaurantId);
+      if (!restaurant) throw new RestaurantNotFoundError(command.restaurantId);
 
-    const { date } = toLocal(reservation.slot.start, restaurant.timeZone);
-    const start = toRestaurantTime(restaurant, date, command.time);
-    assertBookableTime(start, this.clock.now(), restaurant.slotIntervalMinutes);
-    assertWithinOpenShift(start, restaurant.shifts);
+      const { date } = toLocal(reservation.slot.start, restaurant.timeZone);
+      const start = toRestaurantTime(restaurant, date, command.time);
+      assertBookableTime(start, this.clock.now(), restaurant.slotIntervalMinutes);
+      assertWithinOpenShift(start, restaurant.shifts);
 
-    const slot = TimeSlot.starting(start.toInstant(), restaurant.reservationDurationMinutes);
-    const overlapping = await this.reservations.findActiveOverlapping(restaurant.id, slot);
-    const table = chooseTable({
-      tables: restaurant.tables,
-      partySize,
-      busyTableIds: new Set(overlapping.filter((other) => other.id !== reservation.id).map((other) => other.tableId)),
+      const slot = TimeSlot.starting(start.toInstant(), restaurant.reservationDurationMinutes);
+      const overlapping = await this.reservations.findActiveOverlapping(restaurant.id, slot);
+      const table = chooseTable({
+        tables: restaurant.tables,
+        partySize,
+        busyTableIds: new Set(overlapping.filter((other) => other.id !== reservation.id).map((other) => other.tableId)),
+      });
+      this.log.debug('Table chosen', { tableId: table.id });
+
+      const modified = reservation.modify({ partySize, slot, tableId: table.id });
+      await this.reservations.save(modified);
+
+      return {
+        reservationId: modified.id,
+        tableCode: table.code,
+        status: modified.status,
+        startsAt: modified.slot.start,
+        endsAt: modified.slot.end,
+        timeZone: restaurant.timeZone,
+      };
     });
-    this.log.debug('Table chosen', { tableId: table.id });
-
-    const modified = reservation.modify({ partySize, slot, tableId: table.id });
-    await this.reservations.save(modified);
-
-    return {
-      reservationId: modified.id,
-      tableCode: table.code,
-      status: modified.status,
-      startsAt: modified.slot.start,
-      endsAt: modified.slot.end,
-      timeZone: restaurant.timeZone,
-    };
   }
 }
