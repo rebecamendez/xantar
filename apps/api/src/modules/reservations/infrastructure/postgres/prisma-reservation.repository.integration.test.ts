@@ -38,6 +38,18 @@ function savedDinner(): Reservation {
   });
 }
 
+/** Resolves once a transaction is blocked on a row lock, so the test never guesses how long that takes. */
+async function untilATransactionWaitsForALock(prisma: PrismaService): Promise<void> {
+  for (let attempt = 0; attempt < 500; attempt += 1) {
+    const waiting = await prisma.$queryRaw<{ count: bigint }[]>`
+      SELECT count(*) AS count FROM pg_stat_activity
+      WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+    if ((waiting[0]?.count ?? 0n) > 0n) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error('No transaction ever waited for the lock');
+}
+
 function reservationAt(startUtc: string, tableId: string = defaultTable.id): Reservation {
   sequence += 1;
   return Reservation.create({
@@ -142,7 +154,7 @@ describe('PrismaReservationRepository', () => {
         });
         await lockHeld.promise;
         const other = prisma.runInTransaction(() => repository.findByIdForUpdate(CASA_XANTAR.id, id));
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await untilATransactionWaitsForALock(prisma);
         release.resolve(undefined);
         const [seenByTheOther] = await Promise.all([other, cancels]);
 
