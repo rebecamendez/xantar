@@ -107,6 +107,27 @@ describe('PrismaReservationRepository', () => {
       });
     });
 
+    describe('given two changes to the same reservation at the same moment', () => {
+      it('should make the second one wait, so it sees what the first one saved', async () => {
+        if (!database) throw new Error('The database should be running');
+        const { prisma } = database;
+        const id = testUuid(150);
+        await new PrismaReservationBuilder(prisma).save({ id, ...dinnerOn('2026-12-20') });
+
+        const cancelsSlowly = prisma.runInTransaction(async () => {
+          const reservation = await repository.findByIdForUpdate(CASA_XANTAR.id, id);
+          if (!reservation) throw new Error('The reservation should exist');
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          await repository.save(reservation.cancel());
+        });
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const seenByTheOther = await prisma.runInTransaction(() => repository.findByIdForUpdate(CASA_XANTAR.id, id));
+        await cancelsSlowly;
+
+        expect(seenByTheOther?.status).toBe('cancelled');
+      });
+    });
+
     describe('given an id that does not exist', () => {
       it('should find nothing', async () => {
         expect(await repository.findByIdForUpdate(CASA_XANTAR.id, testUuid(99))).toBeNull();

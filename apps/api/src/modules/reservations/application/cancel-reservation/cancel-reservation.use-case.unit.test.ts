@@ -11,6 +11,7 @@ import { Reservation } from '#modules/reservations/domain/reservation.js';
 import { PartySize } from '#modules/reservations/domain/value-objects/party-size.js';
 import { TimeSlot } from '#modules/reservations/domain/value-objects/time-slot.js';
 import type { Clock } from '#shared/domain/clock.js';
+import type { UnitOfWork } from '#shared/domain/unit-of-work.js';
 import { MISSING_ID } from '#test/builders/prisma/ids.js';
 import { ANA, CASA_XANTAR, exampleTable, SATURDAY_DINNER, XOAN } from '#test/fixtures/casa-xantar.js';
 
@@ -38,15 +39,17 @@ const anaCancels: CancelReservationCommand = {
 
 describe('cancel-reservation', { tags: ['acceptance'] }, () => {
   const reservations = mock<ReservationRepository>();
+  const unitOfWork = mock<UnitOfWork>();
   const clock = mock<Clock>();
-  const useCase = new CancelReservationUseCase(reservations, clock);
+  const useCase = new CancelReservationUseCase(reservations, unitOfWork, clock);
 
   beforeEach(() => {
-    [reservations, clock].forEach((port) => {
+    [reservations, unitOfWork, clock].forEach((port) => {
       mockReset(port);
     });
+    unitOfWork.run.mockImplementation((work) => work());
     clock.now.mockReturnValue(Temporal.Instant.from('2026-12-01T10:00:00Z'));
-    reservations.findById.calledWith(CASA_XANTAR.id, RESERVATION_ID).mockResolvedValue(anasDinner);
+    reservations.findByIdForUpdate.calledWith(CASA_XANTAR.id, RESERVATION_ID).mockResolvedValue(anasDinner);
   });
 
   describe('given an active reservation of the customer that starts in more than 2 hours', () => {
@@ -97,7 +100,9 @@ describe('cancel-reservation', { tags: ['acceptance'] }, () => {
   describe('given a reservation that is already cancelled', () => {
     describe('when anyone tries to cancel it', () => {
       it('should say it cannot be cancelled', async () => {
-        reservations.findById.calledWith(CASA_XANTAR.id, RESERVATION_ID).mockResolvedValue(anasDinner.cancel());
+        reservations.findByIdForUpdate
+          .calledWith(CASA_XANTAR.id, RESERVATION_ID)
+          .mockResolvedValue(anasDinner.cancel());
 
         await expect(useCase.execute(anaCancels)).rejects.toThrow(ReservationNotCancellableError);
       });
