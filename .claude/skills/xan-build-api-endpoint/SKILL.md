@@ -22,6 +22,7 @@ The `build` phase of [xan-workflow](../xan-workflow/SKILL.md) for the API. It ta
    - Who may call it, when no method of the access policy fits, and opening a route or tool to anonymous callers.
    - If the ticket has a screen, whether the API already gives it every read and action it needs: a screen that has to list what it edits needs a read, and a write alone leaves the web blocked. Add the missing one to the plan now, never leave it for the web PR.
    - What a refusal reveals: whether a caller who is refused learns that the thing exists (a 403 does, a 404 does not).
+   - A use case that changes an existing aggregate: it locks it as [repo-api-architecture.lock-what-you-change](../../rules/repo-api-architecture.md) says, and the port needs `findByIdForUpdate` if it does not have it yet.
    - Anything the ticket's criteria do not decide and you would have to guess.
    - A change to the architecture docs ([architecture-system](../../../docs/architecture-system.md), [architecture-code](../../../apps/api/docs/architecture-code.md)) or to the testing strategy ([architecture-testing](../../../apps/api/docs/architecture-testing.md)).
 

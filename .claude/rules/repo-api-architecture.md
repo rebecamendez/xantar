@@ -24,6 +24,7 @@ The layers keep business logic in one predictable place: if you know which layer
 - [MUST] keep `domain` free of frameworks: no imports from `@nestjs/*`, `@prisma/*` or any I/O library. { repo-api-architecture.pure-domain }
 - [MUST] keep `interfaces` free of business logic: validate input → build the command → call the use case → map the response. { repo-api-architecture.thin-interfaces }
 - [MUST] put business rules in domain entities and `domain/policies/`, nowhere else. { repo-api-architecture.rules-in-policies }
+- [MUST] in a use case that loads an aggregate to change it, run in `unitOfWork.run` and load it with `findByIdForUpdate`, so two changes at the same moment are applied one after the other and the last one never overwrites the first. { repo-api-architecture.lock-what-you-change }
 - [MUST] in each channel, give each set of endpoints or tools its own folder under `http/endpoints/` or `mcp/tools/`: the controller or `.tool.ts` class with its `dtos/` (one file per direction: `.request.ts`, and `.response.ts` with its `toResponse()`). Group channel-wide code by concern next to it, in `errors/`, `responses/` or `openapi/`, and keep only the channel's module at its root. Never a `shared/` or `utils/` folder. { repo-api-architecture.interfaces-layout }
 - [MUST] keep `infrastructure` to outbound adapters only: repositories, adapters and clients. { repo-api-architecture.outbound-only }
 - [MUST] have each module's Nest module export only its use cases. { repo-api-architecture.export-use-cases }
